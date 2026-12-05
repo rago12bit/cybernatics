@@ -113,6 +113,11 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   ones, or a digest other than the one the manifest names, stop the plugin from running.
 
 ### Fixed
+- **A running scan's page updates live again on Postgres.** The progress WebSocket read the scan
+  without declaring its organization, so row-level security hid it and the socket closed as "scan
+  not found". The page then stayed on "Connecting" until it was reloaded. A real-Postgres test now
+  covers the socket for its own organization and for another one. SQLite, which the unit tests use,
+  has no row-level security, so they could not catch it.
 - **The type check passes with any release of redis.** Two calls carried `type: ignore` comments that
   matched the redis this machine had installed; with the newer redis CI installs, mypy reported them
   as unused and failed. They now go through `Any`, which type-checks against either.

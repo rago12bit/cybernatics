@@ -2277,13 +2277,15 @@ def create_app(app_state: AppState) -> FastAPI:
             if auth is None:
                 await ws.close(code=4401, reason="unauthorized")
                 return
-            # No FastAPI `Depends(db)` on a WebSocket route, so there's no request-scoped
-            # `SET LOCAL` here (Postgres RLS still applies at the DB level regardless, ADR-0013);
-            # this app-level check is what scopes this path, like every other `repo.py` call site.
             # A scoped token or a person has an organization of their own; only the shared token
             # picks one, as the X-Bulwark-Org header does on every other route.
             org = auth.org_id or str(hello.get("org") or "").strip() or DEFAULT_ORG_ID
+            projects = auth.access.visible_projects() if auth.access is not None else None
+            # No FastAPI `Depends(db)` on a WebSocket route, so each session below declares its
+            # org itself, as `api.deps.db` does: without it Postgres RLS shows the session nothing,
+            # and the socket closed 4404 for every scan (ADR-0013).
             with st.sessions() as s:
+                set_session_org(s, org, projects)
                 found = _UUID.match(scan_id) and repo.get_scan(s, scan_id, org_id=org) is not None
             # Not found and not allowed answer alike, so a socket cannot probe for scan ids.
             if not found or not may_read_scan(st, auth, scan_id):
@@ -2293,6 +2295,7 @@ def create_app(app_state: AppState) -> FastAPI:
             events = st.subscriber.subscribe(scan_id)
             async with contextlib.aclosing(events):  # type: ignore[type-var]
                 with st.sessions() as s:
+                    set_session_org(s, org, projects)
                     view = _view(s, _get_scan(s, scan_id, org))
                 await ws.send_json({"type": "snapshot", **json.loads(view.model_dump_json())})
                 if view.status in repo.TERMINAL:

@@ -274,3 +274,25 @@ def test_this_is_not_just_everything_404ing_org_a_can_reach_its_own_resources(
     r = client.get(f"/assets/{org_a_fixtures['asset_id']}/hypotheses", headers=hdr_a)
     assert r.status_code == 200
     assert org_a_fixtures["hypothesis_id"] in {h["id"] for h in r.json()}
+
+
+def test_scan_websocket_serves_its_own_org_and_refuses_another(
+    client: TestClient, two_orgs: tuple[str, str], org_a_fixtures: dict[str, str]
+) -> None:
+    """The live-progress socket opens its own sessions (a WebSocket route has no `Depends(db)`), so
+    it must set the org on them itself. Without that, RLS hid every scan from it and the socket
+    closed 4404 for its own organization too, which left the scan page on "Connecting" for good."""
+    from starlette.websockets import WebSocketDisconnect
+
+    org_a, org_b = two_orgs
+    path = f"/scans/{org_a_fixtures['scan_id']}/ws"
+    with client.websocket_connect(path) as ws:
+        ws.send_json({"token": TOKEN, "org": org_a})
+        snapshot = ws.receive_json()
+    assert snapshot["type"] == "snapshot"
+    assert snapshot["status"] == "completed"
+    with client.websocket_connect(path) as ws:
+        ws.send_json({"token": TOKEN, "org": org_b})
+        with pytest.raises(WebSocketDisconnect) as closed:
+            ws.receive_json()
+    assert closed.value.code == 4404
