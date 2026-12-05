@@ -113,6 +113,13 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   ones, or a digest other than the one the manifest names, stop the plugin from running.
 
 ### Fixed
+- **A targeted retest no longer marks an Issue fixed when nothing changed.** In the Compose stack,
+  the retest copied the Issue's file into the worker's own `/tmp`. The host's Docker daemon, which
+  starts the scanner, mounted that path as an empty directory, so the rule "no longer fired" and
+  the Issue was closed as fixed. Seen live: NodeGoat's y18n advisory was marked fixed while the
+  vulnerable version was still in `package-lock.json`. The copy is now made under `BULWARK_WORKDIR`,
+  the one path the worker and the host share. The fix agent's per-attempt checkout had the same
+  flaw: its rule rerun, scanner rerun and test run would have checked an empty directory.
 - **A running scan's page updates live again on Postgres.** The progress WebSocket read the scan
   without declaring its organization, so row-level security hid it and the socket closed as "scan
   not found". The page then stayed on "Connecting" until it was reloaded. A real-Postgres test now

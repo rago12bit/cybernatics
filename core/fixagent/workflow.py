@@ -197,6 +197,7 @@ async def run_one_attempt_activity(
     Every model token is charged to the organization's monthly budget (core.llm.budget), and an
     attempt does not start once that is used up. `token_budget` is what this run may still spend
     (`/fix`'s cap); the result's "tokens" is what this attempt spent."""
+    from core.config import scratch_dir
     from core.fixagent.agent import AgentGiveUp, propose_patch
     from core.fixagent.context import gather_context
     from core.fixagent.sandbox import TestRunSpec
@@ -214,7 +215,10 @@ async def run_one_attempt_activity(
     from core.models import finding_from_dict
 
     finding = finding_from_dict(inp.finding)
-    checkout = Path(tempfile.mkdtemp(prefix=f"bulwark-fixagent-{attempt}-"))
+    # Under scratch_dir(): the rule, the scanners and the opt-in tests run on this checkout in
+    # containers the host's Docker daemon mounts it into, and only BULWARK_WORKDIR is the same path
+    # in the worker and on the host. In the worker's own /tmp they would see an empty directory.
+    checkout = Path(tempfile.mkdtemp(prefix=f"bulwark-fixagent-{attempt}-", dir=scratch_dir()))
     steps: list[dict[str, Any]] = []
     try:
         clone_repo(inp.clone_url, checkout, ref=inp.ref)

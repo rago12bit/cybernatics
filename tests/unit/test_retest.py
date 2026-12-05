@@ -474,3 +474,29 @@ def test_a_dast_retest_against_a_target_that_is_down_does_not_read_as_fixed(
         assert done is not None and (done.status, done.result) == ("failed", None)
         assert "the target did not answer" in (done.detail or "")
         assert s.get(IssueRow, issue.id).retest_status != "passed"  # type: ignore[union-attr]
+
+
+def test_a_targeted_retest_hands_the_tool_a_directory_the_docker_daemon_can_mount(
+    env: Env,
+) -> None:
+    """Scanner containers are started by the host's Docker daemon, which bind-mounts the directory
+    it is handed. In the Compose stack only BULWARK_WORKDIR is the same path in the worker and on
+    the host, so a copy made in the worker's own /tmp reached the scanner as an empty directory: the
+    rule "no longer fired" and the Issue was marked fixed with nothing changed (seen live on
+    NodeGoat's y18n advisory, 2026-12-05)."""
+    from core.config import scratch_dir
+
+    scan(env, [finding(1, Severity.HIGH)])
+    issue = _issue(env)
+    tool = FakeSemgrep()
+    targets: list[Path] = []
+
+    def executor(name: str, target: Path, ctx: Any) -> ToolOutcome:
+        targets.append(target)
+        return tool(name, target, ctx)
+
+    with env.sessions() as s:
+        run = targeted.start(s, s.get(IssueRow, issue.id), actor="tester")  # type: ignore[arg-type]
+        targeted.run(s, run.id, materialize=checkout({"app/m1.py": "x = bad()"}), executor=executor)
+    assert len(targets) == 1
+    assert targets[0].resolve().is_relative_to(scratch_dir().resolve())

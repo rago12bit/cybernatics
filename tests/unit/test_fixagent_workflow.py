@@ -223,3 +223,30 @@ def test_overall_timeout_stops_starting_new_attempts_and_reports_inconclusive() 
     result = asyncio.run(scenario())
     assert result == "inconclusive" and len(attempts) < 3  # stopped early, not all 3 attempts ran
     assert any(c == ("finish", "inconclusive", "overall_timeout", None) for c in calls)
+
+
+def test_each_attempt_checks_out_where_the_docker_daemon_can_mount_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An attempt reruns the rule and the scanners on its checkout in sandbox containers, which the
+    host's Docker daemon bind-mounts. Only BULWARK_WORKDIR is the same path in the fixagent-worker
+    container and on the host; a checkout in the worker's own /tmp would reach the scanners empty,
+    so "the rule no longer fires" would pass for any patch."""
+    from pathlib import Path
+
+    from core.config import scratch_dir
+    from core.fixagent import workflow
+    from core.models import Severity
+    from tests.unit.test_sla import finding
+
+    checkouts: list[Path] = []
+    monkeypatch.setattr(
+        "core.gitfetch.clone_repo", lambda url, dest, ref=None, **kw: checkouts.append(Path(dest))
+    )
+    monkeypatch.setattr(workflow, "_save_attempt", lambda *a, **k: None)
+    monkeypatch.delenv("BULWARK_LLM_ENABLED", raising=False)
+    inp = _input(finding=finding(1, Severity.HIGH).to_dict())
+    out = asyncio.run(workflow.run_one_attempt_activity(inp, None, 1))
+    assert out["feedback"] == "no hosted model is configured for the fix agent"
+    assert len(checkouts) == 1
+    assert checkouts[0].resolve().is_relative_to(scratch_dir().resolve())

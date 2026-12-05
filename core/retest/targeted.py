@@ -162,10 +162,18 @@ def _rule_check(
     t: Target, issue: IssueRow, materialize: Materialize, executor: Executor
 ) -> tuple[bool | None, str]:
     """(still present?, detail); None when the check itself could not run."""
+    from core.config import scratch_dir
     from core.correlation import correlate
     from core.scan import detect_context
 
-    with materialize(t.source_ref) as ws, tempfile.TemporaryDirectory(prefix="bulwark-rt-") as tmp:
+    # Under scratch_dir(), not the system temp dir: the host's Docker daemon starts the scanner and
+    # mounts this path, and in the Compose stack only BULWARK_WORKDIR is the same path in the worker
+    # and on the host. A copy in the worker's own /tmp reached the scanner empty, so the rule "no
+    # longer fired" and the Issue was marked fixed with nothing changed.
+    with (
+        materialize(t.source_ref) as ws,
+        tempfile.TemporaryDirectory(prefix="bulwark-rt-", dir=scratch_dir()) as tmp,
+    ):
         src = (ws / t.location).resolve()
         if not src.is_relative_to(ws.resolve()):
             return None, "The location is outside the repository."
