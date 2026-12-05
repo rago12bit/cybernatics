@@ -6,6 +6,10 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 ## [Unreleased]
 
 ### Security
+- **Dependency updates for published advisories.** The app image's locked set moves to dnspython 2.9.2
+  (from 2.9.0) and OpenTelemetry 1.46.1 (from 1.45.1), each fixing an advisory pip-audit reports; the
+  web app to Next.js 16.4.6 (from 16.4.2, seven advisories in 16.0.0-16.4.4) and DOMPurify 3.5.1 via
+  Mermaid (from 3.4.17, a SAFE_FOR_TEMPLATES bypass). CI's dependency audit failed on both lock files.
 - **A role on one project no longer reaches another project's Issues.** The routes under
   `/assets/{project}/issues/{issue}` (triage, bulk triage, history, the triage assistant, verified
   fixes) checked the caller's role on the project in the address, then looked the Issue up by
@@ -109,6 +113,13 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   ones, or a digest other than the one the manifest names, stop the plugin from running.
 
 ### Fixed
+- **The type check passes with any release of redis.** Two calls carried `type: ignore` comments that
+  matched the redis this machine had installed; with the newer redis CI installs, mypy reported them
+  as unused and failed. They now go through `Any`, which type-checks against either.
+- **The API-docs freshness test passes on every Python CI tests.** The newest FastAPI needs Python
+  3.11 and marks an uploaded file `"format": "binary"`; the Python 3.10 job gets an older release
+  that leaves the format out, so `docs/openapi.json` could match only one of them.
+  `scripts/gen-api-docs.py` now writes upload fields in one canonical form.
 - **Server-side scans keep the code along a taint path.** The lines around each step are read from
   the scan workspace, but the worker read them after the workspace was deleted, so every step was
   stored with no code (the CLI was unaffected). A failure while saving a scan's results now fails the
