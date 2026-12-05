@@ -374,8 +374,16 @@ class FakeOpenBao:
 
     def __init__(self) -> None:
         self.calls: list[str] = []
+        self.transit = False  # a new OpenBao has no Transit engine mounted
+
+    def ensure_transit_engine_enabled(self) -> None:
+        self.transit = True
 
     def ensure_org_key(self, org_id: str) -> None:
+        if not self.transit:
+            from core.secrets.openbao import OpenBaoError
+
+            raise OpenBaoError("POST transit/keys/x -> HTTP 404: no handler for route")
         self.calls.append("ensure")
 
     def generate_data_key(self, org_id: str) -> Any:

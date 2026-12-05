@@ -113,6 +113,10 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   ones, or a digest other than the one the manifest names, stop the plugin from running.
 
 ### Fixed
+- **Raw scanner output is stored, encrypted, on a fresh install.** A new OpenBao has no Transit
+  engine, and nothing mounted it, so creating an organization's key failed with HTTP 404 and every
+  scan logged "could not store raw output". Evidence attachments failed the same way. Both now mount
+  the engine first (one extra request when it is already there).
 - **A targeted retest no longer marks an Issue fixed when nothing changed.** In the Compose stack,
   the retest copied the Issue's file into the worker's own `/tmp`. The host's Docker daemon, which
   starts the scanner, mounted that path as an empty directory, so the rule "no longer fired" and

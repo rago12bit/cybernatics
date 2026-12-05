@@ -121,6 +121,9 @@ def _resolve_scan_data_key(
         row = repo.get_scan_data_key(s, scan_id)
     if row is not None:
         return client.unwrap_data_key(org_id, decode_wrapped_key(row.wrapped_dek))
+    # A new OpenBao has no Transit engine, and nothing else mounts it: on a fresh install creating
+    # the org's key answered 404 and no raw output was stored. One GET when it is already mounted.
+    client.ensure_transit_engine_enabled()
     client.ensure_org_key(org_id)
     data_key = client.generate_data_key(org_id)
     with sessions() as s:

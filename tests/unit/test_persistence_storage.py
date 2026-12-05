@@ -116,6 +116,9 @@ def test_resolve_scan_data_key_mints_once_then_reuses_the_stored_wrapped_key(
             self.unwrap_calls = 0
             self._key = envelope.generate_local_key()
 
+        def ensure_transit_engine_enabled(self) -> None:
+            pass
+
         def ensure_org_key(self, org_id: str) -> None:
             pass
 
@@ -134,3 +137,39 @@ def test_resolve_scan_data_key_mints_once_then_reuses_the_stored_wrapped_key(
     assert first == second == client._key
     assert client.generate_calls == 1  # minted once
     assert client.unwrap_calls == 1  # then looked up and unwrapped, not re-minted
+
+
+def test_resolve_scan_data_key_works_on_a_fresh_openbao(sessions: sessionmaker[Session]) -> None:
+    """A new OpenBao (the Compose stack's, on first start) has no Transit engine mounted, and
+    nothing else mounts it: creating the org's key answered 404 "no handler for route", so no raw
+    scanner output was ever stored on a fresh install."""
+    from core.secrets.openbao import OpenBaoError
+
+    with sessions() as s:
+        scan = repo.create_scan(
+            s, source_type="git", source_ref="https://example.com/x.git",
+            source_label="acme/x", tools=["bandit"], org_id=DEFAULT_ORG_ID,
+        )  # fmt: skip
+        scan_id = scan.id
+
+    class FreshOpenBao:
+        def __init__(self) -> None:
+            self.transit = False
+            self._key = envelope.generate_local_key()
+
+        def ensure_transit_engine_enabled(self) -> None:
+            self.transit = True
+
+        def ensure_org_key(self, org_id: str) -> None:
+            if not self.transit:
+                raise OpenBaoError("POST transit/keys/x -> HTTP 404: no handler for route")
+
+        def generate_data_key(self, org_id: str) -> DataKey:
+            return DataKey(plaintext=self._key, wrapped="vault:v1:fresh")
+
+        def unwrap_data_key(self, org_id: str, wrapped: str) -> bytes:
+            return self._key
+
+    client = FreshOpenBao()
+    key = _resolve_scan_data_key(sessions, client, DEFAULT_ORG_ID, scan_id)  # type: ignore[arg-type]
+    assert key == client._key

@@ -151,6 +151,7 @@ def store(
     s.flush()  # the id is the associated data the ciphertext is bound to
     client = _openbao(openbao_addr, openbao_token)
     if client is not None:
+        client.ensure_transit_engine_enabled()  # a new OpenBao has none (core.persistence.storage)
         client.ensure_org_key(owner.org_id)
         key = client.generate_data_key(owner.org_id)
         row.data = encrypt(key.plaintext, data, associated_data=_aad(row))
