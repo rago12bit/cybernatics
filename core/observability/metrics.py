@@ -105,7 +105,9 @@ class QueueDepth:
             client = redis.Redis.from_url(
                 self.redis_url, socket_timeout=2, socket_connect_timeout=2
             )
-            g.add_metric([], float(int(client.llen(self.queue))))  # type: ignore[arg-type]
+            # redis types llen() as sync-or-async; Any keeps this valid whichever redis is installed.
+            depth: Any = client.llen(self.queue)
+            g.add_metric([], float(int(depth)))
         except (
             Exception
         ):  # noqa: BLE001 - an unreachable broker is reported by omission, not by crashing the scrape

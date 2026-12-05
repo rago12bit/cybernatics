@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from api.deps import AppState
 from api.main import create_app
@@ -37,7 +38,27 @@ def openapi_spec() -> dict:
     base = Settings.from_env()
     settings = Settings(**{**base.__dict__, "api_token": "x" * 32})
     app = create_app(AppState(settings, lambda: None, lambda _sid, _org: None, _NoSub()))  # type: ignore[arg-type,return-value]
-    return app.openapi()
+    return _canonical(app.openapi())
+
+
+def _canonical(node: Any) -> Any:
+    """One spelling for what FastAPI releases spell differently, so the committed file matches the
+    app whichever release generated it. CI tests on Python 3.10 and 3.12, and the newest FastAPI
+    needs 3.11: the two jobs get different releases. Since FastAPI 0.16x an uploaded file is
+    `"format": "binary"` beside its `contentMediaType`; older releases leave the format out. Both
+    describe the same field; the file always carries the format, which OpenAPI 3.0 clients read."""
+    if isinstance(node, dict):
+        out = {k: _canonical(v) for k, v in node.items()}
+        if (
+            out.get("type") == "string"
+            and out.get("contentMediaType") == "application/octet-stream"
+        ):
+            out = {"type": "string", "format": "binary",
+                   **{k: v for k, v in out.items() if k not in ("type", "format")}}  # fmt: skip
+        return out
+    if isinstance(node, list):
+        return [_canonical(v) for v in node]
+    return node
 
 
 def api_doc(spec: dict) -> str:

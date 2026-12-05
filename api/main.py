@@ -15,7 +15,7 @@ from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 from fastapi import (
     Depends,
@@ -2347,7 +2347,9 @@ class RedisSubscriber:
 
         from core.events import channel
 
-        client = aioredis.from_url(self._url)  # type: ignore[no-untyped-call]
+        # Through Any: redis's own types differ between releases (from_url and aclose untyped in
+        # some, typed in others), and a `type: ignore` right for one release fails mypy on the next.
+        client: Any = cast(Any, aioredis).from_url(self._url)
         pubsub = client.pubsub()
         await pubsub.subscribe(channel(scan_id))
         try:
