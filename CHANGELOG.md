@@ -134,6 +134,11 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   tools ran, so Syft's row said "0 findings" and the report's "866 raw findings became 451 after
   merging" left out the 63 that were merged too. This is also why the same NodeGoat scan showed 398
   findings in the CLI, which doesn't run that step, and 451 in the web app.
+- **The quickstart works as written.** It left out `./scripts/gen-mtls-certs.sh`, without which
+  Postgres and every service that connects to it fail to start; it said to open localhost:3000, but
+  Compose publishes the web app on 3010; and it made the first admin with a bare `bulwark users add`,
+  which on a Compose install has no database to reach. The README, the quickstart and the identity
+  guide now have the certificate step, port 3010 and `docker compose exec api bulwark users add`.
 - **Importing a SARIF file keeps each dependency advisory its own Issue, and matches a scan's.**
   A SARIF result that was a dependency advisory came back as code at line 1 of the lockfile. There,
   every advisory sharing a CWE merged into one finding, and none matched the Issues a scan had made,

@@ -6,13 +6,18 @@ Needs Docker, with Compose. The first build downloads scanner databases (about 1
 
 ```bash
 ./scripts/init-env.sh                       # writes .env with random secrets
+./scripts/gen-mtls-certs.sh                 # certificates for the services' mutual TLS to Postgres
 docker compose --profile scanners build     # app image + the custom scanner images
 docker compose up -d
 ```
 
-Open **http://localhost:3000**. The first page is a real sample report, no sign-in needed. To scan
+Without the certificates, Postgres and every service that connects to it fail to start: the
+connections require mutual TLS ([data protection](data-protection.md)).
+
+Open **http://localhost:3010**. The first page is a real sample report, no sign-in needed. To scan
 your own code, go to **/app**, paste the API token from `.env` (`BULWARK_API_TOKEN`) and submit a
-Git URL or archive.
+Git URL or archive. To sign in as a person instead, make yourself the first admin
+([how](identity.md#the-first-admin)).
 
 ### Or drive it from the command line / CI
 

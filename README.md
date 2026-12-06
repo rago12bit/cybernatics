@@ -40,16 +40,18 @@ You need Docker with Compose. The first build downloads the scanners' vulnerabil
 
 ```bash
 ./scripts/init-env.sh                       # writes .env with random secrets
+./scripts/gen-mtls-certs.sh                 # certificates for the services' mutual TLS to Postgres
 docker compose --profile scanners build     # the app and every scanner image, built locally
 docker compose up -d
 ```
 
-Open **http://localhost:3000**. The first page is a sample report. To scan your own code, go to
+Open **http://localhost:3010**. The first page is a sample report. To scan your own code, go to
 **/app** and sign in with the `BULWARK_API_TOKEN` from `.env`, or make yourself the first admin and
 sign in through your identity provider ([how](docs/identity.md#the-first-admin)):
 
 ```bash
-bulwark users add --org-id 00000000-0000-0000-0000-000000000000 --email you@example.com --role admin
+docker compose exec api bulwark users add --org-id 00000000-0000-0000-0000-000000000000 \
+  --email you@example.com --role admin
 ```
 
 **Only the command line, no server:**

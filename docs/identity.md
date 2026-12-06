@@ -24,11 +24,16 @@ Change roles in **Settings → People and access**. Every change is in the audit
 
 ## The first admin
 
-Before anyone can sign in, make the first admin on the server:
+Before anyone can sign in, make the first admin on the server. With Docker Compose, run the command
+in the `api` container, which can reach the database:
 
 ```bash
-bulwark users add --org-id <organization id> --email you@example.com --role admin
+docker compose exec api bulwark users add --org-id 00000000-0000-0000-0000-000000000000 \
+  --email you@example.com --role admin
 ```
+
+`00000000-0000-0000-0000-000000000000` is the organization a new install starts with. Elsewhere, run
+`bulwark users add` wherever `BULWARK_DATABASE_URL` reaches the database.
 
 They then sign in with your identity provider and set up everything else in the app. (The server's
 shared `BULWARK_API_TOKEN` can do all of this too.)
