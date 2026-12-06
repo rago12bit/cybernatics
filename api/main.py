@@ -305,6 +305,13 @@ def _view(s: Session, scan: Scan) -> ScanView:
     raw = sum(r.findings_count for r in scan.tool_runs)
     unique = sum(counts.values())
     issues = repo.issue_counts(s, scan.id)
+    # Its "new" Issues are a change since the last scan only if there was one.
+    first = False
+    if issues and scan.asset_id is not None and scan.ref is None:
+        earlier = repo.previous_scan_for_asset(
+            s, scan.asset_id, scan, statuses=frozenset({"completed"}), full_only=True
+        )
+        first = earlier is None
     return ScanView(
         id=scan.id,
         status=scan.status,
@@ -321,6 +328,7 @@ def _view(s: Session, scan: Scan) -> ScanView:
         unique_findings=unique,
         dedup_rate=round(1 - unique / raw, 3) if raw and unique <= raw else 0.0,
         issue_counts=issues,
+        first_scan_of_project=first,
     )
 
 

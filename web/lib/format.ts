@@ -59,11 +59,16 @@ export function dedupSummary(scan: ScanView): string {
 }
 
 /** "3 new, 1 reintroduced since the last scan of this project", or null when there's nothing worth
- * saying — no tracked history yet, or every issue is just steady-state "open" (ADR-0012). */
-export function issueSummary(counts: ScanView["issue_counts"]): string | null {
+ * saying — no tracked history yet, or every issue is just steady-state "open" (ADR-0012). A
+ * project's first scan has no last scan: everything it found is new, and it says so. */
+export function issueSummary(counts: ScanView["issue_counts"], firstScan = false): string | null {
   const n = counts?.new ?? 0;
   const r = counts?.reintroduced ?? 0;
   if (n === 0 && r === 0) return null;
+  if (firstScan) {
+    const opened = `${n} Issue${n === 1 ? "" : "s"} opened`;
+    return `First scan of this project: ${r > 0 ? `${opened}, ${r} reintroduced` : opened}.`;
+  }
   const parts = [n > 0 && `${n} new`, r > 0 && `${r} reintroduced`].filter(Boolean);
   return `${parts.join(", ")} since the last scan of this project.`;
 }

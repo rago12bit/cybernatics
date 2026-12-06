@@ -121,6 +121,10 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   characters, two when both have at least 10, or the same name with different separators. On PyPI,
   names that differ only in case or separators are the same package. NodeGoat now has none;
   `loadsh`, `axois`, `mongose`, `socketio` and `reqeusts` are still caught.
+- **A project's first scan no longer says its Issues are "new since the last scan".** There was no
+  last scan: on a fresh install the first Juice Shop scan said "292 new since the last scan of this
+  project". The scan view now says whether an earlier full scan of the project completed
+  (`first_scan_of_project`), and the report reads "First scan of this project: 292 Issues opened."
 - **A scan's raw-findings count includes Syft's typosquat findings.** They were added after the
   tools ran, so Syft's row said "0 findings" and the report's "866 raw findings became 451 after
   merging" left out the 63 that were merged too. This is also why the same NodeGoat scan showed 398

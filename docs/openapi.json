@@ -22338,6 +22338,12 @@
             "type": "object",
             "title": "Issue Counts",
             "description": "Findings by Issue lifecycle state (new/open/reintroduced) for this scan's asset. Empty for scans that didn't finish 'completed', since only a full scan can tell an issue was fixed; see ADR-0012."
+          },
+          "first_scan_of_project": {
+            "type": "boolean",
+            "title": "First Scan Of Project",
+            "description": "True when no earlier full scan of this project completed: its 'new' Issues are then everything this scan found, not a change since a previous scan.",
+            "default": false
           }
         },
         "type": "object",

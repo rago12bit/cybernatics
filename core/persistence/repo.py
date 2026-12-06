@@ -720,8 +720,10 @@ def previous_scan_for_asset(
     *,
     org_id: str | None = None,
     statuses: frozenset[str] = TERMINAL,
+    full_only: bool = False,
 ) -> Scan | None:
-    """The completed scan immediately before `before`, for "since previous scan" deltas."""
+    """The completed scan immediately before `before`, for "since previous scan" deltas.
+    `full_only`: skip pull-request scans (a `ref`), which never change the project's Issues."""
     q = (
         select(Scan)
         .where(
@@ -733,6 +735,8 @@ def previous_scan_for_asset(
     )
     if org_id is not None:
         q = q.where(Scan.org_id == org_id)
+    if full_only:
+        q = q.where(Scan.ref.is_(None))
     for scan in s.scalars(q):
         if scan.status in statuses:
             return scan

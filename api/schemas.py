@@ -58,6 +58,11 @@ class ScanView(BaseModel):
         "asset. Empty for scans that didn't finish 'completed', since only a full scan can "
         "tell an issue was fixed; see ADR-0012.",
     )
+    first_scan_of_project: bool = Field(
+        default=False,
+        description="True when no earlier full scan of this project completed: its 'new' Issues "
+        "are then everything this scan found, not a change since a previous scan.",
+    )
 
 
 class FindingsPage(BaseModel):

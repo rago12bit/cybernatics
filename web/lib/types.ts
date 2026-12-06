@@ -42,6 +42,8 @@ export interface ScanView {
    * before, "reintroduced" after having been fixed. Empty for scans that aren't "completed", or
    * from before this tracking existed. */
   issue_counts?: Partial<Record<"new" | "open" | "reintroduced", number>>;
+  /** No earlier full scan of this project completed, so "new" means "found for the first time". */
+  first_scan_of_project?: boolean;
 }
 
 export type TriageStatus = "open" | "not_a_risk" | "accepted";

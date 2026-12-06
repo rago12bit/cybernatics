@@ -87,8 +87,8 @@ export function ScanReport({
               <span className="eyebrow plain">Unique findings</span>
               <span className="numeral">{scan.unique_findings}</span>
               <p className="dedup-note">{dedupSummary(scan)}</p>
-              {issueSummary(scan.issue_counts) && (
-                <p className="dedup-note">{issueSummary(scan.issue_counts)}</p>
+              {issueSummary(scan.issue_counts, scan.first_scan_of_project) && (
+                <p className="dedup-note">{issueSummary(scan.issue_counts, scan.first_scan_of_project)}</p>
               )}
             </div>
             <div>

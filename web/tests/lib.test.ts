@@ -90,6 +90,12 @@ describe("labels", () => {
       "3 new, 1 reintroduced since the last scan of this project.",
     );
   });
+  it("a project's first scan has no last scan to compare with", () => {
+    // Seen live on a fresh install: "292 new since the last scan of this project" on the first one.
+    expect(issueSummary({ new: 292, open: 179 }, true)).toBe("First scan of this project: 292 Issues opened.");
+    expect(issueSummary({ new: 1 }, true)).toBe("First scan of this project: 1 Issue opened.");
+    expect(issueSummary({ open: 3 }, true)).toBeNull();
+  });
   it("durations and locations", () => {
     expect([0.2, 5.4, 75, null].map(formatDuration)).toEqual(["<1s", "5s", "1m 15s", ""]);
     expect(locationLabel(finding(1))).toBe("a.py:3-5");

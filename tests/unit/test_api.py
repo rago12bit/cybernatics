@@ -309,6 +309,40 @@ def test_scan_view_reports_raw_unique_and_dedup_rate(env) -> None:  # type: igno
     assert (v["raw_findings"], v["unique_findings"], v["dedup_rate"]) == (4, 2, 0.5)
 
 
+def _seed_synced(sessions: sessionmaker[Session], after: str | None = None) -> str:
+    """A completed full scan of project "u" whose one finding went through the Issue sync, created
+    a second after the scan `after` (if given), so "earlier" never depends on clock resolution."""
+    from datetime import timedelta
+
+    from core.persistence.models import Scan
+
+    with sessions() as s:
+        scan = repo.create_scan(s, source_type="git", source_ref="u", source_label="u", tools=["bandit"])  # fmt: skip
+        if after is not None:
+            prior = s.get(Scan, after)
+            assert prior is not None
+            scan.created_at = prior.created_at + timedelta(seconds=1)
+            s.commit()
+        f = Finding("f0", "t", "d", Location("p.py", 1, 1), Taxonomy(Category.SAST))
+        f.evidence.reported_by = ["bandit"]
+        synced = repo.sync_issues_for_scan(s, scan.id, [f])
+        repo.add_findings(s, scan.id, [f], synced.updates)
+        repo.finish_scan(s, scan.id, "completed")
+        return scan.id
+
+
+def test_a_projects_first_scan_is_marked_so_new_is_not_since_a_last_scan(env) -> None:  # type: ignore[no-untyped-def]
+    # Seen live on a fresh install: the first scan of a project said "292 new since the last scan".
+    client, _, sessions, *_ = env
+    first = _seed_synced(sessions)
+    v = client.get(f"/scans/{first}", headers=AUTH).json()
+    assert v["issue_counts"] == {"new": 1} and v["first_scan_of_project"] is True
+    second = _seed_synced(sessions, after=first)
+    v = client.get(f"/scans/{second}", headers=AUTH).json()
+    assert v["issue_counts"] == {"open": 1} and v["first_scan_of_project"] is False
+    assert client.get(f"/scans/{first}", headers=AUTH).json()["first_scan_of_project"] is True
+
+
 def test_list_scans_newest_first_with_counts(env) -> None:  # type: ignore[no-untyped-def]
     client, _, sessions, *_ = env
     first = _seed(sessions)
