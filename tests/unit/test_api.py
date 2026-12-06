@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from starlette.websockets import WebSocketDisconnect
 
 import api.main as api_main
-from api.deps import AppState
+from api.deps import SUBSCRIBED, AppState
 from api.main import create_app
 from core.config import Settings
 from core.gitfetch import validate_git_url
@@ -277,6 +277,48 @@ def test_ws_streams_live_events_until_the_scan_finishes(env) -> None:  # type: i
         with pytest.raises(WebSocketDisconnect):
             ws.receive_json()
     assert sub.closed  # subscription is always cleaned up
+
+
+class PubSubLike:
+    """Like Redis pub/sub: an event published before the subscription is live is lost. Its
+    generator, like RedisSubscriber's, subscribes only when first iterated, then says so."""
+
+    def __init__(self) -> None:
+        self.listening = False
+        self.received: list[dict[str, Any]] = []
+
+    def publish(self, event: dict[str, Any]) -> None:
+        if self.listening:
+            self.received.append(event)
+
+    async def subscribe(self, scan_id: str) -> AsyncIterator[dict[str, Any]]:
+        self.listening = True
+        yield SUBSCRIBED
+        for event in self.received:
+            yield event
+
+
+def test_ws_does_not_miss_a_scan_finishing_while_the_snapshot_is_read(env, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    # The handler used to read the snapshot before the (lazy) subscription had started, so a
+    # scan.finished published in between was lost and the page waited for it for ever.
+    client, _, sessions, _, _ = env
+    with sessions() as s:
+        sid = repo.create_scan(s, source_type="git", source_ref="u", source_label="u", tools=["bandit"]).id  # fmt: skip
+        repo.mark_running(s, sid)
+    bus = PubSubLike()
+    client.app.state.bulwark.subscriber = bus  # type: ignore[attr-defined]
+    real_view = api_main._view
+
+    def view_then_finish(s: Session, scan: Any) -> Any:
+        v = real_view(s, scan)  # still "running" here...
+        bus.publish({"type": "scan.finished", "status": "completed"})  # ...and finished just now
+        return v
+
+    monkeypatch.setattr(api_main, "_view", view_then_finish)
+    with client.websocket_connect(f"/scans/{sid}/ws") as ws:
+        ws.send_json({"token": TOKEN})
+        assert ws.receive_json()["status"] == "running"
+        assert ws.receive_json() == {"type": "scan.finished", "status": "completed"}
 
 
 def test_queue_outage_fails_the_scan_and_removes_the_upload(env) -> None:  # type: ignore[no-untyped-def]

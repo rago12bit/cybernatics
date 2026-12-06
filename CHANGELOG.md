@@ -121,6 +121,11 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   characters, two when both have at least 10, or the same name with different separators. On PyPI,
   names that differ only in case or separators are the same package. NodeGoat now has none;
   `loadsh`, `axois`, `mongose`, `socketio` and `reqeusts` are still caught.
+- **The live scan page no longer misses events that arrive while it connects.** The socket read the
+  scan's snapshot before its Redis subscription had started (an async generator only runs when
+  first iterated), so an event published in between was lost. If that was the scan finishing, the
+  page waited for it until reloaded. The subscription now waits for Redis to confirm it, then the
+  snapshot is read.
 - **A project's first scan no longer says its Issues are "new since the last scan".** There was no
   last scan: on a fresh install the first Juice Shop scan said "292 new since the last scan of this
   project". The scan view now says whether an earlier full scan of the project completed

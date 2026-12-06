@@ -24,7 +24,15 @@ from core.tenancy import DEFAULT_ORG_ID, ORG_HEADER, set_session_org
 _bearer = HTTPBearer(auto_error=False)
 
 
+# What a subscriber yields first once it is really listening (see `EventSubscriber`). Never sent on.
+SUBSCRIBED: dict[str, Any] = {"type": "subscribed"}
+
+
 class EventSubscriber(Protocol):
+    """A scan's live events. An async generator does nothing until it is first iterated, so a
+    subscriber that subscribes to something (Redis) yields `SUBSCRIBED` as soon as it has: the
+    scan socket reads its snapshot only after that, and no event falls in between."""
+
     def subscribe(self, scan_id: str) -> AsyncIterator[dict[str, Any]]: ...
 
 

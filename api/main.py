@@ -45,6 +45,7 @@ from api.connectors import register_connector_routes
 from api.dashboards import register_dashboard_routes
 from api.dedup import register_dedup_routes
 from api.deps import (
+    SUBSCRIBED,
     AppState,
     AuthContext,
     EventSubscriber,
@@ -2300,8 +2301,15 @@ def create_app(app_state: AppState) -> FastAPI:
                 await ws.close(code=4404, reason="scan not found")
                 return
             # Subscribe BEFORE reading the snapshot so no event falls in the gap between them.
+            # Calling subscribe() only creates the generator: it subscribes when first iterated,
+            # so step it to its SUBSCRIBED marker first. Before, that first step was the loop
+            # below, after the snapshot, and a scan finishing in between left the page waiting on
+            # a "scan.finished" it would never get. A subscriber with no marker (a test's) yields
+            # its first real event here instead; it is sent after the snapshot, as before.
             events = st.subscriber.subscribe(scan_id)
             async with contextlib.aclosing(events):  # type: ignore[type-var]
+                first = await anext(events, None)
+                early = [] if first is None or first == SUBSCRIBED else [first]
                 with st.sessions() as s:
                     set_session_org(s, org, projects)
                     view = _view(s, _get_scan(s, scan_id, org))
@@ -2309,7 +2317,7 @@ def create_app(app_state: AppState) -> FastAPI:
                 if view.status in repo.TERMINAL:
                     await ws.close()
                     return
-                async for event in events:
+                async for event in _chain(early, events):
                     await ws.send_json(event)
                     if event.get("type") == "scan.finished":
                         break
@@ -2347,6 +2355,15 @@ def create_app(app_state: AppState) -> FastAPI:
     return app
 
 
+async def _chain(
+    first: list[dict[str, Any]], rest: AsyncIterator[dict[str, Any]]
+) -> AsyncIterator[dict[str, Any]]:
+    for event in first:
+        yield event
+    async for event in rest:
+        yield event
+
+
 class RedisSubscriber:
     """Relays worker events from Redis pub/sub."""
 
@@ -2364,6 +2381,12 @@ class RedisSubscriber:
         pubsub = client.pubsub()
         await pubsub.subscribe(channel(scan_id))
         try:
+            # subscribe() only sends the command. Redis's reply comes first on this connection, and
+            # once it has, every later PUBLISH to the channel reaches us.
+            reply = await pubsub.get_message(timeout=5.0)
+            yield SUBSCRIBED  # listening from here on (see api.deps.EventSubscriber)
+            if reply is not None and reply["type"] == "message":
+                yield json.loads(reply["data"])
             async for msg in pubsub.listen():
                 if msg["type"] == "message":
                     yield json.loads(msg["data"])
