@@ -1,5 +1,5 @@
-"""core/supplychain/typosquat.py (plan §20.5): "flag a dependency whose name is within edit
-distance 2 of a top package in its ecosystem... 'possible typosquat of requests'."."""
+"""core/supplychain/typosquat.py (plan §20.5): flag a dependency whose name looks like a typo of a
+top package in its ecosystem ("possible typosquat of requests")."""
 
 from __future__ import annotations
 
@@ -39,11 +39,82 @@ def test_an_unrecognized_ecosystem_is_never_flagged() -> None:
     assert find_typosquats((pkg,)) == []
 
 
+def _npm(name: str) -> SbomPackage:
+    return SbomPackage(name, "1.0.0", "npm", f"pkg:npm/{name}@1.0.0")
+
+
 def test_a_single_character_typo_is_scored_higher_than_a_two_character_one() -> None:
-    close = find_typosquats((SbomPackage("reqests", "1.0.0", "pypi", "pkg:pypi/reqests@1.0.0"),))
-    far = find_typosquats((SbomPackage("reqeusts", "1.0.0", "pypi", "pkg:pypi/reqeusts@1.0.0"),))
+    close = find_typosquats((_npm("typescirpt"),))  # one swap
+    far = find_typosquats((_npm("tyepscritp"),))  # two swaps
     assert close and far
-    assert close[0].scoring.confidence >= far[0].scoring.confidence
+    assert close[0].scoring.confidence > far[0].scoring.confidence
+    assert close[0].scoring.normalized_severity is Severity.HIGH
+    assert far[0].scoring.normalized_severity is Severity.MEDIUM
+
+
+def test_legitimate_short_names_near_popular_ones_are_not_flagged() -> None:
+    # Every one of these was flagged on OWASP NodeGoat by the old "within edit distance 2" rule,
+    # and every one is a real, widely used package (ms ~ ws, cypress ~ express, ...).
+    names = [
+        "asn1",
+        "atob",
+        "aws4",
+        "bl",
+        "cli",
+        "commondir",
+        "crc",
+        "csrf",
+        "cypress",
+        "d",
+        "exit",
+        "got",
+        "has",
+        "hawk",
+        "i",
+        "jshint",
+        "lcid",
+        "mime",
+        "ms",
+        "nopt",
+        "npm",
+        "osenv",
+        "psl",
+        "pump",
+        "q",
+        "qs",
+        "rc",
+        "read",
+        "ret",
+        "sha",
+        "tmp",
+        "urix",
+        "url",
+        "use",
+    ]
+    assert find_typosquats(tuple(_npm(n) for n in names)) == []
+
+
+def test_two_typos_only_count_for_long_names() -> None:
+    assert find_typosquats((_npm("cbalq"),)) == []  # chalk, two changes, five letters
+    assert find_typosquats((_npm("tyepscritp"),))  # typescript, two swaps, ten letters
+
+
+def test_known_look_alikes_are_flagged() -> None:
+    for name, target in [
+        ("loadsh", "lodash"),
+        ("axois", "axios"),
+        ("mongose", "mongoose"),
+        ("expres", "express"),
+        ("bodyparser", "body-parser"),
+        ("socketio", "socket.io"),
+    ]:
+        found = find_typosquats((_npm(name),))
+        assert found and f"'{target}'" in found[0].title, name
+
+
+def test_pypi_names_that_differ_only_in_case_or_separators_are_the_same_package() -> None:
+    for name in ("Requests", "charset_normalizer", "Charset.Normalizer"):
+        assert find_typosquats((SbomPackage(name, "1.0.0", "pypi", f"pkg:pypi/{name}@1"),)) == []
 
 
 def test_ids_are_unique_and_stable() -> None:

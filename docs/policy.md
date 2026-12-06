@@ -100,8 +100,13 @@ not policy denials:
 bulwark supply-chain analyze --sbom sbom.cdx.json --output supply-chain.json
 ```
 
-This flags a package name within edit distance 1–2 of a well-known package in the same ecosystem
-(a small, hand-curated seed list — not a live popularity feed), and fetches each *direct*
+This flags a package name that looks like a typo of a well-known package in the same ecosystem (a
+small, hand-curated seed list — not a live popularity feed): one inserted, dropped, changed or
+swapped character when both names have at least 5 characters, two when both have at least 10, or
+the same name with different separators (`bodyparser` for `body-parser`). Shorter names are never
+flagged: nearly every short name is a character or two from a popular one (`ms` and `ws`), and those
+neighbours are real packages. On PyPI, names that differ only in case or separators are the same
+package and are not flagged. It also fetches each *direct*
 dependency's [OpenSSF Scorecard](https://scorecard.dev) result via deps.dev and
 api.securityscorecards.dev, cached for a week. Pass `--no-scorecard` to skip the network calls.
 
