@@ -27,6 +27,14 @@ jobs:
       matrix:
         python-version: ["3.10", "3.12"]
     steps:
+      # Ten scanner images are built here; on 2026-12-05 test (3.12) ran out of disk ("no space left
+      # on device") downloading Trivy's database. Same cleanup as tier2-adapters, which says what goes.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -204,6 +212,16 @@ jobs:
     # Heavier scanner images (Grype bakes in its vulnerability database): built separately from the main job.
     runs-on: ubuntu-24.04
     steps:
+      # The images here (Grype's and Trivy's databases, Checkov) come close to filling the runner's
+      # disk; on 2026-12-06 the Trivy build failed with "no space left on device". The runner's
+      # preinstalled .NET, Android SDK, GHC and CodeQL bundle, none of which this job uses, free
+      # about 25 GB.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:

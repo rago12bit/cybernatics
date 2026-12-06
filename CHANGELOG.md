@@ -139,6 +139,16 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   Compose publishes the web app on 3010; and it made the first admin with a bare `bulwark users add`,
   which on a Compose install has no database to reach. The README, the quickstart and the identity
   guide now have the certificate step, port 3010 and `docker compose exec api bulwark users add`.
+- **The docs site is published.** The README links to it, but nothing built and deployed it, so every
+  link returned 404. A new workflow (`.github/workflows/docs.yml`) builds `docs/` with
+  `mkdocs build --strict` and deploys it to GitHub Pages from the public repository whenever the docs
+  change on `main`.
+- **CI's `test` and `tier2-adapters` jobs free disk space before they build the scanner images.** On
+  a runner with less free space, the Trivy build failed downloading its database ("no space left on
+  device"). Each job now first removes the runner's preinstalled toolchains it doesn't use, about
+  25 GB.
+- **OpenSSF Scorecard runs only in the public repository.** In the private copy it failed every push
+  ("repo unreachable: 401 Bad credentials"): Scorecard analyses and publishes public repositories.
 - **Importing a SARIF file keeps each dependency advisory its own Issue, and matches a scan's.**
   A SARIF result that was a dependency advisory came back as code at line 1 of the lockfile. There,
   every advisory sharing a CWE merged into one finding, and none matched the Issues a scan had made,

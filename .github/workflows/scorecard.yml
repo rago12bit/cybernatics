@@ -20,6 +20,10 @@ permissions: read-all
 
 jobs:
   analysis:
+    # Only the public repository, whose score the README badge shows. Scorecard can't analyse a
+    # private copy (the run there failed with "repo unreachable: ... 401 Bad credentials"), and
+    # publish_results is for public repositories only.
+    if: github.repository == 'rago12bit/cybernatics'
     runs-on: ubuntu-24.04
     permissions:
       security-events: write # upload SARIF to Code Scanning
