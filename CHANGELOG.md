@@ -113,6 +113,18 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   ones, or a digest other than the one the manifest names, stop the plugin from running.
 
 ### Fixed
+- **Typosquat detection no longer flags ordinary short package names.** It flagged any dependency
+  within two edits of a name on its popular list, and short names are almost all that close to
+  something: on OWASP NodeGoat it raised 63 findings for 34 names (`ms` and `qs` for `ws`, `cypress`
+  for `express`, `jshint` for `eslint`), every one a legitimate package. A name now has to look
+  like a typo: one inserted, dropped, changed or swapped character when both names have at least 5
+  characters, two when both have at least 10, or the same name with different separators. On PyPI,
+  names that differ only in case or separators are the same package. NodeGoat now has none;
+  `loadsh`, `axois`, `mongose`, `socketio` and `reqeusts` are still caught.
+- **A scan's raw-findings count includes Syft's typosquat findings.** They were added after the
+  tools ran, so Syft's row said "0 findings" and the report's "866 raw findings became 451 after
+  merging" left out the 63 that were merged too. This is also why the same NodeGoat scan showed 398
+  findings in the CLI, which doesn't run that step, and 451 in the web app.
 - **Importing a SARIF file keeps each dependency advisory its own Issue, and matches a scan's.**
   A SARIF result that was a dependency advisory came back as code at line 1 of the lockfile. There,
   every advisory sharing a CWE merged into one finding, and none matched the Issues a scan had made,

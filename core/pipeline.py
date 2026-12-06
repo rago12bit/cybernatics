@@ -266,7 +266,6 @@ def _run_scan_job(
                               "error": message})  # fmt: skip
         return "failed", {}
 
-    sbom_findings: list[Finding] = []
     sbom_summary: dict[str, Any] | None = None
     try:
         with ExitStack() as stack:
@@ -303,28 +302,29 @@ def _run_scan_job(
                                 tool, "error", error=f"{type(exc).__name__}: {exc}"
                             )
                             obs.observe_tool(tool, "error", None)
+                        if tool == "syft" and outcome.raw:
+                            # Supply-chain risk (plan §20.5): Syft produces a document, not
+                            # Findings. Reshape it into typosquat Findings and the Dependencies
+                            # screen's summary now, before its row is recorded, so the typosquat
+                            # Findings count as Syft's: the scan's "raw findings" (the sum of
+                            # its tool rows) is then what merging really started from. Before,
+                            # Syft's row said 0, and "866 raw findings became 451 after merging"
+                            # hid 63 of them. Best-effort: a corrupt SBOM or an unreachable
+                            # Scorecard/deps.dev must not fail the whole scan. The SBOM itself is
+                            # still stored as Syft's raw artifact by `_store_raw` below.
+                            with span("sbom"):
+                                sbom_findings, sbom_summary = _process_sbom(outcome.raw, reach)
+                            outcome.findings = sbom_findings
                         outcomes.append(outcome)
                         raws[tool] = outcome.raw
                         _record(sessions, bus, scan_id, outcome)
-
-            # Supply-chain risk (plan §20.5): "syft" produces a document, not Findings, via the
-            # normal tools loop above (already persisted as a raw artifact by `_store_raw` below,
-            # exactly like any other tool's output) -- this reshapes that document into typosquat
-            # Findings (folded into the same correlate/finalize pipeline as everything else) and a
-            # JSON summary for the Dependencies screen. Best-effort: a corrupt SBOM or an
-            # unreachable Scorecard/deps.dev must not fail the whole scan.
-            if "syft" in raws:
-                with span("sbom"):
-                    sbom_findings, sbom_summary = _process_sbom(raws["syft"], reach)
 
             # Still inside the workspace: `finalize` reads the lines around each taint-path step
             # from it. Run after the block, as it was, the workspace was already deleted and every
             # step of a server-side scan was stored without its code.
             # Correlate BEFORE redacting: redaction placeholders look alike and would over-merge.
             with span("correlate") as sp:
-                correlated, stats = correlate(
-                    [f for o in outcomes for f in o.findings] + sbom_findings
-                )
+                correlated, stats = correlate([f for o in outcomes for f in o.findings])
                 set_attributes(sp, raw=stats.raw, unique=stats.unique)
             with span("finalize"):
                 ensure_fresh()

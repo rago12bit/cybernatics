@@ -137,6 +137,10 @@ def test_syft_produces_an_sbom_summary_and_typosquat_findings(
         rows = s.query(FindingRow).all()
         assert len(rows) == 1  # the typosquat finding for "reqeusts"
         assert rows[0].data["evidence"]["reported_by"] == ["bulwark-typosquat"]
+        # ...and it is counted as Syft's, so the scan's raw total (the sum of its tool rows) is what
+        # merging started from. It used to say 0 here and the report's arithmetic did not add up.
+        (syft_run,) = scan.tool_runs
+        assert syft_run.tool == "syft" and syft_run.findings_count == 1
 
 
 def test_partial_failure_is_reported_not_fatal(
