@@ -1,4 +1,5 @@
 from core.models.finding import (
+    ADVISORY_ID,
     Category,
     Evidence,
     Finding,
@@ -15,6 +16,7 @@ from core.models.finding import (
 )
 
 __all__ = [
+    "ADVISORY_ID",
     "Category",
     "Evidence",
     "Finding",

@@ -98,6 +98,12 @@ def same_defect(a: Finding, b: Finding) -> bool:
     # the fingerprint, so these stay as the tool reported them: one finding per alert per place.
     if a.taxonomy.category is Category.DAST or b.taxonomy.category is Category.DAST:
         return False
+    # Two reports that each name an advisory, and no advisory in common, are two defects wherever
+    # they are. Without a package to compare (a SARIF upload that names only the advisory), every
+    # advisory on one manifest line sharing a CWE was otherwise one "code" defect.
+    ids_a, ids_b = a.taxonomy.advisory_ids(), b.taxonomy.advisory_ids()
+    if ids_a and ids_b and not ids_a & ids_b:
+        return False
     if a.package or b.package:
         return _same_sca(a, b)
     return _same_code(a, b)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import Any
@@ -69,6 +70,14 @@ class TaintPathStep:
     snippet: str = ""
 
 
+# A vulnerability advisory's id: CVE, GitHub (GHSA), PyPA (PYSEC), Go, RustSec, or OSV's own.
+ADVISORY_ID = re.compile(
+    r"^(CVE-\d{4}-\d{4,}|GHSA(-[2-9cfghjmpqrvwx]{4}){3}|PYSEC-\d{4}-\d+|GO-\d{4}-\d+"
+    r"|RUSTSEC-\d{4}-\d{4}|OSV-\d{4}-\d+)$",
+    re.IGNORECASE,
+)
+
+
 @dataclass(frozen=True)
 class Taxonomy:
     category: Category
@@ -76,6 +85,12 @@ class Taxonomy:
     owasp_top_10_2021: tuple[str, ...] = ()
     cve: tuple[str, ...] = ()
     aliases: tuple[str, ...] = ()  # every vulnerability id seen (CVE, GHSA, PYSEC, ...)
+
+    def advisory_ids(self) -> frozenset[str]:
+        """The advisories named here, upper-cased. Not every alias is one: GitLab's identifiers
+        and Dockle's check codes are rule names, which two tools spell differently for one defect.
+        """
+        return frozenset(x.upper() for x in (*self.cve, *self.aliases) if ADVISORY_ID.match(x))
 
 
 _ECOSYSTEMS = {

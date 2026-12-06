@@ -8,6 +8,7 @@ written by hand:
 | `cyclonedx-vulnerabilities.json` / `.xml` | `grype dir:/target -o cyclonedx-json` / `cyclonedx-xml` (CycloneDX 1.7, with a `vulnerabilities` section). Run with `GRYPE_DB_VALIDATE_AGE=false`: the image's baked database was older than Grype's five-day freshness check, which is irrelevant to a fixture. |
 | `cyclonedx-sbom.json` / `.xml` | `syft dir:/target -o cyclonedx-json` / `cyclonedx-xml` (an inventory: components, no vulnerabilities) |
 | `spdx.json` | `syft dir:/target -o spdx-json` (SPDX 2.3) |
+| `trivy-vuln-deps.sarif` | `trivy fs --scanners vuln -f sarif --offline-scan --skip-db-update /src` with `bulwark/trivy:0.55.2` (2026-12-05, pretty-printed): several CVEs per package, every one on the same line of its manifest |
 
 SARIF and OSV-Scanner inputs are the existing `tests/golden/semgrep/raw.json` (real Semgrep SARIF)
 and `tests/golden/osv-scanner/raw.json`.

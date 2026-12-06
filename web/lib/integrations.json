@@ -187,7 +187,10 @@
    "name": "SARIF 2.1.0",
    "kind": "import",
    "categories": [
+    "container",
+    "iac",
     "sast",
+    "sca",
     "secrets"
    ],
    "formats": [

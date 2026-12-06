@@ -37,6 +37,22 @@ def _tags(f: dict[str, Any]) -> list[str]:
     return tags
 
 
+def _identity(f: dict[str, Any]) -> dict[str, Any]:
+    """What the finding is, beyond what SARIF itself can say, so that importing this file back
+    (`core.imports.parsers.sarif`) rebuilds the same finding and lands on the same Issue: its
+    category, every rule that fired, and for a dependency its package and advisory ids. Without
+    them a dependency result read back as code at the manifest's line 1, where distinct advisories
+    sharing a CWE merged into one Issue."""
+    tax = f["taxonomy"]
+    out: dict[str, Any] = {"category": tax["category"], "rule_ids": f["evidence"]["rule_ids"]}
+    pkg = f.get("package")
+    if pkg:
+        out["package"] = {k: pkg[k] for k in ("ecosystem", "name", "version")}
+        out["cve"] = list(tax.get("cve") or [])
+        out["aliases"] = list(tax.get("aliases") or [])
+    return out
+
+
 def _sec_severity(f: dict[str, Any]) -> str:
     cvss = f["scoring"].get("cvss_v3_1")
     val = (
@@ -86,6 +102,7 @@ def to_sarif(report: ReportData) -> dict[str, Any]:
                 ],
                 "partialFingerprints": {"bulwarkFingerprint/v1": f.get("fingerprint") or f["id"]},
                 "properties": {
+                    **_identity(f),
                     "severity": sev,
                     "risk_score": sc.get("risk_score"),
                     "epss": sc.get("epss_score"),

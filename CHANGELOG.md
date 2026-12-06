@@ -113,6 +113,18 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   ones, or a digest other than the one the manifest names, stop the plugin from running.
 
 ### Fixed
+- **Importing a SARIF file keeps each dependency advisory its own Issue, and matches a scan's.**
+  A SARIF result that was a dependency advisory came back as code at line 1 of the lockfile. There,
+  every advisory sharing a CWE merged into one finding, and none matched the Issues a scan had made,
+  because Issues match on category and fingerprint. Seen live: importing NodeGoat's own export
+  showed "88 new, 0 unchanged", with about 150 CVEs in one Issue. Bulwark's export now records each
+  result's category, rules, package and advisory ids, and the importer reads them back. In other
+  tools' SARIF, a rule id that is an advisory (CVE, GHSA, PYSEC, GO, RUSTSEC, OSV) marks a
+  dependency finding, and Trivy's message gives its package. Correlation also never merges two
+  findings that name different advisories. Rule names listed as aliases (GitLab's identifiers,
+  Dockle's check codes) are not advisories and do not count. Re-importing a scan's export now
+  shows every Issue unchanged and none new (NodeGoat: 0 new, 387 unchanged). A file exported
+  before this release lacks those details, so it still imports as new Issues: export it again.
 - **Raw scanner output is stored, encrypted, on a fresh install.** A new OpenBao has no Transit
   engine, and nothing mounted it, so creating an organization's key failed with HTTP 404 and every
   scan logged "could not store raw output". Evidence attachments failed the same way. Both now mount

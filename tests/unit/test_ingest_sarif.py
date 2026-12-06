@@ -73,6 +73,132 @@ def test_bulwark_can_import_its_own_sarif_export() -> None:
     assert sorted(f.location.path for f in result.findings) == [f"app/mod{n}.py" for n in (1, 2, 3)]
 
 
+def _native_scan() -> list[Any]:
+    """What a real scan merges: the golden raw output of five of the default scanners, correlated
+    the way the pipeline does it (Trivy and OSV-Scanner agree on advisories, so some merge)."""
+    from core.adapters.gitleaks import GitleaksAdapter
+    from core.adapters.osv_scanner import OsvScannerAdapter
+    from core.adapters.trivy import TrivyAdapter
+    from core.correlation import correlate
+
+    raw: list[Any] = []
+    for adapter, tool in (
+        (SemgrepAdapter(), "semgrep"), (GitleaksAdapter(), "gitleaks"),
+        (TrivyAdapter(), "trivy"), (OsvScannerAdapter(), "osv-scanner"),
+    ):  # fmt: skip
+        raw += adapter.parse((GOLDEN / tool / "raw.json").read_bytes())
+    merged, _ = correlate(raw)
+    return merged
+
+
+def test_reimporting_bulwarks_own_export_lands_on_the_same_issues() -> None:
+    """Every result in Bulwark's SARIF export is one merged finding of a scan. Imported back, each
+    must get the fingerprint the scan gave it, so a re-import matches the Issues the scan made: no
+    duplicates, and no distinct advisories folded together. Before, a dependency result came back
+    as code at the manifest's line 1, and every advisory on that file merged into one Issue (seen
+    on OWASP NodeGoat: about 150 CVEs in one Issue, plus 88 duplicates)."""
+    from core.correlation import correlate
+
+    native = _native_scan()
+    assert any(f.package for f in native) and any(not f.package for f in native)
+    report = ReportData(
+        scan_id="s1", source_label="a/b", status="completed", finished_at=None, tool_status={},
+        raw_findings=len(native), unique_findings=len(native), dedup_rate=0.0,
+        severity_counts={}, findings=[f.to_dict() for f in native],
+    )  # fmt: skip
+    result = parse(to_sarif(report))
+    assert result.complete
+    imported, _ = correlate(result.findings)
+    assert sorted(f.fingerprint for f in imported) == sorted(f.fingerprint for f in native)
+    by_fp = {f.fingerprint: f for f in native}
+    for f in imported:
+        assert f.taxonomy.category == by_fp[f.fingerprint].taxonomy.category
+        assert f.package == by_fp[f.fingerprint].package
+
+
+def test_importing_bulwarks_own_export_into_its_scan_finds_nothing_new() -> None:
+    """What the import screen showed for that file: "88 new, 0 unchanged", against Issues the scan
+    had just made. Issues match on (category, fingerprint), so a result read back as code matched
+    none of them. Through the import job's own steps (`prepare`, `plan_reimport`), every one of
+    the scan's Issues is now unchanged and none is new."""
+    from core.imports.prepare import prepare
+    from core.imports.reimport import plan_reimport
+    from core.issues import ExistingIssue, sync
+
+    native = prepare(_native_scan())
+    ids = iter(range(10**6))
+    made = sync(native, [], lambda: f"i{next(ids)}")
+    existing = [
+        ExistingIssue(u.issue_id or "", k.category, k.primary, k.fallback, "open")
+        for u, k in zip(made.updates, map(_keys, native), strict=True)
+        if u.is_new_issue
+    ]
+    report = ReportData(
+        scan_id="s1", source_label="a/b", status="completed", finished_at=None, tool_status={},
+        raw_findings=len(native), unique_findings=len(native), dedup_rate=0.0,
+        severity_counts={}, findings=[f.to_dict() for f in native],
+    )  # fmt: skip
+    result = parse(to_sarif(report))
+    plan = plan_reimport(prepare(result.findings), existing, previous_issue_ids=())
+    assert plan.counts["new"] == 0
+    assert plan.counts["unchanged"] == len(existing) > 30
+
+
+def _keys(f: Any) -> Any:
+    from core.issues import match_keys
+
+    return match_keys(f)
+
+
+def test_a_real_trivy_sarif_keeps_each_advisory_its_own_finding() -> None:
+    """Real Trivy SARIF (tests/golden/ingest/README.md): every CVE of a package sits on the same
+    line of its manifest. Each is its own defect, and must come in as a dependency finding of that
+    package -- the identity Trivy's and OSV-Scanner's native output gives it. Read as code at the
+    manifest line, it could never match the Issue a scan made for the same advisory."""
+    from core.correlation import correlate
+    from core.models import Category
+
+    raw = (GOLDEN / "ingest" / "trivy-vuln-deps.sarif").read_bytes()
+    results = json.loads(raw)["runs"][0]["results"]
+    imported, _ = correlate(parse(raw).findings)
+    assert len(imported) == len(results) == 18
+    assert {f.taxonomy.category for f in imported} == {Category.SCA}
+    assert {(f.package.ecosystem, f.package.name, f.package.version) for f in imported if f.package} == {
+        ("npm", "lodash", "4.17.4"), *{
+            ("pypi", r["message"]["text"].split("\n")[0].removeprefix("Package: "),
+             r["message"]["text"].split("\n")[1].removeprefix("Installed Version: "))
+            for r in results if r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+            == "requirements.txt"
+        },
+    }  # fmt: skip
+    assert sorted(f.taxonomy.cve[0] for f in imported) == sorted(r["ruleId"] for r in results)
+
+
+def test_two_reports_naming_different_advisories_are_never_one_defect() -> None:
+    """Without a package to compare (a SARIF result that names an advisory but not the package),
+    two results on one manifest line looked like one code defect: same file, same line, same CWE.
+    Prototype pollution (CWE-1321) alone covers dozens of npm advisories."""
+    from core.correlation import same_defect
+
+    rule = {"properties": {"tags": ["security", "external/cwe/cwe-1321"]}}
+    doc = {
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {"name": "SomeSCA", "rules": [
+                {"id": cve, **rule} for cve in ("CVE-2023-0001", "CVE-2023-0002")
+            ]}},
+            "results": [
+                {"ruleId": cve, "message": {"text": f"{cve} in a dependency"},
+                 "locations": [{"physicalLocation": {"artifactLocation": {"uri": "go.sum"},
+                                                     "region": {"startLine": 1}}}]}
+                for cve in ("CVE-2023-0001", "CVE-2023-0002")
+            ],
+        }],
+    }  # fmt: skip
+    a, b = parse(doc).findings
+    assert not same_defect(a, b)
+
+
 # --- a CodeQL-shaped file: every awkward case in one ------------------------------------------
 
 CODEQL_STYLE: dict[str, Any] = {

@@ -198,6 +198,28 @@ def test_findings_without_cwe_are_never_cross_merged() -> None:
     assert len(correlate([a, b])[0]) == 2
 
 
+def test_reports_naming_different_advisories_are_two_defects_even_without_a_package() -> None:
+    """A SARIF upload names the advisory but not always the package; read as code at the lockfile's
+    line 1, every advisory there sharing a CWE was one defect."""
+    a = code("trivy", "CVE-2021-0001", 1, path="go.sum", cwe="CWE-1321", snippet="")
+    b = code("grype", "GHSA-2222-3333-4444", 1, path="go.sum", cwe="CWE-1321", snippet="")
+    assert same_defect(a, b)  # the same place and CWE, and nothing yet says which advisory
+    a.taxonomy = Taxonomy(Category.SCA, cwe=("CWE-1321",), cve=("CVE-2021-0001",))
+    b.taxonomy = Taxonomy(Category.SCA, cwe=("CWE-1321",), aliases=("GHSA-2222-3333-4444",))
+    assert not same_defect(a, b) and len(correlate([a, b])[0]) == 2
+    b.taxonomy = Taxonomy(Category.SCA, cwe=("CWE-1321",), aliases=("GHSA-2222-3333-4444", "cve-2021-0001"))  # fmt: skip
+    assert same_defect(a, b)  # one advisory, under two names
+
+
+def test_rule_names_listed_as_aliases_do_not_keep_one_defect_apart() -> None:
+    """GitLab lists each analyzer's rule ids as identifiers, and Dockle its check code: rule names,
+    which two tools spell differently for one defect, not advisories."""
+    a, b = code("semgrep", "sqli", 7), code("bandit", "B608", 7)
+    a.taxonomy = Taxonomy(Category.SAST, cwe=("CWE-89",), aliases=("python.lang.sqli",))
+    b.taxonomy = Taxonomy(Category.SAST, cwe=("CWE-89",), aliases=("B608",))
+    assert same_defect(a, b)
+
+
 # ---- merge semantics --------------------------------------------------------------------
 def test_merge_takes_max_severity_keeps_native_labels_and_boosts_confidence() -> None:
     a = code("bandit", "B1", 5, sev=Severity.MEDIUM, conf=0.6, snippet="x = db.run(q)")
