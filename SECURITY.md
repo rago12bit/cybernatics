@@ -32,9 +32,11 @@ The main controls that exist today:
 
 ## Known limits (please read before deploying)
 
-- **No rate limiting.** People sign in through your identity provider and have roles, and tokens are
-  scoped, but nothing limits how often the API is called (only calls to a model are limited). Put a
-  reverse proxy that limits rates in front of it, and do not expose the API to the internet without one.
+- **Rate limits count by client address when there is no credential.** The API limits requests per
+  token or session and stops an address that keeps sending bad credentials
+  ([docs/identity.md](docs/identity.md#rate-limits)). Behind a reverse proxy, tell uvicorn which proxy
+  to trust (`FORWARDED_ALLOW_IPS`), or every caller without a credential shares the proxy's address and
+  one budget. The limits fail open if Redis is down.
 - **The shared token can do everything.** `BULWARK_API_TOKEN` is the deployment's own key: every
   organization, every permission, no person's name in the audit log. Keep it for automation you
   control, and give people accounts or scoped tokens.

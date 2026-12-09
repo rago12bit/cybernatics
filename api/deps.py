@@ -72,6 +72,10 @@ class AppState:
     # The HTTP client single sign-on uses to reach identity providers (Week 75); None makes one per
     # call. Tests pass one backed by a fake provider.
     sso_http: Any = None
+    # Where the API's request-rate counters live (api.rate_limit.Counters): Redis in a deployment,
+    # shared by every API process. None: no rate limits -- the default, so tests that build an
+    # AppState of their own are not limited.
+    rate_counters: Any = None
 
 
 def state(request: Request) -> AppState:
@@ -194,10 +198,23 @@ def _session_context(request: Request, st: AppState) -> AuthContext | None:
         return _person_context(s, row.org_id, row.user_id)
 
 
+#: Set on a request whose credential was accepted: api.rate_limit lets a credential it has seen
+#: accepted through even from an address that has been guessing at others.
+AUTHENTICATED = "bulwark_authenticated"
+
+
 def require_auth(
     request: Request,
     creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
     st: AppState = Depends(state),
+) -> AuthContext:
+    ctx = _authenticate(request, creds, st)
+    setattr(request.state, AUTHENTICATED, True)
+    return ctx
+
+
+def _authenticate(
+    request: Request, creds: HTTPAuthorizationCredentials | None, st: AppState
 ) -> AuthContext:
     if creds is None:
         signed_in = _session_context(request, st)

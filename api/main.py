@@ -68,6 +68,7 @@ from api.mappings import register_mapping_routes
 from api.metrics import register_metric_routes
 from api.notify import register_notify_routes
 from api.priority import register_priority_routes
+from api.rate_limit import RateLimitMiddleware, RedisCounters
 from api.reports import register_report_routes
 from api.retest import register_retest_routes
 from api.rules import register_rules_routes
@@ -397,6 +398,19 @@ def create_app(app_state: AppState) -> FastAPI:
                 status_code=500,
                 content={"detail": "Something went wrong on the server. It has been logged."},
             )
+
+    # Request-rate limits (api.rate_limit), inside CORS so a browser can read the 429, and outside
+    # everything else so a refused request costs nothing past its counter.
+    cfg = app_state.settings
+    if app_state.rate_counters is not None and (
+        cfg.rate_limit_per_minute or cfg.rate_limit_auth_failures
+    ):
+        app.add_middleware(
+            RateLimitMiddleware,
+            counters=app_state.rate_counters,
+            per_minute=cfg.rate_limit_per_minute,
+            auth_failures=cfg.rate_limit_auth_failures,
+        )
 
     # Explicit origin allowlist (never "*"): only the configured UI origins may call the API.
     app.add_middleware(
@@ -2468,6 +2482,7 @@ def build_default_app() -> FastAPI:
             enqueue_priority=lambda pid, org_id: recompute_priority_task.delay(pid, org_id),
             enqueue_retest=lambda rid, org_id: run_targeted_retest_task.delay(rid, org_id),
             limiter=UsageLimiter.from_env(),
+            rate_counters=RedisCounters(settings.redis_url),
         )
     )
 

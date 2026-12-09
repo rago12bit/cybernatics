@@ -4,6 +4,8 @@
 // already-completed scan's id (`curl -H "Authorization: Bearer $TOKEN" $BASE_URL/scans | jq -r
 // '.[0].id'` picks one); every request in this script is real, against real Postgres-backed data,
 // not a fixture.
+// Run it against an API started with BULWARK_RATE_LIMIT_PER_MINUTE=0: one token flat out is far over
+// the API's request-rate limit (600 a minute per token, docs/identity.md#rate-limits).
 import http from "k6/http";
 import { check } from "k6";
 

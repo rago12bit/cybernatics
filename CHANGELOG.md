@@ -6,6 +6,13 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 ## [Unreleased]
 
 ### Security
+- **The API limits request rates.** Nothing limited how often the API could be called, so a token
+  could be guessed at online and one caller could flood it. Each token or session may now make 600
+  requests a minute (`BULWARK_RATE_LIMIT_PER_MINUTE`), and a request with neither counts against its
+  address; over that the API answers 429 with `Retry-After`. An address that sends 30 bad credentials
+  in ten minutes (`BULWARK_RATE_LIMIT_AUTH_FAILURES`) may then only use credentials the API has
+  already accepted, so people signed in behind the same proxy are not locked out. The counts live in
+  Redis, shared by every API process, and the limits fail open if Redis is down.
 - **Dependency updates for published advisories.** The app image's locked set moves to dnspython 2.9.2
   (from 2.9.0) and OpenTelemetry 1.46.1 (from 1.45.1), each fixing an advisory pip-audit reports; the
   web app to Next.js 16.4.6 (from 16.4.2, seven advisories in 16.0.0-16.4.4) and DOMPurify 3.5.1 via

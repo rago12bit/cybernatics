@@ -69,6 +69,11 @@ class Settings:
     session_cookie_secure: bool = True
     web_url: str = "http://localhost:3000"
     api_public_url: str = "http://localhost:8000"
+    # API rate limits (api.rate_limit): requests a minute per token, session or anonymous address,
+    # and failed sign-ins per address in ten minutes before it may only use credentials that
+    # worked. 0 turns either off.
+    rate_limit_per_minute: int = 600
+    rate_limit_auth_failures: int = 30
 
     @property
     def ingest_dir(self) -> Path:
@@ -132,7 +137,19 @@ class Settings:
             api_public_url=os.environ.get("BULWARK_API_PUBLIC_URL", "http://localhost:8000").rstrip(
                 "/"
             ),
+            rate_limit_per_minute=_count("BULWARK_RATE_LIMIT_PER_MINUTE", 600),
+            rate_limit_auth_failures=_count("BULWARK_RATE_LIMIT_AUTH_FAILURES", 30),
         )
+
+
+def _count(name: str, default: int) -> int:
+    """A limit from the environment: a whole number, 0 for off. Anything else fails startup."""
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    if not raw.isdigit():
+        raise ValueError(f"{name} must be a whole number (0 turns it off), not {raw!r}")
+    return int(raw)
 
 
 def scratch_dir() -> Path:

@@ -46,8 +46,28 @@ shared `BULWARK_API_TOKEN` can do all of this too.)
 | `BULWARK_API_PUBLIC_URL` | the API's address, which identity providers call back (e.g. `https://api.bulwark.example.com`) |
 | `BULWARK_CORS_ORIGINS` | the web app's origin, exactly; sign-in cookies need it |
 | `BULWARK_SESSION_COOKIE_SECURE` | `true` (default). Set `false` only for plain-HTTP local development |
+| `BULWARK_RATE_LIMIT_PER_MINUTE` | requests a minute per token, session, or address without either (default `600`; `0` is off). See [Rate limits](#rate-limits) |
+| `BULWARK_RATE_LIMIT_AUTH_FAILURES` | bad credentials from one address in ten minutes before it may use only credentials that already worked (default `30`; `0` is off) |
 
 Postgres 16 or later is needed (migration 0048).
+
+## Rate limits
+
+The API counts requests in Redis, so every API process shares one count.
+
+- **Per caller.** A token or session cookie may make `BULWARK_RATE_LIMIT_PER_MINUTE` requests a minute.
+  A request with neither counts against the client's address. Over the limit the API answers `429` with
+  `Retry-After` (the seconds left in the minute). `/healthz` and WebSockets are not counted.
+- **Bad credentials.** Each `401` to a request that carried a token or cookie counts against the client's
+  address. Past `BULWARK_RATE_LIMIT_AUTH_FAILURES` in ten minutes, that address may still use any
+  credential the API accepted in the last hour, and a session it has just issued, but any other is
+  answered `429` until the ten minutes are out. People already signed in behind the same NAT or proxy are
+  not locked out by someone guessing next to them.
+
+Behind a reverse proxy, the API sees the proxy's address unless uvicorn is told to trust it: set
+`FORWARDED_ALLOW_IPS` to the proxy's address, and it reads `X-Forwarded-For`. If Redis cannot be
+reached, requests are not limited, and the API logs a warning at most once a minute. Load tests that run
+one token flat out (`k6/`) need `BULWARK_RATE_LIMIT_PER_MINUTE=0`.
 
 ## Single sign-on with OIDC
 

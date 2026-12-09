@@ -7,6 +7,8 @@
 // (octocat/Hello-World) is real and tiny on purpose: every submission here really does get cloned and
 // scanned by the real worker afterward, and keeping it small keeps that real downstream load light
 // rather than a resource risk to the machine running this test.
+// Run it against an API started with BULWARK_RATE_LIMIT_PER_MINUTE=0: one token flat out is far over
+// the API's request-rate limit (600 a minute per token, docs/identity.md#rate-limits).
 import http from "k6/http";
 import { check } from "k6";
 

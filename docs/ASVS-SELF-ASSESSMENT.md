@@ -37,7 +37,7 @@ there is no password to have a policy about.
 | Tokens are not stored or logged in recoverable form | Met | `core/tokens.py:58-59` — SHA-256 hash stored, never the raw token; raw token is shown to the operator exactly once at creation (`cli/main.py`'s `token create` command) |
 | Tokens can be scoped to least privilege | Met | `core/tokens.py:23` — `SCOPES` (`scans:read`/`scans:write`, `fixes:read`/`fixes:write`, `ingest:read`/`ingest:write`); `api/deps.py:116-125`'s `require_scope` |
 | Tokens can expire and be revoked | Met | `api/deps.py:83-93` (expiry check on every request); `cli/main.py`'s `token revoke` command |
-| Rate limiting on authentication attempts (brute-force resistance) | **Not met** | No rate limiting found on the auth path itself in `api/deps.py`. The only rate limiting in the codebase (`core/llm/limits.py`'s `UsageLimiter`) gates LLM-feature cost, not authentication attempts. A high-entropy 40-hex-char token (`core/tokens.py:14-23`) makes brute-forcing impractical regardless, but there is no explicit lockout/backoff mechanism |
+| Rate limiting on authentication attempts (brute-force resistance) | Met | `api/rate_limit.py`: every 401 to a request that carried a credential counts against the client address; past `BULWARK_RATE_LIMIT_AUTH_FAILURES` (30) in ten minutes, that address may use only credentials already accepted in the last hour (429 otherwise). Counted in Redis across API processes. On top of 160-bit tokens (`core/tokens.py`) |
 | Multi-factor authentication | N/A | No user-identity concept exists yet (real per-user auth is plan §19.2, not built — this is a known, disclosed future item, not an oversight) |
 
 ## V3 — Session Management
@@ -133,7 +133,7 @@ against via a stolen cookie.
 |---|---|---|
 | Expensive, cost-bearing operations (LLM calls) are rate-limited per tenant | Met | `core/llm/limits.py`'s `UsageLimiter`, wired at `api/deps.py:36`; 429 responses on every LLM-backed endpoint |
 | Concurrent long-running workflows are capped | Met | `api/main.py`'s verified-fix/scan endpoints return 429 on a per-organization concurrency cap |
-| General-purpose API rate limiting / abuse prevention on ordinary read/write endpoints | **Not met** | No general request-rate-limiting middleware found in `api/main.py`/`api/deps.py`. The only rate limiting that exists is cost-driven (LLM usage), not abuse-prevention-driven. A single-operator, bearer-token-gated deployment (this project's current documented trust model, SECURITY.md's "Known limits") makes this lower-severity than it would be for a multi-tenant public service, but it is a real, disclosed gap for anyone exposing the API more broadly |
+| General-purpose API rate limiting / abuse prevention on ordinary read/write endpoints | Met | `api/rate_limit.py`: `BULWARK_RATE_LIMIT_PER_MINUTE` (600) requests a minute per token or session, or per address without one; 429 with `Retry-After` over it. Fails open if Redis is unreachable |
 
 ## V12 — Files and Resources
 
@@ -169,9 +169,9 @@ against via a stolen cookie.
 
 | Gap | Severity | Disposition |
 |---|---|---|
-| No rate limiting / brute-force protection on authentication attempts (V2) | Low (high-entropy tokens mitigate) | Disclosed, not fixed this pass |
+| No rate limiting / brute-force protection on authentication attempts (V2) | Low (high-entropy tokens mitigate) | **Fixed** (2026-12): `api/rate_limit.py` |
 | A caller can claim any org via the legacy shared token's header (V4) | Already disclosed pre-existing limitation | Unchanged; real per-org identity is plan §19.2 |
-| No general API rate limiting / abuse prevention (V11) | Medium for a multi-tenant deployment, low for the current single-operator model | Disclosed, not fixed this pass |
+| No general API rate limiting / abuse prevention (V11) | Medium for a multi-tenant deployment, low for the current single-operator model | **Fixed** (2026-12): `api/rate_limit.py` |
 | HSTS not set for most production deployments (V9) | Medium | **Fixed**: opt-in via `BULWARK_FORCE_HTTPS=1` |
 | No CVE scanning of Bulwark's own dependencies (V10) | Medium | **Fixed**: `dependency-audit` CI job + Dependabot |
 | No archive path-depth limit despite SECURITY.md claiming one (V12) | Low, and a documentation-accuracy issue | **Fixed**: `Limits.max_depth`, tested |

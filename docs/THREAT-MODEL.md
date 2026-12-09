@@ -184,9 +184,12 @@ inject hostile titles, paths, snippets and descriptions into each of them (`web/
 - **Done since (Weeks 29 and 75):** scoped, expiring, revocable tokens per organization (ADR-0018); user
   accounts that sign in through the organization's identity provider, with roles per organization,
   business unit and project, and tokens that act as their person and die with them (T18, ADR-0058).
-- **Open:** the shared `BULWARK_API_TOKEN` still exists for the operator and has every scope; there is no
-  rate limiting, so a token can be guessed at online (they are 160 random bits). Keep the shared token for
-  automation you control, and do not expose the API to the internet without a reverse proxy that limits rates.
+- **Done since (2026-12):** request-rate limits per token, session or address, and an address that sends
+  more than `BULWARK_RATE_LIMIT_AUTH_FAILURES` bad credentials in ten minutes may only use credentials
+  already accepted (`api/rate_limit.py`). Online guessing is capped on top of the 160 random bits.
+- **Open:** the shared `BULWARK_API_TOKEN` still exists for the operator and has every scope. Keep it for
+  automation you control. The limits fail open when Redis is down, and a WebSocket's first-message token
+  is not counted.
 
 ### T12 Worker's Docker access (Partial)
 The worker starts scanner containers through `docker-socket-proxy`, which allows only container
@@ -320,5 +323,5 @@ isolation is covered by RLS (ADR-0013) and, between projects, by T18; physical a
 ## Before a public deployment
 1. Resolve the Semgrep rules licence ([ADR-006](adr/0006-semgrep-rules-licensing.md)).
 2. Run scanners under gVisor or rootless Docker on a host that holds nothing else (T1, T12).
-3. Per-user authentication, rate limiting and a scan queue cap (T6, T11).
+3. A scan queue cap (T6). (Per-user authentication and rate limiting are done: T11.)
 4. Encrypt storage at rest (T7). (T10's unsigned upstream images are an accepted residual: re-check the re-open conditions there.)
