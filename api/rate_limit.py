@@ -34,7 +34,7 @@ import math
 import threading
 import time
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from fastapi.responses import JSONResponse
 from starlette.datastructures import Headers
@@ -92,8 +92,9 @@ class RedisCounters:
         if self._client is None:
             import redis.asyncio as aioredis
 
-            # Short timeouts: a slow Redis must not hold up every request behind it.
-            self._client = aioredis.from_url(  # type: ignore[no-untyped-call]
+            # Short timeouts: a slow Redis must not hold up every request behind it. Through Any,
+            # like api.main.RedisSubscriber: whether from_url is typed differs between releases.
+            self._client = cast(Any, aioredis).from_url(
                 self._url, socket_timeout=0.25, socket_connect_timeout=0.25
             )
         return self._client
