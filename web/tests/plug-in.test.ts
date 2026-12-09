@@ -15,7 +15,7 @@ describe("the home page's 'Plug it in' snippets match what they show", () => {
     const cli = read("cli/main.py");
     expect(cli).toMatch(/"--format", help="json \(default\), sarif, html or pdf\."/);
     expect(cli).toMatch(/typer\.Option\(\s*None,\s*"--output",\s*"-o"/);
-    expect(read("README.md")).toContain("docker compose --profile scanners build");
+    expect(read("docs/quickstart.md")).toContain("docker compose --profile scanners build");
     expect(read("pyproject.toml")).toMatch(/\[project\.scripts\]\nbulwark = /);
     expect(byId("cli").code).toContain("--format sarif -o results.sarif");
   });

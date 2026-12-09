@@ -1,7 +1,7 @@
 import { REPO_URL } from "./site";
 
 // The home page's "Plug it in" snippets. Each is copied from the behaviour it shows, not written for
-// the page: the CLI from `bulwark scan --help` and README.md, the Action from docs/github-action.md,
+// the page: the CLI from `bulwark scan --help` and docs/quickstart.md, the Action from docs/github-action.md,
 // the MCP client config from docs/mcp.md, the API calls from api/schemas.py's ScanRequest.
 // tests/plug-in.test.ts checks them against those sources.
 
