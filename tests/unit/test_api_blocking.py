@@ -9,9 +9,15 @@ names the few routes that must be async, so a new one is a decision rather than 
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
+import hmac
 import inspect
+import json
 from pathlib import Path
+from typing import Any
 
+import pytest
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
@@ -19,17 +25,18 @@ from sqlalchemy.orm import Session, sessionmaker
 from api.deps import AppState
 from api.main import create_app
 from core.config import Settings
+from core.persistence import repo
+from core.tenancy import DEFAULT_ORG_ID
 from tests.unit.test_api import AUTH, TOKEN, FakeSubscriber
 
-#: Async because they must be: they read the raw body themselves (a webhook's signature is over
-#: its bytes; SCIM and SAML answer in their own formats) or await a Temporal client.
+#: Async because they must be: the webhooks read the body only after checking who sent it (its
+#: signature is over its bytes), and the rest await a Temporal client. The webhooks' database work
+#: still runs in a worker thread: test_webhook_database_work_runs_off_the_event_loop. SCIM and SAML
+#: read their bodies in async dependencies and are plain `def`.
 ASYNC_ROUTES = {
     "/integrations/github/webhook",
     "/integrations/github-issues/webhook/{org_id}",
     "/integrations/jira/webhook/{org_id}/{secret}",
-    "/auth/saml/{provider_id}/acs",
-    "/scim/v2/Users",
-    "/scim/v2/Users/{user_id}",
     "/assets/{asset_id}/issues/{issue_id}/verified-fix",
     "/assets/{asset_id}/issues/{issue_id}/verified-fix/approve",
     "/assets/{asset_id}/issues/{issue_id}/verified-fix/reject",
@@ -64,3 +71,69 @@ def test_an_upload_still_arrives_whole(sessions: sessionmaker[Session], tmp_path
     assert r.status_code == 202, r.text
     (stored,) = (tmp_path / "uploads").iterdir()
     assert stored.read_bytes() == body
+
+
+def _on_event_loop() -> bool:
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return False
+    return True
+
+
+def _signed(body: bytes, secret: str) -> str:
+    return "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+
+
+def test_webhook_database_work_runs_off_the_event_loop(
+    sessions: sessionmaker[Session], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The webhooks stay async to read their bodies, but every database call they make runs in a
+    worker thread: on the event loop it would stop every other request, the health check and the
+    live-scan sockets until it finished. Records where each call ran, for each webhook."""
+    settings = Settings(
+        database_url="sqlite://", redis_url="", s3_endpoint=None, s3_access_key="",
+        s3_secret_key="", s3_bucket="b", api_token=TOKEN, workdir=tmp_path,
+        upload_dir=tmp_path / "uploads", max_upload_bytes=10_000,
+        github_webhook_secret="app-secret",
+    )  # fmt: skip
+    client = TestClient(create_app(AppState(settings, sessions, lambda *_: None, FakeSubscriber())))
+    with sessions() as s:
+        repo.set_integration_settings(
+            s, DEFAULT_ORG_ID, actor="test",
+            github_webhook_secret="issues-secret", jira_webhook_secret="jira-secret",
+        )  # fmt: skip
+
+    where: list[tuple[str, bool]] = []
+    watched = ("get_integration_settings", "get_external_link_by_external_id",
+               "get_or_create_installation", "append_audit_entry")  # fmt: skip
+    for name in watched:
+        real = getattr(repo, name)
+
+        def spy(*a: Any, _real: Any = real, _name: str = name, **kw: Any) -> Any:
+            where.append((_name, _on_event_loop()))
+            return _real(*a, **kw)
+
+        monkeypatch.setattr(repo, name, spy)
+
+    install = json.dumps(
+        {"action": "created", "installation": {"id": 7, "account": {"login": "acme"}}}
+    ).encode()
+    r = client.post("/integrations/github/webhook", content=install, headers={
+        "X-GitHub-Event": "installation", "X-Hub-Signature-256": _signed(install, "app-secret"),
+    })  # fmt: skip
+    assert r.json() == {"status": "ok"}
+
+    issue = json.dumps({"action": "closed", "issue": {"number": 1, "state": "closed"},
+                        "repository": {"full_name": "acme/app"}}).encode()  # fmt: skip
+    r = client.post(f"/integrations/github-issues/webhook/{DEFAULT_ORG_ID}", content=issue, headers={
+        "X-GitHub-Event": "issues", "X-Hub-Signature-256": _signed(issue, "issues-secret"),
+    })  # fmt: skip
+    assert r.json() == {"status": "ignored"}  # no linked ticket; the lookup still ran
+
+    jira = json.dumps({"webhookEvent": "jira:issue_updated", "issue": {"key": "SEC-1"}}).encode()
+    r = client.post(f"/integrations/jira/webhook/{DEFAULT_ORG_ID}/jira-secret", content=jira)
+    assert r.json() == {"status": "ignored"}
+
+    assert {name for name, _ in where} == set(watched)
+    assert [name for name, on_loop in where if on_loop] == []

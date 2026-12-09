@@ -70,6 +70,12 @@ def signed_in(st: AppState, secret: str, next_path: str) -> RedirectResponse:
     return r
 
 
+async def _saml_form(request: Request) -> tuple[str, str]:
+    """The SAMLResponse and RelayState the identity provider posted."""
+    form = await request.form()
+    return str(form.get("SAMLResponse") or ""), str(form.get("RelayState") or "")
+
+
 def register_sso_routes(app: FastAPI) -> None:
     admin = [Depends(require_scope("org:admin"))]
 
@@ -134,14 +140,17 @@ def register_sso_routes(app: FastAPI) -> None:
             return Response(saml.sp_metadata(p, st.settings), media_type="application/xml")
 
     @app.post("/auth/saml/{provider_id}/acs", tags=["identity"])
-    async def saml_acs(
-        provider_id: str, request: Request, st: AppState = Depends(state)
+    def saml_acs(
+        provider_id: str,
+        request: Request,
+        form: tuple[str, str] = Depends(_saml_form),
+        st: AppState = Depends(state),
     ) -> Response:
+        # Plain `def`: checking the response's signature (xmlsec1) and the database work run in a
+        # worker thread, not on the event loop. Only reading the form, in `_saml_form`, is async.
         from core.identity import saml
 
-        form = await request.form()
-        response = str(form.get("SAMLResponse") or "")
-        relay = str(form.get("RelayState") or "")
+        response, relay = form
         with st.sessions() as s:
             try:
                 secret, next_path = saml.finish(

@@ -33,6 +33,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.websockets import WebSocketDisconnect
 from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from api.acceptance import register_acceptance_routes
 from api.advisories import register_advisory_routes
@@ -537,31 +538,9 @@ def create_app(app_state: AppState) -> FastAPI:
         _dispatch(st, s, scan)
         return ScanCreated(id=scan.id, status=scan.status)
 
-    @app.post("/integrations/github/webhook", include_in_schema=False)
-    async def github_webhook(request: Request, st: AppState = Depends(state)) -> dict[str, str]:
-        """GitHub App webhook receiver (Week 30, ADR-0017). Not `Depends(require_auth)`: a webhook
-        carries no Bulwark bearer token, only GitHub's own HMAC signature -- a *different* trust
-        mechanism, checked explicitly below rather than reused from the rest of the API. Also not
-        `Depends(db)`: that resolves org context from the `X-Bulwark-Org` header, which a GitHub
-        webhook never sends -- org context here comes from the installation instead (see
-        `core.tenancy.set_session_org`'s docstring).
-        """
-        if not st.settings.github_webhook_secret:
-            raise HTTPException(404, "the GitHub App integration is not configured on this server")
-        body = await read_capped_body(request)
-        if not verify_signature(
-            body, request.headers.get("X-Hub-Signature-256"), st.settings.github_webhook_secret
-        ):
-            raise HTTPException(401, "invalid webhook signature")
-        try:
-            payload = json.loads(body)
-        except json.JSONDecodeError as exc:
-            raise HTTPException(422, "invalid JSON") from exc
-        event = request.headers.get("X-GitHub-Event", "")
-
-        if event == "ping":
-            return {"status": "pong"}
-
+    def _github_app_event(st: AppState, event: str, payload: dict[str, Any]) -> dict[str, str]:
+        """An installation or pull_request event: database work and a queued scan, so it runs in a
+        worker thread (`run_in_threadpool`), not on the event loop."""
         allowed = st.settings.github_app_allowed_accounts
         with st.sessions() as s:
             if event == "installation":
@@ -617,6 +596,40 @@ def create_app(app_state: AppState) -> FastAPI:
                 _dispatch(st, s, scan)
                 return {"status": "queued", "scan_id": scan.id}
 
+        return {"status": "ignored"}
+
+    @app.post("/integrations/github/webhook", include_in_schema=False)
+    async def github_webhook(request: Request, st: AppState = Depends(state)) -> dict[str, str]:
+        """GitHub App webhook receiver (Week 30, ADR-0017). Not `Depends(require_auth)`: a webhook
+        carries no Bulwark bearer token, only GitHub's own HMAC signature -- a *different* trust
+        mechanism, checked explicitly below rather than reused from the rest of the API. Also not
+        `Depends(db)`: that resolves org context from the `X-Bulwark-Org` header, which a GitHub
+        webhook never sends -- org context here comes from the installation instead (see
+        `core.tenancy.set_session_org`'s docstring). Async to read the body; installation and pull
+        request events then run in a worker thread (`_github_app_event`). A `/fix` comment still
+        runs here, because it awaits the Temporal client that starts the fix.
+        """
+        if not st.settings.github_webhook_secret:
+            raise HTTPException(404, "the GitHub App integration is not configured on this server")
+        body = await read_capped_body(request)
+        if not verify_signature(
+            body, request.headers.get("X-Hub-Signature-256"), st.settings.github_webhook_secret
+        ):
+            raise HTTPException(401, "invalid webhook signature")
+        try:
+            payload = json.loads(body)
+        except json.JSONDecodeError as exc:
+            raise HTTPException(422, "invalid JSON") from exc
+        event = request.headers.get("X-GitHub-Event", "")
+
+        if event == "ping":
+            return {"status": "pong"}
+
+        if event in ("installation", "pull_request"):
+            return await run_in_threadpool(_github_app_event, st, event, payload)
+
+        allowed = st.settings.github_app_allowed_accounts
+        with st.sessions() as s:
             if event == "issue_comment":
                 # `/fix` (Week 76, plan §50): core.fixagent.pr_fix checks everything else.
                 from core.fixagent import pr_fix
@@ -1797,31 +1810,41 @@ def create_app(app_state: AppState) -> FastAPI:
         pointed at this URL with the same secret stored as `github_webhook_secret` -- deliberately
         separate from the GitHub *App* webhook (`/integrations/github/webhook`) and its deployment-
         wide secret, since this integration needs no App installation at all (see
-        `core.integrations.github_issues`'s own docstring)."""
+        `core.integrations.github_issues`'s own docstring). Async only to read the body; the
+        database work runs in a worker thread (`run_in_threadpool`), not on the event loop."""
+        secret = await run_in_threadpool(_webhook_secret, st, org_id, "github_webhook_secret")
+        if not secret:
+            raise HTTPException(404, "not configured")
+        body = await read_capped_body(request)  # only once there is a secret to check it with
+        if not verify_signature(body, request.headers.get("X-Hub-Signature-256"), secret):
+            raise HTTPException(401, "invalid webhook signature")
+        if request.headers.get("X-GitHub-Event") != "issues":
+            return {"status": "ignored"}
+        try:
+            payload = json.loads(body)
+        except json.JSONDecodeError as exc:
+            raise HTTPException(422, "invalid JSON") from exc
+        return await run_in_threadpool(_apply_github_issue_event, st, org_id, payload)
+
+    def _webhook_secret(st: AppState, org_id: str, field: str) -> str | None:
         with st.sessions() as s:
             set_session_org(s, org_id)
             settings = repo.get_integration_settings(s, org_id)
-            if settings is None or not settings.github_webhook_secret:
-                raise HTTPException(404, "not configured")
-            body = await read_capped_body(request)  # only once there is a secret to check it with
-            if not verify_signature(
-                body, request.headers.get("X-Hub-Signature-256"), settings.github_webhook_secret
-            ):
-                raise HTTPException(401, "invalid webhook signature")
-            if request.headers.get("X-GitHub-Event") != "issues":
-                return {"status": "ignored"}
-            try:
-                payload = json.loads(body)
-            except json.JSONDecodeError as exc:
-                raise HTTPException(422, "invalid JSON") from exc
-            action = payload.get("action")
-            if action not in ("closed", "reopened", "assigned", "unassigned"):
-                return {"status": "ignored"}
-            issue = payload.get("issue") or {}
-            repo_full_name = (payload.get("repository") or {}).get("full_name")
-            number = issue.get("number")
-            if not repo_full_name or number is None:
-                return {"status": "ignored"}
+            return getattr(settings, field, None) if settings is not None else None
+
+    def _apply_github_issue_event(
+        st: AppState, org_id: str, payload: dict[str, Any]
+    ) -> dict[str, str]:
+        action = payload.get("action")
+        if action not in ("closed", "reopened", "assigned", "unassigned"):
+            return {"status": "ignored"}
+        issue = payload.get("issue") or {}
+        repo_full_name = (payload.get("repository") or {}).get("full_name")
+        number = issue.get("number")
+        if not repo_full_name or number is None:
+            return {"status": "ignored"}
+        with st.sessions() as s:
+            set_session_org(s, org_id)
             link = repo.get_external_link_by_external_id(
                 s, org_id, "github", f"{repo_full_name}#{number}"
             )
@@ -1850,27 +1873,31 @@ def create_app(app_state: AppState) -> FastAPI:
         """Inbound half of Jira two-way sync. Jira Cloud's own webhooks carry no HMAC signature of
         any kind (unlike GitHub's) -- a shared secret embedded in the URL path the operator pastes
         into Jira's own WebHooks admin screen is the standard way to secure a webhook receiver for a
-        sender that doesn't sign its requests."""
+        sender that doesn't sign its requests. Async only to read the body; the database work runs
+        in a worker thread (`run_in_threadpool`), not on the event loop."""
+        expected = await run_in_threadpool(_webhook_secret, st, org_id, "jira_webhook_secret")
+        if not expected:
+            raise HTTPException(404, "not configured")
+        # Bytes, not str: compare_digest raises on a str with non-ASCII characters, and the
+        # secret comes from the URL, which anyone can send.
+        if not hmac.compare_digest(secret.encode(), expected.encode()):
+            raise HTTPException(401, "invalid secret")
+        body = await read_capped_body(request)
+        try:
+            payload = json.loads(body)
+        except json.JSONDecodeError as exc:
+            raise HTTPException(422, "invalid JSON") from exc
+        return await run_in_threadpool(_apply_jira_event, st, org_id, payload)
+
+    def _apply_jira_event(st: AppState, org_id: str, payload: dict[str, Any]) -> dict[str, str]:
+        if payload.get("webhookEvent") != "jira:issue_updated":
+            return {"status": "ignored"}
+        issue = payload.get("issue") or {}
+        key = issue.get("key")
+        if not key:
+            return {"status": "ignored"}
         with st.sessions() as s:
             set_session_org(s, org_id)
-            settings = repo.get_integration_settings(s, org_id)
-            if settings is None or not settings.jira_webhook_secret:
-                raise HTTPException(404, "not configured")
-            # Bytes, not str: compare_digest raises on a str with non-ASCII characters, and the
-            # secret comes from the URL, which anyone can send.
-            if not hmac.compare_digest(secret.encode(), settings.jira_webhook_secret.encode()):
-                raise HTTPException(401, "invalid secret")
-            body = await read_capped_body(request)
-            try:
-                payload = json.loads(body)
-            except json.JSONDecodeError as exc:
-                raise HTTPException(422, "invalid JSON") from exc
-            if payload.get("webhookEvent") != "jira:issue_updated":
-                return {"status": "ignored"}
-            issue = payload.get("issue") or {}
-            key = issue.get("key")
-            if not key:
-                return {"status": "ignored"}
             link = repo.get_external_link_by_external_id(s, org_id, "jira", key)
             if link is None:
                 return {"status": "ignored"}

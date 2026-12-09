@@ -138,6 +138,14 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   tools ran, so Syft's row said "0 findings" and the report's "866 raw findings became 451 after
   merging" left out the 63 that were merged too. This is also why the same NodeGoat scan showed 398
   findings in the CLI, which doesn't run that step, and 451 in the web app.
+- **Webhooks, SCIM and SAML sign-in no longer hold up the rest of the API.** Their handlers were
+  `async def` to read the request body, so their database work, and SAML's signature check with
+  xmlsec1, ran on the event loop: while one ran, that process served nothing else, not another
+  request, the health check or the live-scan sockets. SCIM and SAML now read the body in an async
+  dependency and are plain functions, which run in a worker thread. The GitHub App, GitHub Issues
+  and Jira webhooks still check the sender before reading the body, then do their database work in
+  a worker thread. A `/fix` comment on a pull request still runs on the event loop, because it
+  awaits the Temporal client that starts the fix.
 - **The quickstart works as written.** It left out `./scripts/gen-mtls-certs.sh`, without which
   Postgres and every service that connects to it fail to start; it said to open localhost:3000, but
   Compose publishes the web app on 3010; and it made the first admin with a bare `bulwark users add`,

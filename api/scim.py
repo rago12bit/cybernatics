@@ -51,13 +51,22 @@ def _error(s: Session, exc: scim.ScimError) -> JSONResponse:
     return _json(exc.body(), exc.status)
 
 
-async def _body(request: Request) -> dict[str, Any]:
+async def _body(request: Request) -> dict[str, Any] | scim.ScimError:
+    """The request's JSON object, or the SCIM error that says why it isn't one. A dependency, so the
+    routes that take a body can be plain `def`: only reading it is async, and the database work then
+    runs in a worker thread rather than on the event loop (tests/unit/test_api_blocking.py)."""
     try:
         body = await request.json()
-    except ValueError as exc:
-        raise scim.ScimError(400, "The body is not JSON.", "invalidSyntax") from exc
+    except ValueError:
+        return scim.ScimError(400, "The body is not JSON.", "invalidSyntax")
     if not isinstance(body, dict):
-        raise scim.ScimError(400, "The body is a JSON object.", "invalidSyntax")
+        return scim.ScimError(400, "The body is a JSON object.", "invalidSyntax")
+    return body
+
+
+def _object(body: dict[str, Any] | scim.ScimError) -> dict[str, Any]:
+    if isinstance(body, scim.ScimError):
+        raise body
     return body
 
 
@@ -91,14 +100,14 @@ def register_scim_routes(app: FastAPI) -> None:
             return _error(s, exc)
 
     @app.post("/scim/v2/Users", tags=["scim"], dependencies=provider)
-    async def create_user(
-        request: Request,
+    def create_user(
+        body: dict[str, Any] | scim.ScimError = Depends(_body),
         s: Session = Depends(db),
         org: str = Depends(current_org),
         st: AppState = Depends(state),
     ) -> JSONResponse:
         try:
-            u = scim.create(s, org, await _body(request))
+            u = scim.create(s, org, _object(body))
             s.commit()
             out = scim.resource(u, base(st))
             return _json(out, 201, {"Location": out["meta"]["location"]})
@@ -118,30 +127,28 @@ def register_scim_routes(app: FastAPI) -> None:
             return _error(s, exc)
 
     @app.put("/scim/v2/Users/{user_id}", tags=["scim"], dependencies=provider)
-    async def replace_user(
+    def replace_user(
         user_id: str,
-        request: Request,
+        body: dict[str, Any] | scim.ScimError = Depends(_body),
         s: Session = Depends(db),
         org: str = Depends(current_org),
         st: AppState = Depends(state),
     ) -> JSONResponse:
         try:
-            return _json(
-                scim.resource(scim.replace(s, org, user_id, await _body(request)), base(st))
-            )
+            return _json(scim.resource(scim.replace(s, org, user_id, _object(body)), base(st)))
         except scim.ScimError as exc:
             return _error(s, exc)
 
     @app.patch("/scim/v2/Users/{user_id}", tags=["scim"], dependencies=provider)
-    async def patch_user(
+    def patch_user(
         user_id: str,
-        request: Request,
+        body: dict[str, Any] | scim.ScimError = Depends(_body),
         s: Session = Depends(db),
         org: str = Depends(current_org),
         st: AppState = Depends(state),
     ) -> JSONResponse:
         try:
-            return _json(scim.resource(scim.patch(s, org, user_id, await _body(request)), base(st)))
+            return _json(scim.resource(scim.patch(s, org, user_id, _object(body)), base(st)))
         except scim.ScimError as exc:
             return _error(s, exc)
 
