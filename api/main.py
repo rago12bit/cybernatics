@@ -1688,10 +1688,13 @@ def create_app(app_state: AppState) -> FastAPI:
             for name, m in sorted(plugins.items())
         ]
 
+    # An administrator's setting, like integrations and retention: an allowed plugin's image runs in
+    # every scan of the organization that asks for it, so it is not for anyone (or any CI token)
+    # that may only run scans.
     @app.put(
         "/plugins/{plugin_name}/allowlist",
         response_model=PluginView,
-        dependencies=[Depends(require_scope("scans:write"))],
+        dependencies=[Depends(require_scope("org:admin"))],
     )
     def set_plugin_allowed_endpoint(
         plugin_name: str,

@@ -23,8 +23,10 @@ from core.adapters.base import RepoContext, ToolSpec
 from core.adapters.helpers import JsonAdapter
 from core.config import Settings
 from core.models import Finding
+from core.persistence import repo
 from core.plugins.manifest import PluginManifest
 from core.plugins.signing import PluginSignatureError
+from core.tenancy import DEFAULT_ORG_ID
 
 TOKEN = "t" * 32
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
@@ -87,6 +89,31 @@ def test_list_plugins_shows_the_discovered_plugin_as_not_allowed_by_default(
     assert row["package_name"] == "demo-plugin-pkg"
     assert row["image"] == "example/demo:1"
     assert row["allowed"] is False
+
+
+def _token(sessions: sessionmaker[Session], *scopes: str) -> dict[str, str]:
+    with sessions() as s:
+        _, raw = repo.create_api_token(s, org_id=DEFAULT_ORG_ID, name="t", scopes=list(scopes))
+    return {"Authorization": f"Bearer {raw}"}
+
+
+def test_only_an_admin_can_allow_a_plugin(
+    sessions: sessionmaker[Session], tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Allowing a plugin runs its image in the organization's scans: an organization setting. A
+    token that may run scans (a CI token, a Member) is refused; an admin's is accepted."""
+    monkeypatch.setattr(main_module, "verify_plugin_image", lambda *a, **kw: [])
+    client = _client(sessions, tmp_path)
+    member = _token(sessions, "scans:read", "scans:write")
+    r = client.put("/plugins/demo-plugin/allowlist", headers=member, json={"enabled": True})
+    assert r.status_code == 403
+    assert "org:admin" in r.json()["detail"]
+    assert client.get("/plugins", headers=AUTH).json()[0]["allowed"] is False
+
+    admin = _token(sessions, "org:admin")
+    r = client.put("/plugins/demo-plugin/allowlist", headers=admin, json={"enabled": True})
+    assert r.status_code == 200
+    assert r.json()["allowed"] is True
 
 
 def test_put_allowlist_verifies_signature_before_allowing(

@@ -17,6 +17,10 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   Issues through A's address. The Issue must now belong to the project in the address (404
   otherwise), and `repo.triage_issue` checks it too. Found in a code audit on 2026-11-14, with the
   rest of this list.
+- **Only an administrator can allow a scanner plugin.** `PUT /plugins/{name}/allowlist` needed only
+  `scans:write`, so any Member or CI token could let a third-party image run inside the
+  organization's scans, while integrations and retention, settings of the same weight, already
+  needed `org:admin`. It now needs `org:admin` too (403 otherwise). Listing plugins is unchanged.
 - **Request bodies have a size limit, applied before they are read.** FastAPI reads a JSON body, and
   spools a multipart upload to disk, before it checks who is asking, and uvicorn sets no limit: anyone
   who could reach the API could make it hold gigabytes on any route that takes a body, and the upload

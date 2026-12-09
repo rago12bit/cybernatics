@@ -119,7 +119,8 @@ the sandbox. If your manifest already names a digest, the signature must be over
 ## 5. Get allowlisted
 
 Being installed and discovered is necessary but never sufficient: an organization must explicitly
-turn a plugin on before any of its scans can use it.
+turn a plugin on before any of its scans can use it. Turning one on or off is an administrator's
+setting (`org:admin`): a token that may only run scans gets `403`.
 
 ```bash
 curl localhost:8000/plugins -H "Authorization: Bearer $TOKEN"
