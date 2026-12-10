@@ -36,10 +36,10 @@ The full report, every difference listed, is `benchmarks/advisories/osv-crossche
 
 ## Every difference
 
-- **Go, 80: module paths with capitals** (`github.com/QuantumNous/new-api`). osv-scanner lowercases a
-  Go package URL, as the purl specification suggests, and then finds nothing, because OSV records
-  Go modules in their real case and Go module paths are case-sensitive. Bulwark keeps the case and
-  matches. Probed directly: osv-scanner reports no vulnerability for that module at any version.
+- **Go, 80: module paths with capitals** (`github.com/QuantumNous/new-api`). osv-scanner 2.6.0
+  reported no vulnerability for such a module at any version. Bulwark keeps the case and matches.
+  This was a regression in osv-scanner (2.5.1 to 2.6.0, google/osv-scalibr#2455), not a reading of
+  the purl specification as first written here; 2.7.1 matches these modules (re-checked below).
 - **Go, 1: a record whose package name is a URL** (`https://github.com/filebrowser/filebrowser`).
   Bad data in the source; no package URL can name it, so it is in neither tool's results through an
   SBOM (Bulwark's direct evaluation matched it; its stored path, like osv-scanner, could not).
@@ -47,14 +47,19 @@ The full report, every difference listed, is `benchmarks/advisories/osv-crossche
   `9.0.0.M1`, and Liferay's `7.3.1-1` against one starting at `7.3.1-ga2`. Maven 3.9.16's
   `ComparableVersion`, asked directly, says `9.0.0-M1 == 9.0.0.M1` and `7.3.1-1 > 7.3.1-ga2`: the
   versions are inside the ranges. osv-scanner's Maven ordering differs from Maven's here; Bulwark
-  follows Maven.
+  follows Maven. Three of the five (`9.0.0-M1`, `9.0.0M1`, `9.0.0-M11`) are spellings this test made
+  up: Maven Central has `9.0.0.M1` and none of them. The two Liferay versions are published, and
+  osv-scanner 2.7.1 still misses them (re-checked below).
 - **PyPI, 15: versions PEP 440 calls equal.** Each is an affected entry with a GIT range, which both
   tools match by its explicit list of versions only; the list has `6.0` and the SBOM has `6.0.0`
   (or `2.0`/`2`, `2.8.0rc0`/`2.8.0-rc0`). osv-scanner compares the list as text (after dropping a
   leading `v`), Bulwark as versions; PEP 440, and PyPI, say they are the same release. All 52
-  advisory matches behind these 15 were checked to be exactly this case.
+  advisory matches behind these 15 were checked to be exactly this case. Why osv-scanner ignores
+  those entries' ECOSYSTEM ranges was found later: a bug, not a rule (see "Re-checked" below).
 - **npm, 1: a capitalised name** (`OpenClaw`, 311 advisories). Bulwark compares npm names in lower
   case (npm's own rule for new names, and the purl specification's); osv-scanner compares exactly.
+  The capitals came from this test's SBOM, not from a real package: the advisories name `openclaw`,
+  and the npm registry has only `openclaw`. A real SBOM names it in lower case, and both tools match.
 
 ## What the comparison changed in Bulwark
 
@@ -66,7 +71,11 @@ The first runs disagreed far more, and each cause was fixed rather than explaine
    OSV's own Go data.
 3. **GIT ranges**: an entry with one is matched by its version list alone (probed: osv-scanner flagged
    0 of 40 versions inside such an entry's ECOSYSTEM range but missing from its list, 39 of 40 for
-   entries without a GIT range).
+   entries without a GIT range). **This copied a bug.** osv-scalibr skipped every range of an entry
+   once it met a GIT range, and fixed that on 2026-12-06 (commit `348577b7ef`, "don't skip
+   'affected' entries entirely just because they have a GIT range"; not in a release as of
+   osv-scanner 2.7.1). The OSV schema applies an ECOSYSTEM range whatever else the entry lists, so
+   Bulwark should too: a version inside that range but missing from the list is a miss.
 4. **PyPI legacy versions** (not PEP 440, such as Debian's `0.8.3ubuntu7.5`): ordered before every
    PEP 440 version, as setuptools did, instead of "could not compare".
 5. **The version list compared as versions**, so `v1.6.5` is found in a list holding `1.6.5`.
@@ -80,4 +89,22 @@ The first runs disagreed far more, and each cause was fixed rather than explaine
 - The sample is boundary versions of advisory-named packages: harder than real SBOMs, not
   representative of them. Real projects' SBOMs were not available to compare.
 - osv-scanner was run on CycloneDX SBOMs, not lockfiles; its lockfile readers were not compared.
-- One snapshot of OSV's data, one osv-scanner version (2.6.0).
+- One snapshot of OSV's data, one osv-scanner version (2.6.0) for the full comparison. The
+  re-check below ran only the cases that differed.
+
+## Re-checked on osv-scanner 2.7.1 (11 December 2026)
+
+Only the differing cases, not the full comparison. osv-scanner 2.6.0 and 2.7.1 (release binary,
+SHA-256 checked against the release's `SHA256SUMS`), on the cases above: offline against OSV's
+PyPI and Maven dumps of 10 December 2026, and online against the OSV API.
+
+| Case | 2.6.0 | 2.7.1 | Why |
+|---|---|---|---|
+| Go, module paths with capitals (`0xJacky/nginx-ui@v1.99`, `1Panel-dev/1Panel@v1.10.1-lts`, `1Panel-dev/1Panel/core`) | nothing | 7, 14 and 3 advisories, the same ids Bulwark matched (online; no Go dump was fetched) | osv-scalibr#2455, fixed |
+| PyPI, `wagtail` `6.0.0` (PYSEC-2024-86), `tensorflow-cpu` `2.8.0-rc0` (PYSEC-2022-101, -102) | missed offline | missed offline; the API reports all three | the GIT-range bug above; fixed in osv-scalibr, not yet released |
+| Maven, Liferay `release.portal.bom` `7.3.1-1` (GHSA-w397-9p2j-6x23), `7.3.2-1` (GHSA-3mfq-fp2f-vwqh) | missed | missed, offline and through the API | Maven orders `7.3.1-ga2 < 7.3.1-1 < 7.3.2-1 < 7.4.3.4-ga4` (Maven 3.9.16, asked again); osv-scanner does not. Not reported upstream as of this date |
+
+PYSEC-2024-86 now also has an ECOSYSTEM range, `[6.0, 6.0.6)`, which plainly holds `6.0.0`; offline
+osv-scanner still misses it, and still reports the same vulnerability under its alias
+GHSA-jmp3-39vp-fwg8 (likewise GHSA-vq36-27g6-p492 and GHSA-gwcx-jrx4-92w2 for TensorFlow). So a user
+sees the vulnerability, under one name instead of two.
