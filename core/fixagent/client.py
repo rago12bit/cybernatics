@@ -6,8 +6,11 @@ convention `core/fixagent/worker.py` polls.
 
 from __future__ import annotations
 
+import asyncio
 import os
 import uuid
+from collections.abc import Callable, Coroutine
+from typing import Any, TypeVar
 
 from temporalio.client import Client, WorkflowHandle
 
@@ -16,6 +19,21 @@ from core.fixagent.worker import DEFAULT_ADDRESS, task_queue
 from core.fixagent.workflow import VerifiedFixInput, VerifiedFixWorkflow
 
 _client: Client | None = None
+
+T = TypeVar("T")
+
+#: Runs one async call to Temporal from synchronous code and returns what it returns. The code
+#: around a Temporal call reads and writes the database, which blocks, so it is synchronous and,
+#: in the API, runs in a worker thread. The API passes `anyio.from_thread.run`: the call goes back
+#: to the API's event loop -- which owns the cached client -- and the thread waits for it, so
+#: neither the loop nor the client is held up. Everything else (the rules engine, tests) uses
+#: `own_loop`.
+Runner = Callable[[Callable[[], Coroutine[Any, Any, Any]]], Any]
+
+
+def own_loop(call: Callable[[], Coroutine[Any, Any, T]]) -> T:
+    """Run one call on an event loop of its own, for code that has none to go back to."""
+    return asyncio.run(call())
 
 
 async def get_client() -> Client:

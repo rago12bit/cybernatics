@@ -30,16 +30,14 @@ from core.tenancy import DEFAULT_ORG_ID
 from tests.unit.test_api import AUTH, TOKEN, FakeSubscriber
 
 #: Async because they must be: the webhooks read the body only after checking who sent it (its
-#: signature is over its bytes), and the rest await a Temporal client. The webhooks' database work
-#: still runs in a worker thread: test_webhook_database_work_runs_off_the_event_loop. SCIM and SAML
-#: read their bodies in async dependencies and are plain `def`.
+#: signature is over its bytes). Their work still runs in a worker thread:
+#: test_webhook_database_work_runs_off_the_event_loop. SCIM and SAML read their bodies in async
+#: dependencies and are plain `def`; the verified-fix routes and `/fix` send only their Temporal
+#: call back to the event loop: test_fix_agent_work_runs_off_the_event_loop.
 ASYNC_ROUTES = {
     "/integrations/github/webhook",
     "/integrations/github-issues/webhook/{org_id}",
     "/integrations/jira/webhook/{org_id}/{secret}",
-    "/assets/{asset_id}/issues/{issue_id}/verified-fix",
-    "/assets/{asset_id}/issues/{issue_id}/verified-fix/approve",
-    "/assets/{asset_id}/issues/{issue_id}/verified-fix/reject",
 }
 
 
@@ -137,3 +135,85 @@ def test_webhook_database_work_runs_off_the_event_loop(
 
     assert {name for name, _ in where} == set(watched)
     assert [name for name, on_loop in where if on_loop] == []
+
+
+def test_fix_agent_work_runs_off_the_event_loop(
+    sessions: sessionmaker[Session], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Starting, approving and rejecting a verified fix, and a `/fix` comment, read and write the
+    database (and `/fix` calls GitHub) in a worker thread. Only the call to Temporal goes back to
+    the event loop, which owns the Temporal client: it is awaited there, so it holds nothing up."""
+    from core.fixagent import client as fixagent_client
+    from core.fixagent import pr_fix
+    from core.fixagent import store as fixagent_store
+    from tests.unit.test_fixagent_api import _seed
+
+    settings = Settings(
+        database_url="sqlite://", redis_url="", s3_endpoint=None, s3_access_key="",
+        s3_secret_key="", s3_bucket="b", api_token=TOKEN, workdir=tmp_path,
+        upload_dir=tmp_path / "uploads", max_upload_bytes=10_000,
+        github_webhook_secret="app-secret", github_app_id="1", github_app_private_key="unused",
+    )  # fmt: skip
+    client = TestClient(create_app(AppState(settings, sessions, lambda *_: None, FakeSubscriber())))
+    asset_id, issue_id = _seed(sessions)
+    with sessions() as s:
+        repo.get_or_create_installation(s, installation_id="7", account_login="acme")
+
+    database: list[tuple[str, bool]] = []
+    for name in ("create_run", "latest_run_for_issue", "baseline_findings_for"):
+        real = getattr(fixagent_store, name)
+
+        def spy(*a: Any, _real: Any = real, _name: str = name, **kw: Any) -> Any:
+            database.append((_name, _on_event_loop()))
+            return _real(*a, **kw)
+
+        monkeypatch.setattr(fixagent_store, name, spy)
+
+    temporal: list[tuple[str, bool]] = []
+
+    def on_loop(name: str) -> Any:
+        async def call(*_: Any, **__: Any) -> None:
+            temporal.append((name, _on_event_loop()))
+
+        return call
+
+    for name in ("start_verified_fix", "approve", "reject"):
+        monkeypatch.setattr(fixagent_client, name, on_loop(name))
+
+    url = f"/assets/{asset_id}/issues/{issue_id}/verified-fix"
+    assert client.post(url, headers=AUTH, json={}).status_code == 200
+    for decision in ("approve", "reject"):
+        with sessions() as s:
+            run = fixagent_store.latest_run_for_issue(s, issue_id, org_id=DEFAULT_ORG_ID)
+            assert run is not None
+            fixagent_store.update_run(s, run, status="awaiting_approval")
+        r = client.post(f"{url}/{decision}", headers=AUTH)
+        assert r.status_code == 200, r.text
+
+    def handle_comment(*_: Any, run: Any, **__: Any) -> str:
+        database.append(("handle_comment", _on_event_loop()))
+        run(on_loop("from /fix"))
+        return "previewed"
+
+    monkeypatch.setattr(pr_fix, "handle_comment", handle_comment)
+    comment = json.dumps({
+        "action": "created", "installation": {"id": 7},
+        "repository": {"full_name": "acme/app"},
+        "issue": {"number": 3, "pull_request": {"url": "u"}},
+        "comment": {"body": "/fix", "user": {"login": "ana", "type": "User"},
+                    "author_association": "MEMBER"},
+    }).encode()  # fmt: skip
+    r = client.post("/integrations/github/webhook", content=comment, headers={
+        "X-GitHub-Event": "issue_comment", "X-Hub-Signature-256": _signed(comment, "app-secret"),
+    })  # fmt: skip
+    assert r.json() == {"status": "previewed"}, r.text
+
+    assert {name for name, _ in database} == {
+        "create_run",
+        "latest_run_for_issue",
+        "baseline_findings_for",
+        "handle_comment",
+    }
+    assert [name for name, on_loop in database if on_loop] == []
+    assert temporal == [("start_verified_fix", True), ("approve", True), ("reject", True),
+                        ("from /fix", True)]  # fmt: skip

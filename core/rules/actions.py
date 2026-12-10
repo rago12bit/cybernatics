@@ -12,7 +12,6 @@ message listing them, not forty messages.
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -184,7 +183,7 @@ def _request_fix(ctx: Context, spec: dict[str, Any], issue: IssueRow) -> dict[st
     asset = ctx.s.get(Asset, issue.asset_id)
     assert asset is not None
     try:
-        started = asyncio.run(start(ctx.s, ctx.org_id, asset, issue.id))
+        started = start(ctx.s, ctx.org_id, asset, issue.id)
     except FixStartError as exc:
         return _result("request_fix", issue.id, "failed", str(exc))
     ctx.fixes_this_run += 1

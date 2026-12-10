@@ -17,6 +17,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
+import anyio
 from fastapi import (
     Depends,
     FastAPI,
@@ -619,9 +620,8 @@ def create_app(app_state: AppState) -> FastAPI:
         mechanism, checked explicitly below rather than reused from the rest of the API. Also not
         `Depends(db)`: that resolves org context from the `X-Bulwark-Org` header, which a GitHub
         webhook never sends -- org context here comes from the installation instead (see
-        `core.tenancy.set_session_org`'s docstring). Async to read the body; installation and pull
-        request events then run in a worker thread (`_github_app_event`). A `/fix` comment still
-        runs here, because it awaits the Temporal client that starts the fix.
+        `core.tenancy.set_session_org`'s docstring). Async to read the body; every event's work
+        then runs in a worker thread (`_github_app_event`, `_github_fix_comment`).
         """
         if not st.settings.github_webhook_secret:
             raise HTTPException(404, "the GitHub App integration is not configured on this server")
@@ -641,39 +641,37 @@ def create_app(app_state: AppState) -> FastAPI:
 
         if event in ("installation", "pull_request"):
             return await run_in_threadpool(_github_app_event, st, event, payload)
-
-        allowed = st.settings.github_app_allowed_accounts
-        with st.sessions() as s:
-            if event == "issue_comment":
-                # `/fix` (Week 76, plan §50): core.fixagent.pr_fix checks everything else.
-                from core.fixagent import pr_fix
-                from core.github_app import installation_token
-
-                cmt = pr_fix.parse_comment_event(payload)
-                if cmt is None:
-                    return {"status": "ignored"}
-                known = s.get(GithubInstallation, cmt.installation_id)
-                if known is None or not (
-                    st.settings.github_app_id and st.settings.github_app_private_key
-                ):
-                    return {"status": "ignored"}  # never creates an organization, unlike a PR
-                if not account_allowed(known.account_login, allowed):
-                    return {
-                        "status": "refused"
-                    }  # installed before the account was taken off the list
-                settings = st.settings
-                gh = pr_fix.GitHub(
-                    lambda: installation_token(
-                        cmt.installation_id, settings.github_app_id,
-                        settings.github_app_private_key,
-                    )
-                )  # fmt: skip
-                outcome = await pr_fix.handle_comment(
-                    s, cmt, known.org_id, gh, usd_per_1k=st.settings.llm_cost_per_1k_tokens_usd
-                )
-                return {"status": outcome}
-
+        if event == "issue_comment":
+            return await run_in_threadpool(_github_fix_comment, st, payload)
         return {"status": "ignored"}
+
+    def _github_fix_comment(st: AppState, payload: dict[str, Any]) -> dict[str, str]:
+        """`/fix` on a pull request (Week 76, plan §50); core.fixagent.pr_fix checks everything
+        else. In a worker thread: it reads and writes the database and calls GitHub. Starting the
+        runs in Temporal goes back to the event loop (`anyio.from_thread.run`) and waits there."""
+        from core.fixagent import pr_fix
+        from core.github_app import installation_token
+
+        cmt = pr_fix.parse_comment_event(payload)
+        if cmt is None:
+            return {"status": "ignored"}
+        settings = st.settings
+        with st.sessions() as s:
+            known = s.get(GithubInstallation, cmt.installation_id)
+            if known is None or not (settings.github_app_id and settings.github_app_private_key):
+                return {"status": "ignored"}  # never creates an organization, unlike a PR
+            if not account_allowed(known.account_login, settings.github_app_allowed_accounts):
+                return {"status": "refused"}  # installed before the account was taken off the list
+            gh = pr_fix.GitHub(
+                lambda: installation_token(
+                    cmt.installation_id, settings.github_app_id, settings.github_app_private_key
+                )
+            )
+            outcome = pr_fix.handle_comment(
+                s, cmt, known.org_id, gh, run=anyio.from_thread.run,
+                usd_per_1k=settings.llm_cost_per_1k_tokens_usd,
+            )  # fmt: skip
+            return {"status": outcome}
 
     @app.get(
         "/scans",
@@ -1265,7 +1263,7 @@ def create_app(app_state: AppState) -> FastAPI:
         response_model=VerifiedFixStarted,
         dependencies=[Depends(require_scope("fixes:write"))],
     )
-    async def start_verified_fix(
+    def start_verified_fix(
         asset_id: str,
         issue_id: str,
         body: VerifiedFixRequest,
@@ -1277,15 +1275,17 @@ def create_app(app_state: AppState) -> FastAPI:
         to approve or reject before a pull request is ever opened. Runs as a Temporal workflow --
         `409` if Temporal is unreachable, `429` over this organization's concurrency cap
         (ADR-0015)."""
+        # A plain `def`, so this runs in a worker thread; only the Temporal call goes back to the
+        # event loop (`run=anyio.from_thread.run`).
         from core.fixagent.start import FixStartError
         from core.fixagent.start import start as start_fix
 
         asset = _get_asset(s, asset_id, org)
         _get_issue_in(s, asset, issue_id, org)
         try:
-            started = await start_fix(
+            started = start_fix(
                 s, org, asset, issue_id, run_tests=body.run_tests, test_image=body.test_image,
-                test_command=body.test_command,
+                test_command=body.test_command, run=anyio.from_thread.run,
             )  # fmt: skip
         except FixStartError as exc:
             raise HTTPException(exc.status, str(exc)) from exc
@@ -1316,7 +1316,7 @@ def create_app(app_state: AppState) -> FastAPI:
         "/assets/{asset_id}/issues/{issue_id}/verified-fix/approve",
         dependencies=[Depends(require_scope("fixes:write"))],
     )
-    async def approve_verified_fix(
+    def approve_verified_fix(
         asset_id: str, issue_id: str, s: Session = Depends(db), org: str = Depends(current_org)
     ) -> dict[str, str]:
         """A human approving the proposed patch (plan §21.2: never auto-merge). Only meaningful
@@ -1329,14 +1329,14 @@ def create_app(app_state: AppState) -> FastAPI:
         run = fixagent_store.latest_run_for_issue(s, issue_id, org_id=org)
         if run is None or run.status != "awaiting_approval":
             raise HTTPException(409, "no verified-fix run is awaiting approval for this issue")
-        await fixagent_client.approve(run.workflow_id)
+        anyio.from_thread.run(fixagent_client.approve, run.workflow_id)
         return {"status": "approved"}
 
     @app.post(
         "/assets/{asset_id}/issues/{issue_id}/verified-fix/reject",
         dependencies=[Depends(require_scope("fixes:write"))],
     )
-    async def reject_verified_fix(
+    def reject_verified_fix(
         asset_id: str, issue_id: str, s: Session = Depends(db), org: str = Depends(current_org)
     ) -> dict[str, str]:
         from core.fixagent import client as fixagent_client
@@ -1346,7 +1346,7 @@ def create_app(app_state: AppState) -> FastAPI:
         run = fixagent_store.latest_run_for_issue(s, issue_id, org_id=org)
         if run is None or run.status != "awaiting_approval":
             raise HTTPException(409, "no verified-fix run is awaiting approval for this issue")
-        await fixagent_client.reject(run.workflow_id)
+        anyio.from_thread.run(fixagent_client.reject, run.workflow_id)
         return {"status": "rejected"}
 
     def _triage_view(row: Any) -> TriageAssistantView:

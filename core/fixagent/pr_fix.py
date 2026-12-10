@@ -14,10 +14,11 @@ passed and any of it may have changed.
 
 from __future__ import annotations
 
+import functools
 import logging
 import os
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -26,6 +27,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from core.ci.github import _REPO, Transport, http_transport, post_comment
+from core.fixagent import client as fixagent_client
 from core.fixagent import pr_command as cmd
 from core.fixagent import store as fixagent_store
 from core.fixagent.limits import WorkflowLimits
@@ -139,26 +141,28 @@ class GitHub:
 
 
 #: Starts one run: (session, request, finding document, workflow id, run id) -> None.
-Starter = Callable[[Session, PrFixRequest, dict[str, Any], str, str], Awaitable[None]]
+Starter = Callable[[Session, PrFixRequest, dict[str, Any], str, str], None]
 
 
-async def temporal_starter(
-    s: Session, req: PrFixRequest, finding: dict[str, Any], workflow_id: str, run_id: str
-) -> None:
-    from core.fixagent.client import start_verified_fix
-
+def temporal_starter(
+    s: Session, req: PrFixRequest, finding: dict[str, Any], workflow_id: str, run_id: str,
+    *, run: fixagent_client.Runner = fixagent_client.own_loop,
+) -> None:  # fmt: skip
+    """Start one run in Temporal. The database is read here; only the Temporal call goes to `run`
+    (`core.fixagent.client.Runner`)."""
     scan = s.get(Scan, req.scan_id)
     assert scan is not None
     reported = (finding.get("evidence") or {}).get("reported_by") or []
-    await start_verified_fix(
-        run_id, workflow_id, req.org_id, "", _finding_only(finding), scan.source_ref, scan.ref,
-        str(reported[0]) if reported else "",
-        fixagent_store.baseline_fingerprints_for(s, scan.id, finding["location"]["path"]),
-        req.repo, req.installation_id, None, WorkflowLimits.from_env(),
-        token_cap=req.tokens_per_finding, pr_fix_request_id=req.id, pr_number=req.pr_number,
-        baseline_findings=fixagent_store.baseline_findings_for(
-            s, scan.id, finding["location"]["path"]),
-    )  # fmt: skip
+    path = finding["location"]["path"]
+    baseline = fixagent_store.baseline_fingerprints_for(s, scan.id, path)
+    baseline_findings = fixagent_store.baseline_findings_for(s, scan.id, path)
+    source_ref, ref = scan.source_ref, scan.ref
+    run(lambda: fixagent_client.start_verified_fix(
+        run_id, workflow_id, req.org_id, "", _finding_only(finding), source_ref, ref,
+        str(reported[0]) if reported else "", baseline, req.repo, req.installation_id, None,
+        WorkflowLimits.from_env(), token_cap=req.tokens_per_finding, pr_fix_request_id=req.id,
+        pr_number=req.pr_number, baseline_findings=baseline_findings,
+    ))  # fmt: skip
 
 
 def _finding_only(doc: dict[str, Any]) -> dict[str, Any]:
@@ -209,18 +213,24 @@ def _audit(s: Session, actor: str, action: str, req: PrFixRequest, **payload: An
     )  # fmt: skip
 
 
-async def handle_comment(
+def handle_comment(
     s: Session,
     event: CommentEvent,
     org_id: str,
     gh: GitHub,
     *,
-    starter: Starter = temporal_starter,
+    starter: Starter | None = None,
+    run: fixagent_client.Runner = fixagent_client.own_loop,
     usd_per_1k: float | None = None,
     now: datetime | None = None,
 ) -> str:
     """Answer one `/fix` comment. Returns what happened, for the webhook's reply and the tests:
-    refused | ignored | previewed | over_budget | started | cancelled."""
+    refused | ignored | previewed | over_budget | started | cancelled.
+
+    Synchronous: it reads and writes the database and calls GitHub, all of which block, so the API
+    runs it in a worker thread. Starting runs in Temporal goes through `run`
+    (`core.fixagent.client.Runner`), unless a `starter` replaces that step (tests)."""
+    starter = starter or functools.partial(temporal_starter, run=run)
     set_session_org(s, org_id)
     now = now or _now()
 
@@ -285,7 +295,7 @@ async def handle_comment(
             f"the organization already has {running} verified-fix run(s) going (at most "
             f"{limits.max_concurrent_per_org}); try again when they finish"
         )
-    return await _start(s, req, gh, user, event.commenter.login, starter, now)
+    return _start(s, req, gh, user, event.commenter.login, starter, now)
 
 
 def _placeholder(event: CommentEvent) -> cmd.PullRequest:
@@ -338,7 +348,7 @@ def _preview(
     return "over_budget" if est.over_budget else "previewed"
 
 
-async def _start(
+def _start(
     s: Session, req: PrFixRequest, gh: GitHub, user: User, login: str, starter: Starter,
     now: datetime,
 ) -> str:  # fmt: skip
@@ -363,7 +373,7 @@ async def _start(
             s, req.org_id, None, workflow_id, pr_fix_request_id=req.id, finding_id=fid[:300]
         )
         try:
-            await starter(s, req, row.data, workflow_id, run.id)
+            starter(s, req, row.data, workflow_id, run.id)
             started += 1
         except Exception as exc:  # noqa: BLE001 - Temporal unreachable: say so, spend nothing
             log.exception("/fix: could not start a run for %s", fid)

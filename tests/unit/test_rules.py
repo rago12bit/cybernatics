@@ -451,7 +451,7 @@ def test_fix_requests_respect_the_budget_and_the_daily_cap(
 
     started: list[str] = []
 
-    async def fake_start(s: Any, org: str, asset: Asset, issue_id: str, **_: Any) -> Any:
+    def fake_start(s: Any, org: str, asset: Asset, issue_id: str, **_: Any) -> Any:
         started.append(issue_id)
         return fix_start.Started(run_id=f"run-{len(started)}", workflow_id="w")
 

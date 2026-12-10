@@ -101,7 +101,7 @@ class World:
         u.github_login = login
         return u.id
 
-    async def starter(
+    def starter(
         self, s: Session, req: PrFixRequest, doc: dict[str, Any], workflow_id: str, run_id: str
     ) -> None:
         self.started.append((req.id, doc["id"], run_id))
@@ -112,10 +112,10 @@ class World:
         event = pr_fix.parse_comment_event(payload)
         assert event is not None
         with self.sessions() as s:
-            return asyncio.run(pr_fix.handle_comment(
+            return pr_fix.handle_comment(
                 s, event, self.org, pr_fix.GitHub(lambda: "inst-token", self.gh),
                 starter=self.starter, usd_per_1k=0.015, now=kw.get("now"),
-            ))  # fmt: skip
+            )  # fmt: skip
 
     def requests(self) -> list[PrFixRequest]:
         with self.sessions() as s:
@@ -332,7 +332,7 @@ def test_the_concurrency_limit_holds(world: World, monkeypatch: pytest.MonkeyPat
 
 
 def test_temporal_down_spends_nothing_and_says_so(world: World) -> None:
-    async def down(*_: Any) -> None:
+    def down(*_: Any) -> None:
         raise ConnectionError("temporal is not running")
 
     world.starter = down  # type: ignore[method-assign]
@@ -348,8 +348,8 @@ def test_a_pull_request_bulwark_never_scanned_gets_no_answer(world: World) -> No
         event = pr_fix.parse_comment_event(comment_payload("/fix"))
         assert event is not None
         other = pr_fix.CommentEvent("42", "acme/other", 7, event.commenter, event.command)
-        out = asyncio.run(pr_fix.handle_comment(s, other, world.org,
-                                                pr_fix.GitHub(lambda: "inst-token", world.gh)))  # fmt: skip
+        out = pr_fix.handle_comment(s, other, world.org,
+                                    pr_fix.GitHub(lambda: "inst-token", world.gh))  # fmt: skip
     assert out == "ignored" and world.gh.calls == []
 
 

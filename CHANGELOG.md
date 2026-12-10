@@ -151,8 +151,13 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   request, the health check or the live-scan sockets. SCIM and SAML now read the body in an async
   dependency and are plain functions, which run in a worker thread. The GitHub App, GitHub Issues
   and Jira webhooks still check the sender before reading the body, then do their database work in
-  a worker thread. A `/fix` comment on a pull request still runs on the event loop, because it
-  awaits the Temporal client that starts the fix.
+  a worker thread.
+- **Verified fixes and `/fix` comments no longer hold up the rest of the API.** Starting,
+  approving and rejecting a verified fix, and answering a `/fix` comment on a pull request, were
+  `async def` to await the Temporal client, so their database work, and `/fix`'s calls to GitHub,
+  ran on the event loop too. They now run in a worker thread and send only the Temporal call back
+  to the event loop, where it is awaited without holding anything up. The rules engine's "request
+  a verified fix" action calls the same, now synchronous, code.
 - **The quickstart works as written.** It left out `./scripts/gen-mtls-certs.sh`, without which
   Postgres and every service that connects to it fail to start; it said to open localhost:3000, but
   Compose publishes the web app on 3010; and it made the first admin with a bare `bulwark users add`,
