@@ -124,6 +124,12 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   ones, or a digest other than the one the manifest names, stop the plugin from running.
 
 ### Fixed
+- **Advisories with a GIT range are matched by their version ranges too.** An OSV entry that
+  listed a GIT range was matched by its explicit list of versions alone, copying osv-scanner, so a
+  version inside the entry's ECOSYSTEM range but missing from the list was reported as not
+  affected (paramiko `1.7.1.post3` against PYSEC-2018-19).
+  osv-scanner's behaviour was a bug in osv-scalibr, fixed there on 2026-12-06. Every SEMVER and
+  ECOSYSTEM range is now evaluated, as the OSV schema says.
 - **Typosquat detection no longer flags ordinary short package names.** It flagged any dependency
   within two edits of a name on its popular list, and short names are almost all that close to
   something: on OWASP NodeGoat it raised 63 findings for 34 names (`ms` and `qs` for `ws`, `cypress`

@@ -11,7 +11,8 @@ versions.
 and the last one at or below the version decides. Getting this right is the hard part (plan §46.2),
 so it is checked against osv-scanner on the same SBOMs (`scripts/osv-crosscheck.py`). A version or
 an event the ecosystem cannot read makes the answer "cannot tell" (None), never "not affected".
-`GIT` ranges are commit ranges; they are not evaluated against release versions.
+`GIT` ranges are commit ranges; they are not evaluated against release versions, but an entry that
+has one still has its SEMVER and ECOSYSTEM ranges evaluated (see `affects()`).
 """
 
 from __future__ import annotations
@@ -288,14 +289,13 @@ def in_range(ecosystem: str, r: Range, version: str) -> bool:
 def affects(a: Affected, version: str) -> bool | None:
     """True, False, or None when it cannot be told (a version or range the ecosystem cannot read).
 
-    An entry with a GIT range is matched by its explicit `versions` list alone, as osv-scanner
-    does: there the release ranges were derived from commits, and the list is what the database
-    resolved them to (checked: osv-scanner flagged 0 of 40 versions inside such a range but not in
-    the list, and 39 of 40 for entries without a GIT range)."""
+    Affected if the version is in the entry's `versions` list or inside any of its SEMVER or
+    ECOSYSTEM ranges, whether or not the entry also has a GIT range. This once matched an entry with
+    a GIT range by its list alone, copying osv-scanner; that was osv-scalibr skipping the entry's
+    other ranges once it met a GIT one, a bug it fixed on 2026-12-06 (`348577b7ef`). The OSV schema
+    evaluates every range (docs/evaluation-advisory-matching.md)."""
     if a.versions and _listed(a.ecosystem, version, a.versions):
         return True
-    if any(r.type == "GIT" for r in a.ranges):
-        return False
     unknown = False
     for r in a.ranges:
         if r.type not in ("SEMVER", "ECOSYSTEM"):

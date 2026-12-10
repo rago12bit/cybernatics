@@ -88,12 +88,14 @@ def test_osv_records_are_read_and_evaluated_as_osv_scanner_does() -> None:
     }  # fmt: skip
     assert {fixed_in(a, "2.14.1") for a in core} == {None, "2.15.0"}
 
-    # A GIT range means the explicit version list alone (what osv-scanner does): 1.7.1 is listed,
-    # 1.7.1.post3 is inside the ECOSYSTEM range but not listed. GitHub's record has no GIT range.
+    # An entry with a GIT range still has its ECOSYSTEM range evaluated: 1.7.1 is listed, and
+    # 1.7.1.post3 is not listed but is inside the range, so PYSEC agrees with GitHub's record.
     pysec, ghsa = record("PYSEC-2018-19"), record("GHSA-232r-66cg-79px")
     assert pysec.vuln_key == ghsa.vuln_key == "CVE-2018-7750"
+    assert {r.type for r in pysec.affected[0].ranges} >= {"GIT", "ECOSYSTEM"}
+    assert "1.7.1.post3" not in pysec.affected[0].versions
     assert affects(pysec.affected[0], "1.7.1") is True
-    assert affects(pysec.affected[0], "1.7.1.post3") is False
+    assert affects(pysec.affected[0], "1.7.1.post3") is True
     assert any(affects(a, "1.7.1.post3") for a in ghsa.affected)
 
     lodash = record("GHSA-35jh-r3h4-6jhm")
@@ -163,7 +165,8 @@ def test_matching_follows_the_inventory(env: Env) -> None:
         assert open_impacts(s) == {
             (ids["payments"], "CVE-2021-44228", "GHSA-jfh8-c2jp-5v3q"),
             (ids["payments"], "CVE-2021-23337", "GHSA-35jh-r3h4-6jhm"),
-            (ids["legacy"], "CVE-2018-7750", "GHSA-232r-66cg-79px"),  # PYSEC's GIT range: no
+            # Both records: PYSEC's entry has a GIT range too, and its ECOSYSTEM range still counts.
+            (ids["legacy"], "CVE-2018-7750", "GHSA-232r-66cg-79px,PYSEC-2018-19"),
             (ids["frontend"], "MAL-2021-1", "MAL-2021-1"),
         }  # billing has 2.17.1; the undertow advisory was withdrawn
         log4j = s.scalars(select(AdvisoryImpact).where(AdvisoryImpact.vuln_key == "CVE-2021-44228")).one()  # fmt: skip

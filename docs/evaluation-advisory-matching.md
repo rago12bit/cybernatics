@@ -74,8 +74,9 @@ The first runs disagreed far more, and each cause was fixed rather than explaine
    entries without a GIT range). **This copied a bug.** osv-scalibr skipped every range of an entry
    once it met a GIT range, and fixed that on 2026-12-06 (commit `348577b7ef`, "don't skip
    'affected' entries entirely just because they have a GIT range"; not in a release as of
-   osv-scanner 2.7.1). The OSV schema applies an ECOSYSTEM range whatever else the entry lists, so
-   Bulwark should too: a version inside that range but missing from the list is a miss.
+   osv-scanner 2.7.1). The OSV schema applies an ECOSYSTEM range whatever else the entry lists.
+   **Bulwark does now (2026-12-11):** a version inside such an entry's range but missing from its
+   list is matched, so Bulwark reports more than the counts above, which were measured before.
 4. **PyPI legacy versions** (not PEP 440, such as Debian's `0.8.3ubuntu7.5`): ordered before every
    PEP 440 version, as setuptools did, instead of "could not compare".
 5. **The version list compared as versions**, so `v1.6.5` is found in a list holding `1.6.5`.
