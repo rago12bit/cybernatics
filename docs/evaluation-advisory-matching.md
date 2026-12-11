@@ -49,7 +49,10 @@ The full report, every difference listed, is `benchmarks/advisories/osv-crossche
   versions are inside the ranges. osv-scanner's Maven ordering differs from Maven's here; Bulwark
   follows Maven. Three of the five (`9.0.0-M1`, `9.0.0M1`, `9.0.0-M11`) are spellings this test made
   up: Maven Central has `9.0.0.M1` and none of them. The two Liferay versions are published, and
-  osv-scanner 2.7.1 still misses them (re-checked below).
+  osv-scanner 2.7.1 still misses them, **and osv-scanner is the one following the rule** (re-checked
+  below): the OSV schema orders Maven versions by Maven's written specification, and so do osv.dev
+  and osv-scalibr. Maven's `ComparableVersion` disagrees with that specification, and with itself,
+  on `-ga<number>`.
 - **PyPI, 15: versions PEP 440 calls equal.** Each is an affected entry with a GIT range, which both
   tools match by its explicit list of versions only; the list has `6.0` and the SBOM has `6.0.0`
   (or `2.0`/`2`, `2.8.0rc0`/`2.8.0-rc0`). osv-scanner compares the list as text (after dropping a
@@ -103,9 +106,19 @@ PyPI and Maven dumps of 10 December 2026, and online against the OSV API.
 |---|---|---|---|
 | Go, module paths with capitals (`0xJacky/nginx-ui@v1.99`, `1Panel-dev/1Panel@v1.10.1-lts`, `1Panel-dev/1Panel/core`) | nothing | 7, 14 and 3 advisories, the same ids Bulwark matched (online; no Go dump was fetched) | osv-scalibr#2455, fixed |
 | PyPI, `wagtail` `6.0.0` (PYSEC-2024-86), `tensorflow-cpu` `2.8.0-rc0` (PYSEC-2022-101, -102) | missed offline | missed offline; the API reports all three | the GIT-range bug above; fixed in osv-scalibr, not yet released |
-| Maven, Liferay `release.portal.bom` `7.3.1-1` (GHSA-w397-9p2j-6x23), `7.3.2-1` (GHSA-3mfq-fp2f-vwqh) | missed | missed, offline and through the API | Maven orders `7.3.1-ga2 < 7.3.1-1 < 7.3.2-1 < 7.4.3.4-ga4` (Maven 3.9.16, asked again); osv-scanner does not. Not reported upstream as of this date |
+| Maven, Liferay `release.portal.bom` `7.3.1-1` (GHSA-w397-9p2j-6x23, from `7.3.1-ga2`), `7.3.2-1` (GHSA-3mfq-fp2f-vwqh, from `7.3.2-ga3`) | missed | missed, offline and through the API | Maven's specification reads `7.3.1-ga2` as `7.3.1-2`, after `7.3.1-1`, and osv.dev, osv-scalibr and OSV's own version lists follow it. Maven 3.9.16's `ComparableVersion` puts `7.3.1-ga2` before `7.3.1-1`, and also before `7.3.1-2`, its own canonical form of `7.3.1-ga2`. That is Maven's inconsistency (MNG-6420, MNG-7700), not osv-scanner's, and Bulwark inherits it |
 
 PYSEC-2024-86 now also has an ECOSYSTEM range, `[6.0, 6.0.6)`, which plainly holds `6.0.0`; offline
 osv-scanner still misses it, and still reports the same vulnerability under its alias
 GHSA-jmp3-39vp-fwg8 (likewise GHSA-vq36-27g6-p492 and GHSA-gwcx-jrx4-92w2 for TensorFlow). So a user
 sees the vulnerability, under one name instead of two.
+
+**Liferay, Maven ordering (checked again the same day).** Not an osv-scanner bug. Asked about
+`7.3.1-ga2`, Maven 3.9.16 prints the canonical form `7.3.1-2` and then orders it below `7.3.1-1`,
+while it orders `7.3.1-2` above `7.3.1-1`; the same holds for `1-ga2` against `1-1`. Maven's written
+specification, which the OSV schema names for Maven, trims the `ga` and gives `7.3.1-2`, after
+`7.3.1-1`. osv.dev's and osv-scalibr's Maven code implement that specification, and OSV's
+precomputed version lists agree (GHSA-w397-9p2j-6x23 lists versions from `7.3.2`). Maven already has
+open issues for this kind of disagreement between its code, its canonical forms and its
+specification (MNG-6420, MNG-7700). Bulwark's Maven order is a port of `ComparableVersion` (ADR-0051),
+so it reports these two versions where OSV does not.
