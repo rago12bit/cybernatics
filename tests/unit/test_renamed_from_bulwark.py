@@ -4,9 +4,9 @@ keeps working: settings, tokens, headers, plugins, ignore files, domain checks a
 from __future__ import annotations
 
 import os
+import runpy
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -18,18 +18,17 @@ from core.ignore import IgnoreRules
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def _setting(**env: str) -> str:
-    code = "import core, os; print(os.environ['SEKUROVA_WORKDIR'])"
-    base = {k: v for k, v in os.environ.items() if not k.startswith(("SEKUROVA_", "BULWARK_"))}
-    out = subprocess.run(
-        [sys.executable, "-c", code], cwd=ROOT, env={**base, **env}, capture_output=True, text=True
-    )
-    return out.stdout.strip()
+def _setting(monkeypatch: pytest.MonkeyPatch, **env: str) -> str:
+    """What `core` leaves in SEKUROVA_WORKDIR when it is imported with only these settings."""
+    with monkeypatch.context() as m:
+        m.setattr(os, "environ", env)
+        runpy.run_path(str(ROOT / "core/__init__.py"))
+    return env["SEKUROVA_WORKDIR"]
 
 
-def test_an_old_setting_is_read_unless_the_new_one_is_set() -> None:
-    assert _setting(BULWARK_WORKDIR="/old") == "/old"
-    assert _setting(BULWARK_WORKDIR="/old", SEKUROVA_WORKDIR="/new") == "/new"
+def test_an_old_setting_is_read_unless_the_new_one_is_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _setting(monkeypatch, BULWARK_WORKDIR="/old") == "/old"
+    assert _setting(monkeypatch, BULWARK_WORKDIR="/old", SEKUROVA_WORKDIR="/new") == "/new"
 
 
 def test_a_token_made_before_the_rename_still_passes_the_checksum() -> None:
