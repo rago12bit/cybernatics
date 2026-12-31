@@ -5,6 +5,13 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-31
+
+The fixes from two code audits (October and November 2026) and from running Bulwark end to end, most of
+them security: roles checked per project, bounded requests, request-rate limits, integration secrets
+encrypted at rest, and every image pinned by digest and never pulled under Bulwark's own name. Notes,
+with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-notes-v3.2.0.md).
+
 ### Security
 - **The API limits request rates.** Nothing limited how often the API could be called, so a token
   could be guessed at online and one caller could flood it. Each token or session may now make 600
@@ -12,7 +19,8 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   address; over that the API answers 429 with `Retry-After`. An address that sends 30 bad credentials
   in ten minutes (`BULWARK_RATE_LIMIT_AUTH_FAILURES`) may then only use credentials the API has
   already accepted, so people signed in behind the same proxy are not locked out. The counts live in
-  Redis, shared by every API process, and the limits fail open if Redis is down.
+  Redis, shared by every API process, and the limits fail open if Redis is down. Compose and Helm
+  pass both settings to the API, and `FORWARDED_ALLOW_IPS`, the reverse proxy it should trust.
 - **Dependency updates for published advisories.** The app image's locked set moves to dnspython 2.9.2
   (from 2.9.0) and OpenTelemetry 1.46.1 (from 1.45.1), each fixing an advisory pip-audit reports; the
   web app to Next.js 16.4.6 (from 16.4.2, seven advisories in 16.0.0-16.4.4) and DOMPurify 3.5.1 via
@@ -28,6 +36,20 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   `scans:write`, so any Member or CI token could let a third-party image run inside the
   organization's scans, while integrations and retention, settings of the same weight, already
   needed `org:admin`. It now needs `org:admin` too (403 otherwise). Listing plugins is unchanged.
+- **Only an administrator can change retention or integration settings.** `PUT /settings/retention` and
+  `PUT /settings/integrations` needed only `scans:write`, which a Member and a CI token have. A one-day
+  retention makes the crypto-shredding sweep destroy every older scan's data key, which cannot be undone,
+  and the integration settings decide where findings and tickets are sent. Both now need `org:admin`, and
+  a retention change is in the audit log with who made it.
+- **Integration calls follow a redirect only on the same host.** Calls to GitHub, Jira and Discord
+  followed any redirect and kept the `Authorization` header, so a Jira address that answered 302 to
+  another host was sent the credentials, and one that pointed inside the network was fetched from there.
+  A redirect is now followed only within the same scheme, host and port, and the Jira address is checked
+  again before each use.
+- **An archive's entries are counted before they are read into memory.** The 20,000-entry limit was
+  checked only after every entry had been read, so a small, highly compressed archive could hold
+  millions of them. A tar is now read one header at a time and stops at the limit; a zip's central
+  directory is counted before the archive is opened.
 - **Request bodies have a size limit, applied before they are read.** FastAPI reads a JSON body, and
   spools a multipart upload to disk, before it checks who is asking, and uvicorn sets no limit: anyone
   who could reach the API could make it hold gigabytes on any route that takes a body, and the upload
@@ -109,15 +131,14 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   fetched as `docker.io/bulwark/<tool>` -- a Docker Hub namespace Bulwark does not own, where anyone could
   publish an image to be run as a scanner. They now run with `--pull=never` (a missing image is the tool's
   "No such image" error) and compose builds them with `pull_policy: build`, so `docker compose pull`
-  cannot fetch them either. Gitleaks, run from its author's image, is pinned by digest. THREAT-MODEL T10 is
-  now Partial; base images and ZAP by tag remain open.
+  cannot fetch them either.
 - **Every image is pinned by digest.** The base images of every image Bulwark builds (22 `FROM` lines), the
   images compose pulls (the two `:latest` as the versions they were: `rustfs/rustfs:1.0.1`,
   `tecnativa/docker-socket-proxy:v0.5.0`), ZAP (`2.17.0`, from `:stable`) and CI's Postgres now name the
   exact image, so a moved tag cannot change what is built or run. Pinned to what each tag pointed to on
   2026-10-14: the cached local builds came out identical. Dependabot now proposes digest and version
   updates for Dockerfiles and compose weekly (no majors; Redis held below 7.4 for its licence), and a test
-  fails on any image added by tag. THREAT-MODEL T10: only signature checks on upstream images remain.
+  fails on any image added by tag.
 - **A plugin runs the image its signature was checked on.** Its image was verified by tag and then run by
   the same tag, so a tag moved in between would have run an image nobody verified. It now runs by the
   digest the signature covers (from cosign's signed payload); signatures naming no digest, or different
@@ -240,10 +261,6 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   handler; the audit log names the person who started a DAST campaign, not `api:<organization>`.
 - `SECURITY.md` described the API as one shared token with no users or roles; the first deduplication
   run in the benchmark README is 19.3%, not 19.2%.
-- **The public site scrolls natively again.** The eased wheel scrolling (Lenis) made every scroll trail
-  behind the wheel, which read as lag; it is removed, with the `lenis` dependency. The home page's
-  closing panel no longer flickers either: its stripe bars are static, and its text is in place before
-  the panel slides in.
 - **The live Nuclei test no longer flakes.** It asked a full scan of example.com for "at least one
   finding", and what example.com yields to thousands of requests varies (23, 3, then none). It is now
   two tests: the missing-security-headers template against example.com must report exactly the
@@ -286,6 +303,15 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   asserts the target was asked for `/`.
 
 ### Added
+- **Every page of a project carries its name and its tabs** (Overview, Issues, Dependencies, Threat model,
+  ASVS, SLA, Priority, Tickets, More); only the overview listed them before. The projects list shows each
+  project's host, open Issues, last scan and status, with a filter and sorting, and projects are named
+  `acme/payments-api` instead of by their clone URL. Empty screens say what would be there and what to
+  do next, every destructive action asks once in place, and API errors read as sentences.
+- **A finished scan lists its scanners one line each,** so the findings start on the first screen.
+- **The home page shows the product:** real screens of the app on the recorded Juice Shop scan, what goes
+  in and what comes out, and copyable CLI, Action, MCP and API snippets. How it works follows one finding
+  from two scanners to a retest. Links to the public site have previews, and it has a sitemap.
 - **A study of merge accuracy, ready to label.** The deduplication rate says how much shorter the
   list gets, not whether the merges are right. `python -m benchmarks.merge_study` scans the pinned
   25-repository corpus keeping every raw report, draws pairs to label (every cross-tool code merge,
@@ -319,11 +345,6 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
   integration cards rise into view one after another as they are scrolled to, on every public page
   and the recorded scan; each page's heading rises in on load. Nothing on screen at load is hidden,
   and it is all off for reduced motion.
-- **Smooth scrolling on the public site.** The home page and the site pages ease wheel scrolling, in
-  the style of antigravity.google, with [Lenis](https://github.com/darkroomengineering/lenis) (MIT):
-  about half a second to settle. It moves the page's own scroll position rather than a transformed
-  wrapper, so the home page's sticky section stack still pins. Touch scrolling stays native, it is
-  off for reduced motion, in-page links land below the header, and `/app` keeps native scrolling.
 - **CI runs on a pinned runner image.** All 19 jobs in the five workflows run on `ubuntu-24.04`
   instead of `ubuntu-latest`, which GitHub moves to Ubuntu 26 from 2026-10-19 -- a change to apt
   packages, Docker and Python under an unchanged commit. A test fails on any `-latest` runner.
