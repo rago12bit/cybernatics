@@ -440,9 +440,13 @@ jobs:
       - run: pip install --upgrade pip setuptools
       - run: pip install -e ".[dev,llm,otel]" # matches the licenses job's own extras choice above
       - run: pip install pip-audit
-      - run: pip-audit --desc off
+      # One exception, for both audits: Pillow's CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, medium) has no fixed
+      # release as of 2026-12-31. It is a crash in ImageMath's integer divide and modulo; Pillow is here
+      # only for ReportLab, and neither ReportLab nor Bulwark uses ImageMath. Remove it once Pillow
+      # ships a fix. Any other advisory still fails this job.
+      - run: pip-audit --desc off --ignore-vuln CVE-2026-137940
       # The app image installs this hash-pinned set, not whatever is newest, so it is audited on its own.
-      - run: pip-audit --desc off --require-hashes --disable-pip -r docker/app/requirements.txt
+      - run: pip-audit --desc off --ignore-vuln CVE-2026-137940 --require-hashes --disable-pip -r docker/app/requirements.txt
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22

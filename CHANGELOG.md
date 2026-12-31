@@ -25,6 +25,9 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   (from 2.9.0) and OpenTelemetry 1.46.1 (from 1.45.1), each fixing an advisory pip-audit reports; the
   web app to Next.js 16.4.6 (from 16.4.2, seven advisories in 16.0.0-16.4.4) and DOMPurify 3.5.1 via
   Mermaid (from 3.4.17, a SAFE_FOR_TEMPLATES bypass). CI's dependency audit failed on both lock files.
+  es-toolkit 1.53.1 (from 1.52.0, code injection through template options; also via Mermaid) and semver
+  7.8.6 (from 7.8.5, a slow regular expression) follow. Pillow 13.0.0 has an advisory with no fixed
+  release (CVE-2026-137940, a crash in `ImageMath`, which Bulwark does not use): CI's audit skips that one.
 - **A role on one project no longer reaches another project's Issues.** The routes under
   `/assets/{project}/issues/{issue}` (triage, bulk triage, history, the triage assistant, verified
   fixes) checked the caller's role on the project in the address, then looked the Issue up by

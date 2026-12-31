@@ -400,7 +400,7 @@ Runtime license summary: MIT 192, ISC 35, Apache-2.0 21, LGPL-3.0-or-later 10, B
 | devlop | 1.1.0 | MIT |
 | dompurify | 3.4.17 | (MPL-2.0 OR Apache-2.0) |
 | elkjs | 0.9.3 | EPL-2.0 |
-| es-toolkit | 1.52.0 | MIT |
+| es-toolkit | 1.53.1 | MIT |
 | fast-equals | 4.0.3 | MIT |
 | get-nonce | 1.0.1 | MIT |
 | hachure-fill | 0.5.2 | MIT |
