@@ -65,9 +65,10 @@ The API counts requests in Redis, so every API process shares one count.
   not locked out by someone guessing next to them.
 
 Behind a reverse proxy, the API sees the proxy's address unless uvicorn is told to trust it: set
-`FORWARDED_ALLOW_IPS` to the proxy's address, and it reads `X-Forwarded-For`. If Redis cannot be
-reached, requests are not limited, and the API logs a warning at most once a minute. Load tests that run
-one token flat out (`k6/`) need `BULWARK_RATE_LIMIT_PER_MINUTE=0`.
+`FORWARDED_ALLOW_IPS` to the proxy's address (in `.env` for Compose, `api.forwardedAllowIps` in Helm),
+and it reads `X-Forwarded-For`. If Redis cannot be reached, requests are not limited, and the API logs a
+warning at most once a minute. Load tests that run one token flat out (`k6/`) need
+`BULWARK_RATE_LIMIT_PER_MINUTE=0`.
 
 ## Single sign-on with OIDC
 

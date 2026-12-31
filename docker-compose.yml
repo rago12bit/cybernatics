@@ -191,6 +191,12 @@ services:
       # Evidence and note files download from this separate, cookieless origin only (threat T24),
       # e.g. http://attachments.localhost:8000. Empty: they download from the API's own host.
       BULWARK_ATTACHMENTS_ORIGIN: ${BULWARK_ATTACHMENTS_ORIGIN:-}
+      # Request-rate limits (docs/identity.md#rate-limits). Empty: the defaults, 600 and 30; 0 is off.
+      BULWARK_RATE_LIMIT_PER_MINUTE: ${BULWARK_RATE_LIMIT_PER_MINUTE:-}
+      BULWARK_RATE_LIMIT_AUTH_FAILURES: ${BULWARK_RATE_LIMIT_AUTH_FAILURES:-}
+      # The reverse proxy whose X-Forwarded-For uvicorn trusts, so the limits count each client and
+      # not the proxy. uvicorn's own default is 127.0.0.1.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
     ports: ["127.0.0.1:8000:8000"]
     volumes: ["${BULWARK_WORKDIR}:${BULWARK_WORKDIR}", "./certs:/certs:ro"]
     depends_on:

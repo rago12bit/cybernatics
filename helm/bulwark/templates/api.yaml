@@ -46,6 +46,12 @@ spec:
               value: {{ .Values.api.corsOrigins | quote }}
             - name: BULWARK_ATTACHMENTS_ORIGIN
               value: {{ .Values.api.attachmentsOrigin | default "" | quote }}
+            - name: BULWARK_RATE_LIMIT_PER_MINUTE
+              value: {{ .Values.api.rateLimit.perMinute | quote }}
+            - name: BULWARK_RATE_LIMIT_AUTH_FAILURES
+              value: {{ .Values.api.rateLimit.authFailures | quote }}
+            - name: FORWARDED_ALLOW_IPS
+              value: {{ .Values.api.forwardedAllowIps | quote }}
             - name: BULWARK_LLM_ENABLED
               value: {{ .Values.api.llm.enabled | ternary "1" "0" | quote }}
             - name: BULWARK_LLM_MODEL

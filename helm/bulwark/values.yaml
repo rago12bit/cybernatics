@@ -66,6 +66,14 @@ api:
   # A separate, cookieless origin that alone serves evidence and note files (threat T24), routed to
   # the API service, e.g. "https://files.bulwark.example". Empty: files download from the API host.
   attachmentsOrigin: ""
+  # Requests a minute per token or session, and bad credentials from one address in ten minutes
+  # (docs/identity.md#rate-limits). 0 turns a limit off.
+  rateLimit:
+    perMinute: 600
+    authFailures: 30
+  # The ingress or proxy addresses whose X-Forwarded-For the API trusts (comma-separated), so the
+  # limits count each client and not the proxy. The default trusts none but the pod itself.
+  forwardedAllowIps: "127.0.0.1"
   llm:
     enabled: false
     apiKey: ""
