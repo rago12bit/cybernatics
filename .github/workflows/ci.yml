@@ -13,7 +13,7 @@ concurrency:
 
 # Least-privilege default (Week 48 task 4, plan §22.3, OpenSSF Scorecard's Token-Permissions check):
 # no job here pushes commits, creates releases, or comments on anything -- read-only is sufficient
-# for every one of them, matching .github/workflows/bulwark.yml's own existing precedent.
+# for every one of them, matching .github/workflows/sekurova.yml's own existing precedent.
 permissions:
   contents: read
 
@@ -45,23 +45,23 @@ jobs:
       # A real third-party-shaped package, installed exactly as a plugin author's own `pip install`
       # would be (Week 51 task 1, plan §23) -- proves core.plugins.registry.discover_plugins() finds
       # it via a genuine entry point in CI's own fresh environment, not only in a dev venv that
-      # happened to have it installed already. See examples/bulwark-plugin-demo/README.md.
-      - run: pip install -e examples/bulwark-plugin-demo --no-deps
+      # happened to have it installed already. See examples/sekurova-plugin-demo/README.md.
+      - run: pip install -e examples/sekurova-plugin-demo --no-deps
       - run: ruff check .
       - run: black --check .
       - run: mypy
-      - run: docker build -t bulwark/bandit:1.7.10 docker/bandit
-      - run: docker build -t bulwark/semgrep:1.90.0 docker/semgrep
-      - run: docker build -t bulwark/gitleaks:v8.21.0 docker/gitleaks
-      - run: docker build -t bulwark/opengrep:1.30.0 docker/opengrep
-      - run: docker build -t bulwark/trivy:0.55.2 docker/trivy
-      - run: docker build -t bulwark/osv-scanner:2.6.0 docker/osv-scanner
-      - run: docker build -t bulwark/syft:1.52.0 docker/syft
-      - run: docker build -f docker/ingest-parser/Dockerfile -t bulwark/ingest-parser:1 .
-      - run: docker build -t bulwark/egress-sidecar:1 docker/egress-sidecar
+      - run: docker build -t sekurova/bandit:1.7.10 docker/bandit
+      - run: docker build -t sekurova/semgrep:1.90.0 docker/semgrep
+      - run: docker build -t sekurova/gitleaks:v8.21.0 docker/gitleaks
+      - run: docker build -t sekurova/opengrep:1.30.0 docker/opengrep
+      - run: docker build -t sekurova/trivy:0.55.2 docker/trivy
+      - run: docker build -t sekurova/osv-scanner:2.6.0 docker/osv-scanner
+      - run: docker build -t sekurova/syft:1.52.0 docker/syft
+      - run: docker build -f docker/ingest-parser/Dockerfile -t sekurova/ingest-parser:1 .
+      - run: docker build -t sekurova/egress-sidecar:1 docker/egress-sidecar
       # tests/integration/test_dast_adapters_live.py runs real Nuclei. Without this image its test
       # passed by finding nothing, since run_nuclei read the failed `docker run` as a clean scan.
-      - run: docker build -t bulwark/nuclei:3.11.1 docker/nuclei
+      - run: docker build -t sekurova/nuclei:3.11.1 docker/nuclei
       - run: docker pull ghcr.io/sigstore/cosign/cosign:v3.1.3@sha256:9e5c2f2edc34351160407ca3416c61855bdf9403c3c5936e0f0be7fc261611b8
       - name: Install OPA (plan §20.4 -- policy-as-code)
         run: |
@@ -227,13 +227,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
-      - run: docker build -t bulwark/grype:0.119.0 docker/grype
-      - run: docker build -t bulwark/nuclei:3.11.1 docker/nuclei
-      - run: docker build -t bulwark/checkov:3.3.19 docker/checkov
-      - run: docker build -t bulwark/gosec:2.29.0 docker/gosec
-      - run: docker build -t bulwark/dockle:0.4.15 docker/dockle
-      - run: docker build -t bulwark/trivy:0.55.2 docker/trivy
-      - run: docker build -t bulwark/osv-scanner:2.6.0 docker/osv-scanner
+      - run: docker build -t sekurova/grype:0.119.0 docker/grype
+      - run: docker build -t sekurova/nuclei:3.11.1 docker/nuclei
+      - run: docker build -t sekurova/checkov:3.3.19 docker/checkov
+      - run: docker build -t sekurova/gosec:2.29.0 docker/gosec
+      - run: docker build -t sekurova/dockle:0.4.15 docker/dockle
+      - run: docker build -t sekurova/trivy:0.55.2 docker/trivy
+      - run: docker build -t sekurova/osv-scanner:2.6.0 docker/osv-scanner
       - run: pytest tests/unit/test_tier2_adapters.py tests/integration/test_tier2_docker.py --no-cov
 
   image-signatures:
@@ -285,7 +285,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - name: Rate-limit counters in real Redis (a skip fails the job)
         env:
-          BULWARK_TEST_REDIS_URL: redis://localhost:6379/15
+          SEKUROVA_TEST_REDIS_URL: redis://localhost:6379/15
         shell: bash
         run: |
           pytest tests/integration/test_rate_limit_redis_live.py --no-cov -rs | tee "$RUNNER_TEMP/redis.txt"
@@ -297,7 +297,7 @@ jobs:
           chmod +x /usr/local/bin/opa
       - name: Migrate as the table-owning role (creates the per-service roles, grants, RLS policies)
         env:
-          BULWARK_DATABASE_URL: postgresql://bulwark:ci-owner-password@localhost:5432/bulwark
+          SEKUROVA_DATABASE_URL: postgresql://bulwark:ci-owner-password@localhost:5432/bulwark
           APP_DB_PASSWORD: ci-app-password
         run: alembic upgrade head
       - name: Cross-tenant leak test, connected as bulwark_worker -- exactly like the real worker
@@ -314,7 +314,7 @@ jobs:
         # regression in any of them is actually caught on every PR, not just whenever someone
         # happens to re-run them by hand.
         env:
-          BULWARK_RLS_TEST_DATABASE_URL: postgresql+psycopg://bulwark_worker:ci-app-password@localhost:5432/bulwark
+          SEKUROVA_RLS_TEST_DATABASE_URL: postgresql+psycopg://bulwark_worker:ci-app-password@localhost:5432/bulwark
         run: pytest tests/integration/*_rls_docker.py --no-cov
 
   dast-live:
@@ -343,16 +343,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
-      - run: docker build -t bulwark/bandit:1.7.10 docker/bandit
+      - run: docker build -t sekurova/bandit:1.7.10 docker/bandit
       - run: docker pull ghcr.io/zaproxy/zaproxy:2.17.0@sha256:7aaa659b0d43078febd82e29bad112285c370727e86ab8340444220e17d9f0d2
       - name: Migrate as the table-owning role
         env:
-          BULWARK_DATABASE_URL: postgresql://bulwark:ci-owner-password@localhost:5432/bulwark
+          SEKUROVA_DATABASE_URL: postgresql://bulwark:ci-owner-password@localhost:5432/bulwark
           APP_DB_PASSWORD: ci-app-password
         run: alembic upgrade head
       - name: DAST live tests, connected as bulwark_worker (a skip fails the job)
         env:
-          BULWARK_RLS_TEST_DATABASE_URL: postgresql+psycopg://bulwark_worker:ci-app-password@localhost:5432/bulwark
+          SEKUROVA_RLS_TEST_DATABASE_URL: postgresql+psycopg://bulwark_worker:ci-app-password@localhost:5432/bulwark
         shell: bash
         run: |
           pytest tests/integration/test_dast_sast_correlation_live.py \
@@ -365,7 +365,7 @@ jobs:
 
   keycloak-live:
     # Sign-in against a real identity provider (Week 75, ADR-0058): OIDC with PKCE and SAML with
-    # signed assertions, through Keycloak's own sign-in page, end with a Bulwark session; a wrong
+    # signed assertions, through Keycloak's own sign-in page, end with a Sekurova session; a wrong
     # password signs nobody in. Until 2026-10-14 this ran only by hand. Keycloak is a throwaway on
     # this runner (bound to localhost; its admin password exists nowhere else), started with
     # `docker run` because a service container cannot be given `start-dev`. A skip fails the job.
@@ -395,8 +395,8 @@ jobs:
           exit 1
       - name: Sign-in tests against Keycloak (a skip fails the job)
         env:
-          BULWARK_KEYCLOAK_URL: http://localhost:8180
-          BULWARK_KEYCLOAK_ADMIN_PASSWORD: ${{ env.KC_ADMIN_PASSWORD }}
+          SEKUROVA_KEYCLOAK_URL: http://localhost:8180
+          SEKUROVA_KEYCLOAK_ADMIN_PASSWORD: ${{ env.KC_ADMIN_PASSWORD }}
         shell: bash
         run: |
           pytest tests/integration/test_sso_keycloak_live.py --no-cov -rs \
@@ -423,7 +423,7 @@ jobs:
           path: ${{ runner.temp }}/THIRD_PARTY_LICENSES.md
 
   dependency-audit:
-    # Known-vulnerability scanning of Bulwark's OWN dependencies (Week 48 task 3, plan §22.3, ASVS
+    # Known-vulnerability scanning of Sekurova's OWN dependencies (Week 48 task 3, plan §22.3, ASVS
     # V10): the platform scans other projects' dependencies for CVEs but had no equivalent check on
     # its own until this -- found during an ASVS self-review, alongside .github/dependabot.yml for
     # the update side of the same gap. Live-verified against this exact dependency set before being
@@ -442,7 +442,7 @@ jobs:
       - run: pip install pip-audit
       # One exception, for both audits: Pillow's CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, medium) has no fixed
       # release as of 2026-12-31. It is a crash in ImageMath's integer divide and modulo; Pillow is here
-      # only for ReportLab, and neither ReportLab nor Bulwark uses ImageMath. Remove it once Pillow
+      # only for ReportLab, and neither ReportLab nor Sekurova uses ImageMath. Remove it once Pillow
       # ships a fix. Any other advisory still fails this job.
       - run: pip-audit --desc off --ignore-vuln CVE-2026-137940
       # The app image installs this hash-pinned set, not whatever is newest, so it is audited on its own.

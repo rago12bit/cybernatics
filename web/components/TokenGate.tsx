@@ -45,7 +45,7 @@ export function TokenGate({ children }: { children: ReactNode }) {
         <span className="eyebrow">Connecting</span>
         {slow ? (
           <>
-            <p className="muted">The Bulwark API at <code>{API_URL}</code> has not answered yet. It may still be starting, or it may not be running.</p>
+            <p className="muted">The Sekurova API at <code>{API_URL}</code> has not answered yet. It may still be starting, or it may not be running.</p>
             <button type="button" className="btn sm" onClick={() => window.location.reload()}>Try again</button>
           </>
         ) : <span className="sk sk-l" />}

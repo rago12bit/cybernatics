@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bulwark's advisory matching against osv-scanner's, on the same SBOMs and the same OSV data (plan
+"""Sekurova's advisory matching against osv-scanner's, on the same SBOMs and the same OSV data (plan
 §46.2: "Getting range matching right is the hard part; test it against osv-scanner on the same
 SBOMs").
 
@@ -81,7 +81,7 @@ def candidates(rng: random.Random, advisories: list[Advisory], eco: str, package
     return out
 
 
-def bulwark(index: dict[str, list[Advisory]], eco: str, name: str, version: str) -> tuple[set[str], set[str]]:  # fmt: skip
+def sekurova(index: dict[str, list[Advisory]], eco: str, name: str, version: str) -> tuple[set[str], set[str]]:  # fmt: skip
     hits, unknown = set(), set()
     for a in index.get(library_key(eco, name), []):
         if a.withdrawn is not None:
@@ -95,7 +95,7 @@ def bulwark(index: dict[str, list[Advisory]], eco: str, name: str, version: str)
 
 
 class Database:
-    """The same comparison through Bulwark's real path: the dumps ingested by `feeds.update_osv`,
+    """The same comparison through Sekurova's real path: the dumps ingested by `feeds.update_osv`,
     each SBOM recorded as a project's inventory (which runs matching), the stored impacts read
     back -- so the matcher's database side is checked too, not only `affects()`."""
 
@@ -166,7 +166,7 @@ def main() -> int:
     ap.add_argument("--packages", type=int, default=400, help="packages sampled per ecosystem")
     ap.add_argument("--seed", type=int, default=68)
     ap.add_argument("--osv-scanner", default=str(Path.home() / ".local/bin/osv-scanner"))
-    ap.add_argument("--database", help="also check Bulwark's stored matches (a SQLAlchemy URL)")
+    ap.add_argument("--database", help="also check Sekurova's stored matches (a SQLAlchemy URL)")
     args = ap.parse_args()
     db = Database(args.database, args.zips) if args.database else None
     rng = random.Random(args.seed)
@@ -193,7 +193,7 @@ def main() -> int:
         disagreements = []
         unknown_total = 0
         for name, v in comps:
-            mine, unknown = bulwark(index, eco, name, v)
+            mine, unknown = sekurova(index, eco, name, v)
             unknown_total += len(unknown)
             other = theirs.get((name, v if eco != "go" else f"v{v.removeprefix('v')}"), set()) | theirs.get((name, v), set())  # fmt: skip
             if stored is not None:
@@ -205,23 +205,23 @@ def main() -> int:
                 continue
             disagreements.append({
                 "package": name, "version": v,
-                "only_bulwark": sorted(mine - other), "only_osv_scanner": sorted(other - mine),
-                "bulwark_could_not_tell": sorted(unknown & other),
+                "only_sekurova": sorted(mine - other), "only_osv_scanner": sorted(other - mine),
+                "sekurova_could_not_tell": sorted(unknown & other),
             })  # fmt: skip
-        pairs_mine = sum(len(bulwark(index, eco, n, v)[0]) for n, v in comps)
+        pairs_mine = sum(len(sekurova(index, eco, n, v)[0]) for n, v in comps)
         report[osv_eco] = {
             "advisories_in_dump": len(advisories),
             "components": len(comps),
             "agree": agree,
             "disagree": len(disagreements),
-            "advisory_matches_bulwark": pairs_mine,
+            "advisory_matches_sekurova": pairs_mine,
             "advisory_matches_osv_scanner": sum(len(s) for s in theirs.values()),
             "could_not_tell": unknown_total,
             "disagreements": disagreements,
             "database_disagrees_with_evaluation": db_disagree if stored is not None else None,
         }
         print(f"{osv_eco:6s} {len(comps):5d} components: {agree} agree, {len(disagreements)} disagree "
-              f"({pairs_mine} matches by Bulwark, {unknown_total} could not tell)"
+              f"({pairs_mine} matches by Sekurova, {unknown_total} could not tell)"
               + (f"; stored matches differ on {len(db_disagree)}" if stored is not None else ""), flush=True)  # fmt: skip
     args.out.write_text(json.dumps(report, indent=1))
     return 0

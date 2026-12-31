@@ -11,19 +11,19 @@ const SCREENS = [
     id: "overview",
     tab: "Project overview",
     path: "app/projects/juice-shop",
-    alt: "Bulwark's project overview for juice-shop/juice-shop: 10 issues put this project at real risk, a ranked Fix first list of SQL injections, what each scanner found, and the project's tabs.",
+    alt: "Sekurova's project overview for juice-shop/juice-shop: 10 issues put this project at real risk, a ranked Fix first list of SQL injections, what each scanner found, and the project's tabs.",
   },
   {
     id: "issue",
     tab: "An issue",
     path: "app/projects/juice-shop/issues",
-    alt: "An issue in Bulwark: a sequelize SQL injection in Juice Shop, why it is ranked P2 at 73 out of 100, the line of code, and actions to mark it not a risk or request a risk acceptance.",
+    alt: "An issue in Sekurova: a sequelize SQL injection in Juice Shop, why it is ranked P2 at 73 out of 100, the line of code, and actions to mark it not a risk or request a risk acceptance.",
   },
   {
     id: "issues",
     tab: "Every issue",
     path: "app/issues?q=severity:high,critical",
-    alt: "Bulwark's Issues list across projects, filtered with the query project:*juice-shop* severity:high,critical to 12 issues, with saved views and filters beside it.",
+    alt: "Sekurova's Issues list across projects, filtered with the query project:*juice-shop* severity:high,critical to 12 issues, with saved views and filters beside it.",
   },
 ] as const;
 
@@ -46,7 +46,7 @@ export function ProductFrame() {
     <figure className="pframe">
       <div className="pframe-bar">
         <span className="dots" aria-hidden="true"><i /><i /><i /></span>
-        <span className="pframe-url" aria-hidden="true">bulwark / {s.path}</span>
+        <span className="pframe-url" aria-hidden="true">sekurova / {s.path}</span>
         <div className="pframe-tabs" role="tablist" aria-label="Screens of the app" onKeyDown={onKey}>
           {SCREENS.map((x, i) => (
             <button

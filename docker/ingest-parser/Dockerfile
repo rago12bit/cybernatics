@@ -1,5 +1,5 @@
 # Parses one uploaded report inside the scanner sandbox (plan §42.2). Build from the REPOSITORY ROOT:
-#   docker build -f docker/ingest-parser/Dockerfile -t bulwark/ingest-parser:1 .
+#   docker build -f docker/ingest-parser/Dockerfile -t sekurova/ingest-parser:1 .
 #
 # Only the modules the parsers import are copied -- not the API, the database layer or any
 # credentials -- so a bug triggered by a hostile report has nothing to reach. tests/integration/

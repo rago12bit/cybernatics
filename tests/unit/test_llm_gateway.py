@@ -41,7 +41,7 @@ def test_local_backend_is_used_when_selected_and_configured() -> None:
 def test_per_task_override_env_var_beats_the_gateway_default(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("BULWARK_LLM_ROUTE_FIX", "local")
+    monkeypatch.setenv("SEKUROVA_LLM_ROUTE_FIX", "local")
     cfg = GatewayConfig(default_backend=Backend.HOSTED)
     local = OllamaConfig(enabled=True)
     client = make_gateway_client(Task.FIX, gateway_cfg=cfg, local_cfg=local)
@@ -83,8 +83,8 @@ def test_gateway_status_lists_every_known_task_and_leaks_no_secrets() -> None:
 def test_gateway_config_from_env_reads_backend_and_privacy_mode(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("BULWARK_LLM_BACKEND", "local")
-    monkeypatch.setenv("BULWARK_LLM_PRIVACY_MODE", "1")
+    monkeypatch.setenv("SEKUROVA_LLM_BACKEND", "local")
+    monkeypatch.setenv("SEKUROVA_LLM_PRIVACY_MODE", "1")
     cfg = GatewayConfig.from_env()
     assert cfg.default_backend is Backend.LOCAL and cfg.privacy_mode is True
 
@@ -175,7 +175,7 @@ def test_ordinary_paths_are_not_denylisted(path: str) -> None:
 def test_extra_denylist_patterns_from_env_are_additive_not_replacing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("BULWARK_LLM_PATH_DENYLIST", "*.secretconf, notes.txt")
+    monkeypatch.setenv("SEKUROVA_LLM_PATH_DENYLIST", "*.secretconf, notes.txt")
     patterns = denylist_from_env()
     assert set(DEFAULT_DENYLIST) <= set(patterns)
     assert is_denylisted("app.secretconf", patterns) and is_denylisted("notes.txt", patterns)

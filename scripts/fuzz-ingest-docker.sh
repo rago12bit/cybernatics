@@ -7,15 +7,15 @@
 #   scripts/fuzz-ingest-docker.sh                # every registered parser
 #   scripts/fuzz-ingest-docker.sh cyclonedx 300  # one parser, five minutes
 #
-# Corpus and any crash-<hash> file land in $WORK (default /tmp/bulwark-fuzz), never in the repo; copy
+# Corpus and any crash-<hash> file land in $WORK (default /tmp/sekurova-fuzz), never in the repo; copy
 # a crash into tests/fuzz_regressions/ingest-<parser>/ once it is fixed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PYTHON="$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)"
 PARSERS="${1:-$(PYTHONPATH=. "$PYTHON" -c 'from core.imports.parsers import PARSERS; from tests.fuzz.mappings import FUZZ_MAPPINGS; print(" ".join(sorted({*PARSERS, *FUZZ_MAPPINGS, "analyze"})))')}"
 SECONDS_PER="${2:-60}"
-WORK="${WORK:-/tmp/bulwark-fuzz}"
-IMAGE=bulwark-fuzz-local
+WORK="${WORK:-/tmp/sekurova-fuzz}"
+IMAGE=sekurova-fuzz-local
 
 if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
   docker build -q -t "$IMAGE" - <<'DOCKERFILE'

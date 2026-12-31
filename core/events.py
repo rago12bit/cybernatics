@@ -9,7 +9,7 @@ import redis
 
 
 def channel(scan_id: str) -> str:
-    return f"bulwark:scan:{scan_id}"
+    return f"sekurova:scan:{scan_id}"
 
 
 class EventPublisher(Protocol):

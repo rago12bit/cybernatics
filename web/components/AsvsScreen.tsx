@@ -10,7 +10,7 @@ import "./compliance.css";
 import { projectName } from "@/lib/format";
 
 /** A project's ASVS 4.0.3 checklist (plan §47): every requirement up to a level, with a status and
- * the evidence for it. Only a person marks a requirement met; Bulwark shows open Issues of its CWE
+ * the evidence for it. Only a person marks a requirement met; Sekurova shows open Issues of its CWE
  * and assessment results as evidence, and never treats the absence of findings as proof. */
 
 export const ASVS_STATUS: Record<AsvsStatus, string> = {

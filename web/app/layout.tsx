@@ -11,13 +11,13 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Bulwark: security scanning without the noise",
+  title: "Sekurova: security scanning without the noise",
   description: "Sandboxed open-source scanners, merged into one report that shows which scanners agree.",
-  applicationName: "Bulwark",
+  applicationName: "Sekurova",
   // Link previews (Slack, LinkedIn, X) need absolute URLs; without a configured site URL the image is
   // still served, and the page's own <title> and description stand in for og:title and og:description.
   ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
-  openGraph: { type: "website", siteName: "Bulwark", locale: "en_US" },
+  openGraph: { type: "website", siteName: "Sekurova", locale: "en_US" },
   twitter: { card: "summary_large_image" },
 };
 

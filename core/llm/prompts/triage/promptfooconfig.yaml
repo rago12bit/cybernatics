@@ -8,7 +8,7 @@
 #
 #   promptfoo eval -c core/llm/prompts/triage/promptfooconfig.yaml            # free, local, offline
 
-description: "Bulwark triage-assistant prompt registry (prompts/triage/v1.md)"
+description: "Sekurova triage-assistant prompt registry (prompts/triage/v1.md)"
 
 prompts:
   - "{{prompt}}"

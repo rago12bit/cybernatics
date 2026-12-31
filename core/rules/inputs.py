@@ -2,7 +2,7 @@
 
 Built in batches: one query each for the Issues, their latest occurrences and their tags, however
 many Issues an event stream brings, and each project's document once. Every field comes from data
-Bulwark already has; a field with no value is left out, never filled with a guess, so a condition
+Sekurova already has; a field with no value is left out, never filled with a guess, so a condition
 like `input.issue.reachable == false` never matches an Issue nobody has analysed.
 """
 

@@ -100,7 +100,7 @@ Reading it:
   Docker Desktop. terragoat is the slowest (75 s), and that is Trivy's IaC scan (measured in Week 25).
 - **Correction to the first run (`corpus-2026-09-26-v1.json`, kept for the "before" timings).** dvpwa reported 65
   unique findings there and 224 in the rerun. Semgrep gives up on a rule/file pair after 5 s and still exits
-  successfully, so under CPU pressure it silently returned 5 findings instead of 169. Bulwark now reports this
+  successfully, so under CPU pressure it silently returned 5 findings instead of 169. Sekurova now reports this
   (`warnings` in the tool status, and on stderr in the CLI). I checked whether my other headline numbers were
   affected by rerunning the OWASP and Juliet scans: predictions were identical and no timeouts were reported.
   Only the first corpus run's dvpwa figure was wrong.
@@ -112,7 +112,7 @@ Reading it:
 
 ## 3. Prioritization quality (risk score vs severity only)
 
-Question: when a user reads only the top K findings, does ordering by Bulwark's risk score put more real
+Question: when a user reads only the top K findings, does ordering by Sekurova's risk score put more real
 vulnerabilities there than ordering by severity alone? Method (`benchmarks/prioritize.py`): scan the OWASP
 Benchmark with Semgrep through the full pipeline, label each finding true (the test is a real vulnerability and the
 finding names its weakness) or false, rank three ways, and report top-K precision. Ties are scored by expected value,

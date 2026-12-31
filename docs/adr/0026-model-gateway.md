@@ -47,7 +47,7 @@ prior art for a second backend if MLX is wanted later, not a stub.
 
 ### Privacy mode forces local and refuses, never silently falls back to hosted
 
-`BULWARK_LLM_PRIVACY_MODE=1` (or `bulwark llm suggest --privacy`) overrides every task's route to
+`SEKUROVA_LLM_PRIVACY_MODE=1` (or `sekurova llm suggest --privacy`) overrides every task's route to
 `Backend.LOCAL`, and `make_gateway_client` raises `PrivacyModeViolation` — loudly, at the call site,
 never returning a hosted client instead — when no local backend is ready. A silent fallback would
 quietly defeat the one guarantee privacy mode exists to make. Validated live: with a real (working)
@@ -75,7 +75,7 @@ a cached answer never re-reports (or re-charges) a token cost it didn't actually
 
 ### Redaction: Presidio as a second, best-effort layer after `scrub_secrets`, path denylist as a third
 
-`core/llm/pii.py` wraps Microsoft Presidio (`pip install 'bulwark-scan[pii]'`, plus a separate
+`core/llm/pii.py` wraps Microsoft Presidio (`pip install 'sekurova-scan[pii]'`, plus a separate
 `python -m spacy download en_core_web_sm` no pip extra can express) to catch free-text personal
 data — names, emails, phone numbers — that `scrub_secrets`'s pattern-based scrubbing was never meant
 to catch. It runs strictly after `scrub_secrets`, never before, so Presidio's NER models never see
@@ -143,7 +143,7 @@ Two real integration bugs surfaced only by actually running this against a live 
 inspection:
 - promptfoo's Python provider runs as a **persistent worker process**; an env var exported in the
   invoking shell *after* that worker starts does not reliably reach it. The provider's backend
-  choice is therefore driven entirely by its own YAML `config:` block, not ambient `BULWARK_LLM_*`
+  choice is therefore driven entirely by its own YAML `config:` block, not ambient `SEKUROVA_LLM_*`
   env vars, so an eval run is reproducible regardless of that.
 - promptfoo itself reserves the provider config key `timeout` (milliseconds, its own per-call
   worker timeout) — a first draft that also used `timeout` for Ollama's own request timeout (seconds)
@@ -165,7 +165,7 @@ measurement.
   mode.
 - Token budgets are best-effort, not byte-exact, under concurrency — documented, not hidden, and the
   same tolerance this codebase already accepted for call-count limiting.
-- Presidio is optional; a deployment that never installs `bulwark-scan[pii]` (or never runs `python
+- Presidio is optional; a deployment that never installs `sekurova-scan[pii]` (or never runs `python
   -m spacy download en_core_web_sm`) gets exactly Week 12's original secret-only scrubbing, silently
   — this is by design (best-effort, not a hard requirement to send text) but worth knowing before
   assuming PII redaction is active.

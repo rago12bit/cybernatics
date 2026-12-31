@@ -126,7 +126,7 @@ describe("ThreatModelEditor", () => {
       await act(async () => iframe.dispatchEvent(new Event("load")));
       const reply = (data: object, source: Window | null = iframe.contentWindow) =>
         act(async () => {
-          window.dispatchEvent(new MessageEvent("message", { data: { type: "bulwark-diagram", ...data }, origin: window.location.origin, source }));
+          window.dispatchEvent(new MessageEvent("message", { data: { type: "sekurova-diagram", ...data }, origin: window.location.origin, source }));
         });
       return { host, iframe, posted, reply };
     }

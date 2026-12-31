@@ -19,7 +19,7 @@ import psycopg
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-IMAGE = "bulwark/postgres:16-pgvector-mtls-test"
+IMAGE = "sekurova/postgres:16-pgvector-mtls-test"
 
 
 def _docker_ready() -> bool:
@@ -51,7 +51,7 @@ def pg(certs: Path) -> Iterator[str]:
         check=True,
         capture_output=True,
     )
-    name = f"bulwark-pg-mtls-test-{uuid.uuid4().hex[:8]}"
+    name = f"sekurova-pg-mtls-test-{uuid.uuid4().hex[:8]}"
     subprocess.run(
         [
             "docker", "run", "-d", "--name", name, "-p", "127.0.0.1::5432",
@@ -91,7 +91,7 @@ def _wait_until_ready(port: str, timeout: float = 20.0) -> None:
     last_error: Exception | None = None
     while time.monotonic() < deadline:
         try:
-            _connect(port, user="bulwark_nonexistent", sslmode="require").close()
+            _connect(port, user="sekurova_nonexistent", sslmode="require").close()
         except psycopg.OperationalError as exc:
             last_error = exc
             # psycopg tries both IPv4 and IPv6 and concatenates every attempt's message into one
@@ -130,7 +130,7 @@ def test_a_certificate_for_a_different_role_is_rejected(pg: str, certs: Path) ->
         )  # fmt: skip
 
 
-def test_bulwark_app_cannot_log_in_directly_after_migration_0020(pg: str, certs: Path) -> None:
+def test_sekurova_app_cannot_log_in_directly_after_migration_0020(pg: str, certs: Path) -> None:
     """bulwark_app still holds every grant (bulwark_worker/_api/_fixagent inherit it via role
     membership) but is NOLOGIN as of migration 0020 (already applied by the `pg` fixture) --
     nothing can connect directly as it."""
@@ -144,7 +144,7 @@ def test_bulwark_app_cannot_log_in_directly_after_migration_0020(pg: str, certs:
 def test_temporal_svc_authenticates_by_password_with_no_certificate(pg: str) -> None:
     """The one disclosed carve-out (docker/postgres/pg_hba.conf): Temporal's third-party auto-setup
     image cannot present a client certificate, so its dedicated role uses password auth instead --
-    and only that role; every Bulwark-owned role still requires a certificate."""
+    and only that role; every Sekurova-owned role still requires a certificate."""
     conn = _connect(pg, user="temporal_svc", password="temporal-pw", sslmode="require")
     with conn.cursor() as cur:
         cur.execute("SELECT current_user")
@@ -161,7 +161,7 @@ def _migrate_to_head(port: str, certs: Path) -> None:
 
     env = {
         **os.environ,
-        "BULWARK_DATABASE_URL": (
+        "SEKUROVA_DATABASE_URL": (
             f"postgresql+psycopg://bulwark@localhost:{port}/bulwark?sslmode=verify-ca"
             f"&sslrootcert={certs / 'ca.crt'}&sslcert={certs / 'client_bulwark.crt'}"
             f"&sslkey={certs / 'client_bulwark.key'}"

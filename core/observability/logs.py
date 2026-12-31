@@ -22,9 +22,9 @@ from core.llm.scrub import scrub_secrets
 T = TypeVar("T")
 
 scan_id_var: contextvars.ContextVar[str | None] = contextvars.ContextVar(
-    "bulwark_scan_id", default=None
+    "sekurova_scan_id", default=None
 )
-tool_var: contextvars.ContextVar[str | None] = contextvars.ContextVar("bulwark_tool", default=None)
+tool_var: contextvars.ContextVar[str | None] = contextvars.ContextVar("sekurova_tool", default=None)
 
 MAX_FIELD = 8000
 # Attributes every LogRecord has: anything else came from `extra=` and is logged as its own field.
@@ -116,11 +116,11 @@ class JsonFormatter(logging.Formatter):
 
 
 def configure_logging(fmt: str | None = None, level: str | None = None) -> None:
-    """Install the root handler. `fmt` is "json" or "text"; the default comes from BULWARK_LOG_FORMAT."""
+    """Install the root handler. `fmt` is "json" or "text"; the default comes from SEKUROVA_LOG_FORMAT."""
     import os
 
-    fmt = (fmt or os.environ.get("BULWARK_LOG_FORMAT") or "json").lower()
-    lvl = (level or os.environ.get("BULWARK_LOG_LEVEL") or "INFO").upper()
+    fmt = (fmt or os.environ.get("SEKUROVA_LOG_FORMAT") or "json").lower()
+    lvl = (level or os.environ.get("SEKUROVA_LOG_LEVEL") or "INFO").upper()
     handler = logging.StreamHandler(sys.stderr)
     handler.addFilter(ContextFilter())
     if fmt == "text":

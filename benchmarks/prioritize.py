@@ -1,4 +1,4 @@
-"""Prioritization quality: does Bulwark's risk score put real vulnerabilities above false alarms?
+"""Prioritization quality: does Sekurova's risk score put real vulnerabilities above false alarms?
 
     python -m benchmarks.prioritize collect            # scan the OWASP Benchmark with Semgrep, save scored records
     python -m benchmarks.prioritize score records.json # top-K precision: risk score vs severity only vs random

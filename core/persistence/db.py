@@ -43,8 +43,8 @@ def make_engine(url: str) -> Engine:
         url = url.replace("postgresql://", "postgresql+psycopg://", 1)
     if url.startswith("sqlite"):
         return create_engine(url, pool_pre_ping=True, connect_args={"check_same_thread": False})
-    pool_size = int(os.environ.get("BULWARK_DB_POOL_SIZE", _DEFAULT_POOL_SIZE))
-    max_overflow = int(os.environ.get("BULWARK_DB_MAX_OVERFLOW", _DEFAULT_MAX_OVERFLOW))
+    pool_size = int(os.environ.get("SEKUROVA_DB_POOL_SIZE", _DEFAULT_POOL_SIZE))
+    max_overflow = int(os.environ.get("SEKUROVA_DB_MAX_OVERFLOW", _DEFAULT_MAX_OVERFLOW))
     return create_engine(url, pool_pre_ping=True, pool_size=pool_size, max_overflow=max_overflow)
 
 

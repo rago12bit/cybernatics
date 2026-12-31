@@ -15,7 +15,7 @@ never revisited once OpenBao existed as real infrastructure (ADR-0032).
 
 ## Decisions
 
-### Every network connection to Postgres requires a client certificate, with no exceptions for Bulwark's own services
+### Every network connection to Postgres requires a client certificate, with no exceptions for Sekurova's own services
 
 `docker/postgres/pg_hba.conf` requires Postgres's `cert` authentication method
 (`clientcert=verify-full`) for every `hostssl` connection: a client must present a certificate signed
@@ -49,7 +49,7 @@ a third-party image with no support for client certificates. Rather than weakeni
 service to accommodate one, it connects as its own dedicated role, `temporal_svc`
 (`docker/postgres/init-temporal-role.sh`, created once at first init, `CREATEDB` for its own
 `temporal`/`temporal_visibility` databases), authenticated by password and carved out by role name in
-`pg_hba.conf` ahead of the catch-all certificate rule. Every role Bulwark's own code connects as --
+`pg_hba.conf` ahead of the catch-all certificate rule. Every role Sekurova's own code connects as --
 `bulwark`, `bulwark_api`, `bulwark_worker`, `bulwark_fixagent` -- keeps the certificate requirement
 unconditionally.
 
@@ -67,7 +67,7 @@ worth the added CI fragility.
 ### Secrets prefer OpenBao's KV store, with an unconditional environment-variable fallback
 
 `core.secrets.resolve.resolve_secret` checks OpenBao's KV v2 engine (`secret/data/<path>`) first when
-`BULWARK_OPENBAO_ADDR`/`BULWARK_OPENBAO_TOKEN` are both set and the secret actually exists there,
+`SEKUROVA_OPENBAO_ADDR`/`SEKUROVA_OPENBAO_TOKEN` are both set and the secret actually exists there,
 falling back to the named environment variable in every other case: OpenBao unconfigured, OpenBao
 unreachable, or the secret simply not migrated yet. `core.config.Settings` and `core.llm.client.
 LLMConfig` both route their sensitive fields (the GitHub App private key and webhook secret, the API
@@ -79,7 +79,7 @@ through to the environment variable, not an error.
 
 ### A CLI command moves existing plaintext secrets into OpenBao; nothing does this automatically
 
-`bulwark secrets migrate-env` reads each of the four secrets `resolve_secret` knows about from the
+`sekurova secrets migrate-env` reads each of the four secrets `resolve_secret` knows about from the
 current environment and writes them into OpenBao's KV store, reporting which it migrated and which
 it skipped (not set). It is a one-time, explicitly operator-triggered action -- nothing in this
 change silently moves a secret on its own, and a deployment that never runs this command behaves

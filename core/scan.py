@@ -295,7 +295,7 @@ def _subset_dir(target: Path, files: list[Path]) -> Iterator[Path]:
     Copied, not symlinked: the sandbox mounts this directory into a container that has no view of
     the real `target` at all, so a symlink pointing back out to it would just be a dangling path
     from inside the container."""
-    with tempfile.TemporaryDirectory(prefix="bulwark-subset-", dir=scratch_dir()) as tmp:
+    with tempfile.TemporaryDirectory(prefix="sekurova-subset-", dir=scratch_dir()) as tmp:
         tmp_path = Path(tmp)
         for f in files:
             dest = tmp_path / f.relative_to(target)
@@ -403,7 +403,7 @@ class ScanResult:
     findings: list[Finding] = field(default_factory=list)
     stats: CorrelationStats = field(default_factory=lambda: CorrelationStats(0, 0))
     tool_status: dict[str, dict[str, Any]] = field(default_factory=dict)
-    ignored: int = 0  # findings dropped by .bulwarkignore, reported so ignoring is never silent
+    ignored: int = 0  # findings dropped by .sekurovaignore, reported so ignoring is never silent
 
 
 def scan(

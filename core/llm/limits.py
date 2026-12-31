@@ -33,8 +33,8 @@ class UsageLimiter:
     @classmethod
     def from_env(cls) -> UsageLimiter:
         return cls(
-            int(os.environ.get("BULWARK_LLM_MAX_PER_MINUTE", "10")),
-            int(os.environ.get("BULWARK_LLM_MAX_PER_DAY", "200")),
+            int(os.environ.get("SEKUROVA_LLM_MAX_PER_MINUTE", "10")),
+            int(os.environ.get("SEKUROVA_LLM_MAX_PER_DAY", "200")),
         )
 
     def acquire(self) -> None:

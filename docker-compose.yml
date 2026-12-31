@@ -1,17 +1,17 @@
-# Bulwark full stack.  First run:  ./scripts/init-env.sh && docker compose --profile scanners build
+# Sekurova full stack.  First run:  ./scripts/init-env.sh && docker compose --profile scanners build
 # Then:                             docker compose up -d
 name: bulwark
 
 x-app-env: &app-env
   # The table-owning role, mTLS-authenticated as itself (Week 47 task 3, plan §22.2, ADR-0033):
   # `migrate` runs as this (it must be able to create the per-service roles below and alter schema);
-  # `api`/`worker`/`fixagent-worker` override BULWARK_DATABASE_URL to their own named, more
+  # `api`/`worker`/`fixagent-worker` override SEKUROVA_DATABASE_URL to their own named, more
   # restricted role instead -- Postgres Row-Level Security does nothing against a superuser
   # connection, policies or not, so those three services must NOT use this URL once migration 0005
   # has run. `bulwark_app` (the role all three used to share) is NOLOGIN as of migration 0020 --
   # nothing connects as it directly anymore, only through one of the three named roles that inherit
   # its grants.
-  BULWARK_DATABASE_URL: postgresql+psycopg://bulwark@postgres:5432/bulwark?sslmode=verify-full&sslrootcert=/certs/ca.crt&sslcert=/certs/client_bulwark.crt&sslkey=/certs/client_bulwark.key
+  SEKUROVA_DATABASE_URL: postgresql+psycopg://bulwark@postgres:5432/bulwark?sslmode=verify-full&sslrootcert=/certs/ca.crt&sslcert=/certs/client_bulwark.crt&sslkey=/certs/client_bulwark.key
   # Bare value too (not just baked into the URL above): migration 0005 reads APP_DB_PASSWORD
   # directly via os.environ to create/update the bulwark_app role. A value embedded only inside
   # another env var's string is not itself a separate environment variable a process can read.
@@ -19,52 +19,52 @@ x-app-env: &app-env
   # checked for its members either), but migration 0005 still runs first in the same chain and
   # still needs a password to set on bulwark_app at that point in history.
   APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run scripts/init-env.sh}
-  BULWARK_REDIS_URL: redis://redis:6379/0
-  BULWARK_S3_ENDPOINT: http://objectstore:9000
-  BULWARK_S3_ACCESS_KEY: ${S3_ACCESS_KEY:?run scripts/init-env.sh}
-  BULWARK_S3_SECRET_KEY: ${S3_SECRET_KEY:?run scripts/init-env.sh}
-  BULWARK_API_TOKEN: ${BULWARK_API_TOKEN:?run scripts/init-env.sh}
+  SEKUROVA_REDIS_URL: redis://redis:6379/0
+  SEKUROVA_S3_ENDPOINT: http://objectstore:9000
+  SEKUROVA_S3_ACCESS_KEY: ${S3_ACCESS_KEY:?run scripts/init-env.sh}
+  SEKUROVA_S3_SECRET_KEY: ${S3_SECRET_KEY:?run scripts/init-env.sh}
+  SEKUROVA_API_TOKEN: ${SEKUROVA_API_TOKEN:?run scripts/init-env.sh}
   # Encrypts integration secrets at rest. Optional so older .env files still start: unset, they are
-  # stored in plain text as before (add one, then run `bulwark secrets encrypt-stored`).
-  BULWARK_SECRETS_KEY: ${BULWARK_SECRETS_KEY:-}
-  BULWARK_WORKDIR: ${BULWARK_WORKDIR:?run scripts/init-env.sh}
+  # stored in plain text as before (add one, then run `sekurova secrets encrypt-stored`).
+  SEKUROVA_SECRETS_KEY: ${SEKUROVA_SECRETS_KEY:-}
+  SEKUROVA_WORKDIR: ${SEKUROVA_WORKDIR:?run scripts/init-env.sh}
   # Structured JSON logs carry scan_id. Traces are exported only if you set an OTLP endpoint (see docs/observability.md).
-  BULWARK_LOG_FORMAT: ${BULWARK_LOG_FORMAT:-json}
+  SEKUROVA_LOG_FORMAT: ${SEKUROVA_LOG_FORMAT:-json}
   OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
   # GitHub App integration (Week 30, ADR-0017), all optional: unset -> the webhook endpoint 404s and
   # PR-comment posting is a no-op. `api` receives webhooks; `worker` posts the result comment once a
   # PR-triggered scan finishes -- both need these.
-  BULWARK_GITHUB_APP_ID: ${BULWARK_GITHUB_APP_ID:-}
-  BULWARK_GITHUB_APP_PRIVATE_KEY: ${BULWARK_GITHUB_APP_PRIVATE_KEY:-}
-  BULWARK_GITHUB_WEBHOOK_SECRET: ${BULWARK_GITHUB_WEBHOOK_SECRET:-}
+  SEKUROVA_GITHUB_APP_ID: ${SEKUROVA_GITHUB_APP_ID:-}
+  SEKUROVA_GITHUB_APP_PRIVATE_KEY: ${SEKUROVA_GITHUB_APP_PRIVATE_KEY:-}
+  SEKUROVA_GITHUB_WEBHOOK_SECRET: ${SEKUROVA_GITHUB_WEBHOOK_SECRET:-}
   # Comma-separated GitHub logins whose installations are served; empty serves every installation.
-  BULWARK_GITHUB_APP_ALLOWED_ACCOUNTS: ${BULWARK_GITHUB_APP_ALLOWED_ACCOUNTS:-}
+  SEKUROVA_GITHUB_APP_ALLOWED_ACCOUNTS: ${SEKUROVA_GITHUB_APP_ALLOWED_ACCOUNTS:-}
   # Envelope encryption (Week 47, plan §22.2): dev-mode OpenBao, see the `openbao` service below.
   # Unset in production env files; a real deployment points these at a real, unsealed OpenBao.
-  BULWARK_OPENBAO_ADDR: http://openbao:8200
-  BULWARK_OPENBAO_TOKEN: ${BULWARK_OPENBAO_TOKEN:?run scripts/init-env.sh}
+  SEKUROVA_OPENBAO_ADDR: http://openbao:8200
+  SEKUROVA_OPENBAO_TOKEN: ${SEKUROVA_OPENBAO_TOKEN:?run scripts/init-env.sh}
   # Email for notifications (Week 66, plan §49), all optional: no host means no email, and the
   # notification settings say so. The worker sends; the API only reports whether email is on.
-  # BULWARK_PUBLIC_URL makes the links in emails absolute.
-  BULWARK_SMTP_HOST: ${BULWARK_SMTP_HOST:-}
-  BULWARK_SMTP_PORT: ${BULWARK_SMTP_PORT:-587}
-  BULWARK_SMTP_FROM: ${BULWARK_SMTP_FROM:-bulwark@localhost}
-  BULWARK_SMTP_USERNAME: ${BULWARK_SMTP_USERNAME:-}
-  BULWARK_SMTP_PASSWORD: ${BULWARK_SMTP_PASSWORD:-}
-  BULWARK_SMTP_TLS: ${BULWARK_SMTP_TLS:-starttls}
-  BULWARK_PUBLIC_URL: ${BULWARK_PUBLIC_URL:-}
+  # SEKUROVA_PUBLIC_URL makes the links in emails absolute.
+  SEKUROVA_SMTP_HOST: ${SEKUROVA_SMTP_HOST:-}
+  SEKUROVA_SMTP_PORT: ${SEKUROVA_SMTP_PORT:-587}
+  SEKUROVA_SMTP_FROM: ${SEKUROVA_SMTP_FROM:-sekurova@localhost}
+  SEKUROVA_SMTP_USERNAME: ${SEKUROVA_SMTP_USERNAME:-}
+  SEKUROVA_SMTP_PASSWORD: ${SEKUROVA_SMTP_PASSWORD:-}
+  SEKUROVA_SMTP_TLS: ${SEKUROVA_SMTP_TLS:-starttls}
+  SEKUROVA_PUBLIC_URL: ${SEKUROVA_PUBLIC_URL:-}
   # Reports (Week 72, plan §48.3): the API's public address makes the links in scheduled report
   # emails absolute; empty, scheduled reports are generated but not emailed. The worker renders
-  # PDFs with headless Chromium in a container (BULWARK_PDF_IMAGE overrides the pinned image) and
-  # signs them with BULWARK_EVIDENCE_SIGNING_KEY when set, as for evidence packs.
-  BULWARK_API_PUBLIC_URL: ${BULWARK_API_PUBLIC_URL:-}
-  BULWARK_PDF_IMAGE: ${BULWARK_PDF_IMAGE:-}
+  # PDFs with headless Chromium in a container (SEKUROVA_PDF_IMAGE overrides the pinned image) and
+  # signs them with SEKUROVA_EVIDENCE_SIGNING_KEY when set, as for evidence packs.
+  SEKUROVA_API_PUBLIC_URL: ${SEKUROVA_API_PUBLIC_URL:-}
+  SEKUROVA_PDF_IMAGE: ${SEKUROVA_PDF_IMAGE:-}
 
 x-app: &app
   build: { context: ., dockerfile: docker/app/Dockerfile }
-  image: bulwark/app:dev
-  # Built here, never pulled: no one else's image can arrive as bulwark/* from Docker Hub,
-  # where Bulwark does not own the namespace (also `docker compose pull`). Same on every bulwark/*.
+  image: sekurova/app:dev
+  # Built here, never pulled: no one else's image can arrive as sekurova/* from Docker Hub,
+  # where Sekurova does not own the namespace (also `docker compose pull`). Same on every sekurova/*.
   pull_policy: build
   environment: *app-env
   restart: unless-stopped
@@ -72,7 +72,7 @@ x-app: &app
 services:
   postgres:
     build: docker/postgres
-    image: bulwark/postgres:16-pgvector
+    image: sekurova/postgres:16-pgvector
     pull_policy: build
     # Default max_connections (100) couldn't cover 4 api replicas plus the worker and beat each
     # opening their own connection pool -- found live under k6 (plan §23, Week 50), as "FATAL: sorry,
@@ -126,7 +126,7 @@ services:
   openbao:
     image: openbao/openbao:2.1@sha256:af40ca17625ec44aa1ffe3698f85162d71d9cc97adc9e97821ef393ac94b6e42
     environment:
-      BAO_DEV_ROOT_TOKEN_ID: ${BULWARK_OPENBAO_TOKEN:?run scripts/init-env.sh}
+      BAO_DEV_ROOT_TOKEN_ID: ${SEKUROVA_OPENBAO_TOKEN:?run scripts/init-env.sh}
     healthcheck:
       # 127.0.0.1, not localhost: this image's /etc/hosts resolves "localhost" to ::1 first, but
       # openbao's -dev-listen-address only binds the IPv4 0.0.0.0:8200 -- wget's IPv6 attempt was
@@ -151,7 +151,7 @@ services:
 
   migrate:
     <<: *app
-    command: ["sh", "-c", "alembic upgrade head && bulwark kb load --if-empty"]
+    command: ["sh", "-c", "alembic upgrade head && sekurova kb load --if-empty"]
     restart: "no"
     volumes: ["./certs:/certs:ro"]
     depends_on:
@@ -172,33 +172,33 @@ services:
       # bulwark_api: its own mTLS-authenticated identity (Week 47 task 3, plan §22.2, ADR-0033),
       # a member of bulwark_app (migration 0020) so it inherits the same grants without duplicating
       # them, and the connection Postgres RLS (ADR-0013) actually enforces against.
-      BULWARK_DATABASE_URL: postgresql+psycopg://bulwark_api@postgres:5432/bulwark?sslmode=verify-full&sslrootcert=/certs/ca.crt&sslcert=/certs/client_bulwark_api.crt&sslkey=/certs/client_bulwark_api.key
+      SEKUROVA_DATABASE_URL: postgresql+psycopg://bulwark_api@postgres:5432/bulwark?sslmode=verify-full&sslrootcert=/certs/ca.crt&sslcert=/certs/client_bulwark_api.crt&sslkey=/certs/client_bulwark_api.key
       # Optional AI suggestions (off by default). Only the API needs the key, never the worker.
       # Enabling sends finding text and code snippets to your model provider: see docs/llm-remediation.md.
-      BULWARK_LLM_ENABLED: ${BULWARK_LLM_ENABLED:-0}
-      BULWARK_LLM_API_KEY: ${BULWARK_LLM_API_KEY:-}
-      BULWARK_LLM_MODEL: ${BULWARK_LLM_MODEL:-claude-sonnet-5}
+      SEKUROVA_LLM_ENABLED: ${SEKUROVA_LLM_ENABLED:-0}
+      SEKUROVA_LLM_API_KEY: ${SEKUROVA_LLM_API_KEY:-}
+      SEKUROVA_LLM_MODEL: ${SEKUROVA_LLM_MODEL:-claude-sonnet-5}
       # The verified-fix agent (plan §21.2, --profile fixagent): unset (the default) means starting
       # a run 503s with "could not start the verified-fix workflow" rather than the API failing to
       # boot -- Temporal is opt-in infrastructure, not a hard dependency of the base stack.
-      BULWARK_TEMPORAL_ADDRESS: ${BULWARK_TEMPORAL_ADDRESS:-temporal:7233}
+      SEKUROVA_TEMPORAL_ADDRESS: ${SEKUROVA_TEMPORAL_ADDRESS:-temporal:7233}
       # Defaults to core/config.py's own default (http://localhost:3000), which doesn't match this
       # compose file's web service below -- published on 3010 here, not 3000 (see that service's own
       # comment). Without this, the browser's CORS preflight to the API is rejected because the web
       # UI's actual origin isn't in the allow-list, which the sign-in screen reports as "Cannot reach
-      # the Bulwark API" (a CORS rejection looks like a network failure to fetch()).
-      BULWARK_CORS_ORIGINS: ${BULWARK_CORS_ORIGINS:-http://localhost:3010}
+      # the Sekurova API" (a CORS rejection looks like a network failure to fetch()).
+      SEKUROVA_CORS_ORIGINS: ${SEKUROVA_CORS_ORIGINS:-http://localhost:3010}
       # Evidence and note files download from this separate, cookieless origin only (threat T24),
       # e.g. http://attachments.localhost:8000. Empty: they download from the API's own host.
-      BULWARK_ATTACHMENTS_ORIGIN: ${BULWARK_ATTACHMENTS_ORIGIN:-}
+      SEKUROVA_ATTACHMENTS_ORIGIN: ${SEKUROVA_ATTACHMENTS_ORIGIN:-}
       # Request-rate limits (docs/identity.md#rate-limits). Empty: the defaults, 600 and 30; 0 is off.
-      BULWARK_RATE_LIMIT_PER_MINUTE: ${BULWARK_RATE_LIMIT_PER_MINUTE:-}
-      BULWARK_RATE_LIMIT_AUTH_FAILURES: ${BULWARK_RATE_LIMIT_AUTH_FAILURES:-}
+      SEKUROVA_RATE_LIMIT_PER_MINUTE: ${SEKUROVA_RATE_LIMIT_PER_MINUTE:-}
+      SEKUROVA_RATE_LIMIT_AUTH_FAILURES: ${SEKUROVA_RATE_LIMIT_AUTH_FAILURES:-}
       # The reverse proxy whose X-Forwarded-For uvicorn trusts, so the limits count each client and
       # not the proxy. uvicorn's own default is 127.0.0.1.
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
     ports: ["127.0.0.1:8000:8000"]
-    volumes: ["${BULWARK_WORKDIR}:${BULWARK_WORKDIR}", "./certs:/certs:ro"]
+    volumes: ["${SEKUROVA_WORKDIR}:${SEKUROVA_WORKDIR}", "./certs:/certs:ro"]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -215,11 +215,11 @@ services:
     environment:
       <<: *app-env
       # bulwark_worker: its own mTLS-authenticated identity, same reasoning as the api service above.
-      BULWARK_DATABASE_URL: postgresql+psycopg://bulwark_worker@postgres:5432/bulwark?sslmode=verify-full&sslrootcert=/certs/ca.crt&sslcert=/certs/client_bulwark_worker.crt&sslkey=/certs/client_bulwark_worker.key
+      SEKUROVA_DATABASE_URL: postgresql+psycopg://bulwark_worker@postgres:5432/bulwark?sslmode=verify-full&sslrootcert=/certs/ca.crt&sslcert=/certs/client_bulwark_worker.crt&sslkey=/certs/client_bulwark_worker.key
       DOCKER_HOST: tcp://socket-proxy:2375
-      BULWARK_METRICS_ADDR: 0.0.0.0 # reachable by Prometheus on the compose network; not published to the host
+      SEKUROVA_METRICS_ADDR: 0.0.0.0 # reachable by Prometheus on the compose network; not published to the host
     # Same path inside and outside: scanner containers bind-mount these via the host daemon.
-    volumes: ["${BULWARK_WORKDIR}:${BULWARK_WORKDIR}", "./certs:/certs:ro"]
+    volumes: ["${SEKUROVA_WORKDIR}:${SEKUROVA_WORKDIR}", "./certs:/certs:ro"]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -229,7 +229,7 @@ services:
 
   # ---- optional: the verified-fix agent (docker compose --profile fixagent up -d) --------------
   # Temporal (plan §21.2, ADR-0027): the first Temporal workflow in this codebase (everything else
-  # uses Celery, above). Points at the SAME Postgres instance as `bulwark` itself, in separate
+  # uses Celery, above). Points at the SAME Postgres instance as `sekurova` itself, in separate
   # databases (`temporal`/`temporal_visibility`) auto-setup creates on first run -- one fewer
   # container than a dedicated Temporal Postgres, and this project already runs one.
   temporal:
@@ -239,7 +239,7 @@ services:
       DB: postgres12
       DB_PORT: 5432
       # Its own dedicated, password-authenticated role (Week 47 task 3, plan §22.2, ADR-0033) --
-      # this image cannot present a client certificate, so it is never bulwark or a member of
+      # this image cannot present a client certificate, so it is never sekurova or a member of
       # bulwark_app; see docker/postgres/pg_hba.conf and init-temporal-role.sh.
       POSTGRES_USER: temporal_svc
       POSTGRES_PWD: ${TEMPORAL_DB_PASSWORD:?run scripts/init-env.sh}
@@ -267,18 +267,18 @@ services:
     environment:
       <<: *app-env
       # bulwark_fixagent: its own mTLS-authenticated identity, same reasoning as api/worker above.
-      BULWARK_DATABASE_URL: postgresql+psycopg://bulwark_fixagent@postgres:5432/bulwark?sslmode=verify-full&sslrootcert=/certs/ca.crt&sslcert=/certs/client_bulwark_fixagent.crt&sslkey=/certs/client_bulwark_fixagent.key
-      BULWARK_TEMPORAL_ADDRESS: temporal:7233
+      SEKUROVA_DATABASE_URL: postgresql+psycopg://bulwark_fixagent@postgres:5432/bulwark?sslmode=verify-full&sslrootcert=/certs/ca.crt&sslcert=/certs/client_bulwark_fixagent.crt&sslkey=/certs/client_bulwark_fixagent.key
+      SEKUROVA_TEMPORAL_ADDRESS: temporal:7233
       DOCKER_HOST: tcp://socket-proxy:2375 # for the opt-in test-execution sandbox (core/fixagent/sandbox.py)
       # Same variables Week 41's gateway already reads (core/llm/gateway.py) -- the fix agent's own
       # tool-calling loop is hosted (Anthropic) only for now (ADR-0027), so at minimum
-      # BULWARK_LLM_ENABLED/BULWARK_LLM_API_KEY must be set for verified-fix runs to do anything.
-      BULWARK_LLM_ENABLED: ${BULWARK_LLM_ENABLED:-0}
-      BULWARK_LLM_API_KEY: ${BULWARK_LLM_API_KEY:-}
-      BULWARK_LLM_MODEL: ${BULWARK_LLM_MODEL:-claude-sonnet-5}
-      BULWARK_GITHUB_APP_ID: ${BULWARK_GITHUB_APP_ID:-}
-      BULWARK_GITHUB_APP_PRIVATE_KEY: ${BULWARK_GITHUB_APP_PRIVATE_KEY:-}
-    volumes: ["${BULWARK_WORKDIR}:${BULWARK_WORKDIR}", "./certs:/certs:ro"]
+      # SEKUROVA_LLM_ENABLED/SEKUROVA_LLM_API_KEY must be set for verified-fix runs to do anything.
+      SEKUROVA_LLM_ENABLED: ${SEKUROVA_LLM_ENABLED:-0}
+      SEKUROVA_LLM_API_KEY: ${SEKUROVA_LLM_API_KEY:-}
+      SEKUROVA_LLM_MODEL: ${SEKUROVA_LLM_MODEL:-claude-sonnet-5}
+      SEKUROVA_GITHUB_APP_ID: ${SEKUROVA_GITHUB_APP_ID:-}
+      SEKUROVA_GITHUB_APP_PRIVATE_KEY: ${SEKUROVA_GITHUB_APP_PRIVATE_KEY:-}
+    volumes: ["${SEKUROVA_WORKDIR}:${SEKUROVA_WORKDIR}", "./certs:/certs:ro"]
     depends_on:
       migrate: { condition: service_completed_successfully }
       temporal: { condition: service_started }
@@ -288,8 +288,8 @@ services:
     build:
       context: web
       args:
-        NEXT_PUBLIC_API_URL: ${BULWARK_PUBLIC_API_URL:-http://localhost:8000}
-    image: bulwark/web:dev
+        NEXT_PUBLIC_API_URL: ${SEKUROVA_PUBLIC_API_URL:-http://localhost:8000}
+    image: sekurova/web:dev
     pull_policy: build
     # 3000 is taken by an unrelated local process on this machine; published on 3010 instead.
     ports: ["127.0.0.1:3010:3000"]
@@ -301,24 +301,24 @@ services:
   scanner-bandit:
     profiles: [scanners]
     build: docker/bandit
-    image: bulwark/bandit:1.7.10
+    image: sekurova/bandit:1.7.10
     pull_policy: build
   scanner-semgrep:
     profiles: [scanners]
     build: docker/semgrep
-    image: bulwark/semgrep:1.90.0
+    image: sekurova/semgrep:1.90.0
     pull_policy: build
   scanner-gitleaks:
     profiles: [scanners]
     build: docker/gitleaks
-    image: bulwark/gitleaks:v8.21.0
+    image: sekurova/gitleaks:v8.21.0
     pull_policy: build
   scanner-opengrep:
     # Hosted mode's Semgrep replacement (ADR-0038) -- built here too, so a developer testing
-    # BULWARK_HOSTED_MODE=1 locally doesn't need a separate build step.
+    # SEKUROVA_HOSTED_MODE=1 locally doesn't need a separate build step.
     profiles: [scanners]
     build: docker/opengrep
-    image: bulwark/opengrep:1.30.0
+    image: sekurova/opengrep:1.30.0
     pull_policy: build
   ingest-parser:
     # Parses uploaded reports in the same locked-down sandbox as the scanners (plan §42.2, ADR-0040).
@@ -327,52 +327,52 @@ services:
     build:
       context: .
       dockerfile: docker/ingest-parser/Dockerfile
-    image: bulwark/ingest-parser:1
+    image: sekurova/ingest-parser:1
     pull_policy: build
   scanner-trivy:
     profiles: [scanners]
     build: docker/trivy
-    image: bulwark/trivy:0.55.2
+    image: sekurova/trivy:0.55.2
     pull_policy: build
   scanner-osv:
     profiles: [scanners]
     build: docker/osv-scanner
-    image: bulwark/osv-scanner:2.6.0
+    image: sekurova/osv-scanner:2.6.0
     pull_policy: build
   scanner-grype:
     profiles: [scanners]
     build: docker/grype
-    image: bulwark/grype:0.119.0
+    image: sekurova/grype:0.119.0
     pull_policy: build
   scanner-nuclei:
     profiles: [scanners]
     build: docker/nuclei
-    image: bulwark/nuclei:3.11.1
+    image: sekurova/nuclei:3.11.1
     pull_policy: build
   scanner-checkov:
     profiles: [scanners]
     build: docker/checkov
-    image: bulwark/checkov:3.3.19
+    image: sekurova/checkov:3.3.19
     pull_policy: build
   scanner-gosec:
     profiles: [scanners]
     build: docker/gosec
-    image: bulwark/gosec:2.29.0
+    image: sekurova/gosec:2.29.0
     pull_policy: build
   scanner-dockle:
     profiles: [scanners]
     build: docker/dockle
-    image: bulwark/dockle:0.4.15
+    image: sekurova/dockle:0.4.15
     pull_policy: build
   scanner-syft:
     profiles: [scanners]
     build: docker/syft
-    image: bulwark/syft:1.52.0
+    image: sekurova/syft:1.52.0
     pull_policy: build
   egress-sidecar:
     profiles: [scanners]
     build: docker/egress-sidecar
-    image: bulwark/egress-sidecar:1
+    image: sekurova/egress-sidecar:1
     pull_policy: build
 
   # ---- optional: metrics, dashboard and traces (docker compose --profile observability up -d) ----
@@ -398,7 +398,7 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin} # local use only: the port is bound to localhost
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
-      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/bulwark.json
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/sekurova.json
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
     volumes:

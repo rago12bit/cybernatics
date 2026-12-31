@@ -34,7 +34,7 @@ from tests.unit.test_api_ingest import (
 )
 
 ISSUER = "https://idp.acme.test/realms/acme"
-CLIENT = "bulwark"
+CLIENT = "sekurova"
 SECRET = "client-secret-for-tests"
 
 

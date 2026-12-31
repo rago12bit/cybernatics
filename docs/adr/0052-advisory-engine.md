@@ -33,16 +33,16 @@ Everything an organization sees is per `vuln_key`.
 
 **Matching follows osv-scanner, and where it does not, the ecosystem.** OSV's evaluation: a range's
 events in version order, the last at or below the version decides. Versions in each ecosystem's
-order (ADR-0051). Where osv-scanner behaves in a particular way the data depends on, Bulwark does
+order (ADR-0051). Where osv-scanner behaves in a particular way the data depends on, Sekurova does
 the same, each found by comparing the two:
 - npm and Go versions read leniently (osv-scalibr's semver parser), because OSV's data has
   `19.03.0`, `2.62` and `9.6.0b1`;
 - PyPI versions that are not PEP 440 in setuptools' legacy order, before every PEP 440 version;
 - an affected entry with a GIT range is matched by its explicit `versions` list alone.
-Where osv-scanner departs from the ecosystem's own definition, Bulwark keeps the ecosystem's:
+Where osv-scanner departs from the ecosystem's own definition, Sekurova keeps the ecosystem's:
 Maven versions as Maven 3.9.16 orders them (`9.0.0-M1` is `9.0.0.M1`), a PyPI version in the
 `versions` list when PEP 440 says it is equal (`6.0.0` is `6.0`), and Go module paths in their real
-case. Each of these means Bulwark reports a vulnerability osv-scanner misses, never the reverse; the
+case. Each of these means Sekurova reports a vulnerability osv-scanner misses, never the reverse; the
 cross-check (`scripts/osv-crosscheck.py`, `docs/evaluation-advisory-matching.md`) lists every one.
 A version or range that cannot be compared is kept as "may be affected" (`certain = false`), never
 dropped.
@@ -70,7 +70,7 @@ affected library version -- imported through the ordinary path, so the Issues de
 osv-scanner's for the same package and CVE, and close when a later SBOM no longer has an affected
 version (a scan's evidence, never a ticket's), and reopen if it returns. In each project the Issues
 of one vulnerability form an issue group named after it, so a project with ticket settings gets one
-ticket; the project's owner is assigned. "One Issue group with 30 Occurrences" is, in Bulwark's
+ticket; the project's owner is assigned. "One Issue group with 30 Occurrences" is, in Sekurova's
 model, one vulnerability with an Issue in each of 30 projects, grouped per project for tickets and
 gathered on one impact view.
 

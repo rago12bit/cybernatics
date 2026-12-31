@@ -7,8 +7,8 @@ projects, each with two SBOMs (the first becomes history), drawn from a pool of 
 long tail -- then times the searches the Components screen makes, as an application role under
 forced RLS. Run against a throwaway database at head:
 
-    BULWARK_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \
-    BULWARK_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \
+    SEKUROVA_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \
+    SEKUROVA_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \
     python scripts/bench-components.py --projects 1000 --packages 1500
 
 It deletes only the organization it created.
@@ -83,8 +83,8 @@ def main() -> int:
     ap.add_argument("--libraries", type=int, default=40000)
     ap.add_argument("--runs", type=int, default=20)
     args = ap.parse_args()
-    owner = create_engine(os.environ["BULWARK_BENCH_OWNER_URL"])
-    app = sessionmaker(create_engine(os.environ["BULWARK_BENCH_APP_URL"]), expire_on_commit=False)
+    owner = create_engine(os.environ["SEKUROVA_BENCH_OWNER_URL"])
+    app = sessionmaker(create_engine(os.environ["SEKUROVA_BENCH_APP_URL"]), expire_on_commit=False)
     org = f"bench-{uuid.uuid4().hex[:8]}"
     with owner.begin() as c:
         c.execute(text("INSERT INTO organizations (id, name, created_at) VALUES (:o, 'bench', now())"), {"o": org})  # fmt: skip

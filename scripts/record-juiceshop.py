@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Record the public site's Juice Shop scan (Week 77, plan §57 "Home with the recorded Juice Shop
-scan"): one release of OWASP Juice Shop, scanned two ways by Bulwark's own code, written to
+scan"): one release of OWASP Juice Shop, scanned two ways by Sekurova's own code, written to
 web/lib/juiceshop-demo-data.json for the home page and /sample.
 
-* **Code**: the release's source, by the default scanners (`core.scan.scan`, what `bulwark scan`
+* **Code**: the release's source, by the default scanners (`core.scan.scan`, what `sekurova scan`
   runs).
 * **Running app**: the same release's container, by a passive DAST campaign's tools
   (`core.dast.campaign.TOOLS_FOR_MODE["passive"]`: ZAP baseline) behind the campaign's own egress
@@ -164,7 +164,7 @@ def main() -> None:
         check=True,
     ).stdout.strip()
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    bulwark = next(
+    sekurova = next(
         line.split('"')[1]
         for line in (ROOT / "pyproject.toml").read_text().splitlines()
         if line.startswith("version = ")
@@ -180,7 +180,7 @@ def main() -> None:
             "commit": commit,
             "image": image_digest(args.image),
             "recorded_on": now[:10],
-            "bulwark_version": bulwark,
+            "sekurova_version": sekurova,
             "made_by": "scripts/record-juiceshop.py",
         },
         "scan": scan_view(

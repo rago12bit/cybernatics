@@ -19,7 +19,7 @@ from core.llm.budget import BudgetConfig
 from core.llm.client import LLMClient
 from core.llm.limits import UsageLimiter
 from core.persistence.db import SessionFactory
-from core.tenancy import DEFAULT_ORG_ID, ORG_HEADER, set_session_org
+from core.tenancy import DEFAULT_ORG_ID, LEGACY_ORG_HEADER, ORG_HEADER, set_session_org
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -79,7 +79,7 @@ class AppState:
 
 
 def state(request: Request) -> AppState:
-    st: AppState = request.app.state.bulwark
+    st: AppState = request.app.state.sekurova
     return st
 
 
@@ -111,9 +111,9 @@ def token_ok(supplied: str | None, expected: str) -> bool:
 class AuthContext:
     """What a request authenticated as (Week 29 backfill, ADR-0018).
 
-    `org_id=None, scopes=None` is the legacy single shared `BULWARK_API_TOKEN` -- "the whole
+    `org_id=None, scopes=None` is the legacy single shared `SEKUROVA_API_TOKEN` -- "the whole
     deployment," matching v1.0/Week 29's original trust model: full access, org selected separately
-    by `current_org` (the `X-Bulwark-Org` header, defaulting to the bootstrap org).
+    by `current_org` (the `X-Sekurova-Org` header, defaulting to the bootstrap org).
 
     `org_id` set is a real scoped token (`core/tokens.py`): its org is fixed and authoritative, not
     client-suppliable, and `scopes` is the exact, non-empty set of actions it may perform -- this is
@@ -200,7 +200,7 @@ def _session_context(request: Request, st: AppState) -> AuthContext | None:
 
 #: Set on a request whose credential was accepted: api.rate_limit lets a credential it has seen
 #: accepted through even from an address that has been guessing at others.
-AUTHENTICATED = "bulwark_authenticated"
+AUTHENTICATED = "sekurova_authenticated"
 
 
 def require_auth(
@@ -363,7 +363,7 @@ def has_scope(auth: AuthContext, scope: str, project_id: str | None = None) -> b
 
 def current_org(request: Request, auth: AuthContext = Depends(require_auth)) -> str:
     """Which organization's data this request should see (ADR-0013). A real scoped token's org is
-    fixed and authoritative -- the `X-Bulwark-Org` header is ignored for it, not merely a fallback,
+    fixed and authoritative -- the `X-Sekurova-Org` header is ignored for it, not merely a fallback,
     since trusting a client-suppliable header over what the token actually authenticated as would
     defeat the point of scoping the token in the first place. For the legacy shared token (no
     intrinsic org of its own), the header still selects scope exactly as before Week 29's original
@@ -371,7 +371,7 @@ def current_org(request: Request, auth: AuthContext = Depends(require_auth)) -> 
     exists."""
     if auth.org_id is not None:
         return auth.org_id
-    org = request.headers.get(ORG_HEADER)
+    org = request.headers.get(ORG_HEADER) or request.headers.get(LEGACY_ORG_HEADER)
     return org.strip() if org and org.strip() else DEFAULT_ORG_ID
 
 

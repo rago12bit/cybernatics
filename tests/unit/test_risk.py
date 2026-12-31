@@ -246,9 +246,9 @@ def test_ensure_fresh_respects_offline_and_swallows_errors(monkeypatch: pytest.M
         calls.append(url)
         raise OSError("down")
 
-    ensure_fresh(spy)  # BULWARK_OFFLINE=1 from conftest
+    ensure_fresh(spy)  # SEKUROVA_OFFLINE=1 from conftest
     assert calls == []
-    monkeypatch.delenv("BULWARK_OFFLINE")
+    monkeypatch.delenv("SEKUROVA_OFFLINE")
     ensure_fresh(spy)  # tries, fails, does not raise
     assert len(calls) == 2
 

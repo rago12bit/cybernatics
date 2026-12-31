@@ -29,7 +29,7 @@ UTC, once per slot). "Advisory matched" arrives with the advisory engine (Week 6
 
 **Conditions are Rego**, evaluated by the OPA the policy gate already uses: one policy language. A
 condition is the body of one rule, written against `input.issue`, `input.project` and `input.event`;
-Bulwark wraps it in a fixed module and evaluates a whole batch in one `opa eval`
+Sekurova wraps it in a fixed module and evaluates a whole batch in one `opa eval`
 (`hits contains i if { some i, item in input.items; match with input as item }`), so a scan's five
 hundred new Issues are one process, not five hundred. The condition is untrusted code even from an
 Admin: `http.send`, `net.lookup_ip_addr` and `opa.runtime` are removed from OPA's capabilities, the
@@ -72,7 +72,7 @@ the event keys and each action's result. A run is committed before it acts, so a
 rolls back only its own work, never the record that the run happened. Deleting a rule keeps it and
 its runs, and dismisses its held runs.
 
-*Amended 2026-10-12 (load test).* A run whose actions only change Bulwark's own rows (assign,
+*Amended 2026-10-12 (load test).* A run whose actions only change Sekurova's own rows (assign,
 priority, tag, retest, group) applies them in one transaction with its audit entries and its result
 (`repo.audit_in_one_commit`), each action in a savepoint: a failing action still undoes only itself,
 and its audit entry goes with it. Before, every change and every audit entry was its own commit,

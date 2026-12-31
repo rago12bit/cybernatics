@@ -43,14 +43,14 @@ class LLMConfig:
     def from_env() -> LLMConfig:
         env = os.environ
         return LLMConfig(
-            enabled=env.get("BULWARK_LLM_ENABLED") == "1",
-            model=env.get("BULWARK_LLM_MODEL", DEFAULT_MODEL),
+            enabled=env.get("SEKUROVA_LLM_ENABLED") == "1",
+            model=env.get("SEKUROVA_LLM_MODEL", DEFAULT_MODEL),
             api_key=(
-                resolve_secret("BULWARK_LLM_API_KEY", kv_path="bulwark/llm-api-key")
+                resolve_secret("SEKUROVA_LLM_API_KEY", kv_path="bulwark/llm-api-key")
                 or env.get("ANTHROPIC_API_KEY", "")
             ),
-            timeout=float(env.get("BULWARK_LLM_TIMEOUT", "30")),
-            max_tokens=int(env.get("BULWARK_LLM_MAX_TOKENS", "1500")),
+            timeout=float(env.get("SEKUROVA_LLM_TIMEOUT", "30")),
+            max_tokens=int(env.get("SEKUROVA_LLM_MAX_TOKENS", "1500")),
         )
 
     def status(self) -> dict[str, object]:
@@ -64,7 +64,7 @@ class AnthropicClient:
             import anthropic
         except ImportError as exc:  # pragma: no cover - depends on the optional extra
             raise LLMError(
-                "the 'anthropic' package is not installed: pip install 'bulwark-scan[llm]'"
+                "the 'anthropic' package is not installed: pip install 'sekurova-scan[llm]'"
             ) from exc
         self.model = cfg.model
         self._max_tokens = cfg.max_tokens

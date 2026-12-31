@@ -99,7 +99,7 @@ export function WebAssetVerification({ assetId }: { assetId?: string }) {
     return (
       <div>
         <p className="small muted ds-wav-intro">
-          Prove you control a domain before Bulwark will run any DAST scan against it:
+          Prove you control a domain before Sekurova will run any DAST scan against it:
           scanning a site without permission isn&apos;t a feature, it&apos;s an attack.
           Choose a domain and a verification method below.
         </p>
@@ -152,7 +152,7 @@ export function WebAssetVerification({ assetId }: { assetId?: string }) {
             </select>
             <p className="small muted">
               The project this site runs. When a scan of the running site finds a problem on a route,
-              Bulwark looks for the same weakness in that route&apos;s code and marks the Issue
+              Sekurova looks for the same weakness in that route&apos;s code and marks the Issue
               confirmed at runtime.
             </p>
           </div>

@@ -1,6 +1,6 @@
 name: Release
 
-# Builds and publishes the bulwark/app image (the API/worker/migrations image docker-compose.yml
+# Builds and publishes the sekurova/app image (the API/worker/migrations image docker-compose.yml
 # and a real deployment both run) to GHCR on every version tag, with SLSA Build Level 3 provenance
 # (slsa-framework/slsa-github-generator's own reusable container workflow, which a real deployment
 # can verify with `slsa-verifier`) and a keyless cosign signature over the image digest -- no stored

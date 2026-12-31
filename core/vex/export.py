@@ -180,11 +180,11 @@ def openvex(
     return {
         "@context": OPENVEX_CONTEXT,
         "@id": f"urn:uuid:{_doc_id(asset, items)}",
-        "author": (org.name if org else "") or "Bulwark",
+        "author": (org.name if org else "") or "Sekurova",
         "role": "Document Creator",
         "timestamp": _iso(now),
         "version": 1,
-        "tooling": f"Bulwark {_version()}",
+        "tooling": f"Sekurova {_version()}",
         "statements": stmts,
     }
 
@@ -236,15 +236,15 @@ def cyclonedx(
             ]
         if i["cvss"] is not None:
             v["ratings"] = [{"score": i["cvss"], "severity": i["severity"], "method": "other"}]
-        props = [{"name": "bulwark:vex:status", "value": i["status"]},
-                 {"name": "bulwark:vex:basis", "value": i["basis"]}]  # fmt: skip
+        props = [{"name": "sekurova:vex:status", "value": i["status"]},
+                 {"name": "sekurova:vex:basis", "value": i["basis"]}]  # fmt: skip
         if i["justification"]:
-            props.append({"name": "bulwark:openvex:justification", "value": i["justification"]})
+            props.append({"name": "sekurova:openvex:justification", "value": i["justification"]})
         if i["evidence"]:
-            props.append({"name": "bulwark:evidence:kind", "value": i["evidence"].get("kind", "")})
+            props.append({"name": "sekurova:evidence:kind", "value": i["evidence"].get("kind", "")})
             props.append(
                 {
-                    "name": "bulwark:evidence",
+                    "name": "sekurova:evidence",
                     "value": json.dumps(i["evidence"], sort_keys=True)[:8000],
                 }
             )
@@ -258,7 +258,7 @@ def cyclonedx(
         "metadata": {
             "timestamp": _iso(now),
             "tools": {
-                "components": [{"type": "application", "name": "Bulwark", "version": _version()}]
+                "components": [{"type": "application", "name": "Sekurova", "version": _version()}]
             },
             "component": {"type": "application", "bom-ref": product_id(asset), "name": asset.label},
         },

@@ -191,7 +191,7 @@ def test_a_failed_clone_returns_422_with_gits_reason(
 
     def _private(source_ref: str, dest: Path, ref: str | None = None) -> Path:
         raise IngestError(
-            "Couldn't clone this repository. Bulwark can only scan public repositories"
+            "Couldn't clone this repository. Sekurova can only scan public repositories"
         )
 
     monkeypatch.setattr("core.attackpath.checkout.clone_repo", _private)

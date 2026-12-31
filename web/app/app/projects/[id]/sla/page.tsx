@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { SlaScreen } from "@/components/SlaScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "SLA · Bulwark" };
+export const metadata: Metadata = { title: "SLA · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -121,7 +121,7 @@ def test_start_verified_fix_respects_the_concurrency_cap(
 ) -> None:
     client, sessions = env
     asset_id, issue_id = _seed(sessions)
-    monkeypatch.setenv("BULWARK_FIXAGENT_MAX_CONCURRENT_PER_ORG", "1")
+    monkeypatch.setenv("SEKUROVA_FIXAGENT_MAX_CONCURRENT_PER_ORG", "1")
     with sessions() as s:
         fixagent_store.create_run(s, DEFAULT_ORG_ID, issue_id, "wf-already-running")
     monkeypatch.setattr(fixagent_client, "start_verified_fix", _fake_start)

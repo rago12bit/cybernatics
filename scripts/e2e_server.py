@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Disposable, self-seeding Bulwark API server for Playwright end-to-end tests (Week 35, plan
+"""Disposable, self-seeding Sekurova API server for Playwright end-to-end tests (Week 35, plan
 §31's "Playwright end-to-end tests for journeys J1-J5"). Not for production or manual dev use.
 
 Playwright's CI job has no Docker, Postgres or Redis (it's a dedicated `e2e` job: Python + Node,
@@ -82,7 +82,7 @@ TEST_TOKEN = (
 # A personal token (the shared token is nobody, so it can't approve a risk acceptance -- Week 62's
 # four-eyes rule). Fixed, so Playwright knows it; checksum-valid so it passes `core.tokens`'s
 # format check; as fake as TEST_TOKEN and gone with the process. Must match playwright.config.ts.
-APPROVER_TOKEN = "bulwark_e2e0approver0not0a0real0secret0000000000_0XGUOc"
+APPROVER_TOKEN = "sekurova_e2e0approver0not0a0real0secret0000000000_2aYPrD"
 APPROVER_NAME = "Priya N."
 
 
@@ -182,7 +182,7 @@ def _seed_approver(sessions: sessionmaker[Session]) -> None:
         s.add(
             ApiToken(
                 org_id=DEFAULT_ORG_ID, name=APPROVER_NAME, token_hash=hash_token(APPROVER_TOKEN),
-                display_prefix=APPROVER_TOKEN[: len("bulwark_") + 6],
+                display_prefix=APPROVER_TOKEN[: len("sekurova_") + 6],
                 scopes=["scans:read", "scans:write"],
             )
         )  # fmt: skip
@@ -275,7 +275,7 @@ def main() -> None:
     # of them ("cannot commit transaction - SQL statements in progress", a real failure this
     # surfaced under genuine parallelism, not a hypothetical). WAL mode plus a busy timeout is
     # SQLite's own documented answer to concurrent readers/writers on one file.
-    db_path = Path(tempfile.mkdtemp(prefix="bulwark-e2e-db-")) / "e2e.sqlite3"
+    db_path = Path(tempfile.mkdtemp(prefix="sekurova-e2e-db-")) / "e2e.sqlite3"
     engine = create_engine(f"sqlite:///{db_path}", connect_args={"timeout": 30})
 
     @event.listens_for(engine, "connect")
@@ -295,8 +295,8 @@ def main() -> None:
 
     settings = Settings(
         database_url=f"sqlite:///{db_path}", redis_url="", s3_endpoint=None, s3_access_key="", s3_secret_key="",
-        s3_bucket="e2e", api_token=TEST_TOKEN, workdir=Path("/tmp/bulwark-e2e"),
-        upload_dir=Path("/tmp/bulwark-e2e/uploads"), max_upload_bytes=50 * 1024 * 1024,
+        s3_bucket="e2e", api_token=TEST_TOKEN, workdir=Path("/tmp/sekurova-e2e"),
+        upload_dir=Path("/tmp/sekurova-e2e/uploads"), max_upload_bytes=50 * 1024 * 1024,
         cors_origins=(args.web_origin,), ingest_sandbox=False,
     )  # fmt: skip
     settings.workdir.mkdir(parents=True, exist_ok=True)

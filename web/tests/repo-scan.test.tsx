@@ -78,7 +78,7 @@ describe("scanning a repository from the home page", () => {
     root = createRoot(host);
     await mount();
     expect(input().value).toBe("OWASP/NodeGoat");
-    expect(sessionStorage.getItem("bulwark.pendingRepo")).toBeNull();
+    expect(sessionStorage.getItem("sekurova.pendingRepo")).toBeNull();
   });
 
   it("signed in: starts the scan with the default scanners and opens it", async () => {

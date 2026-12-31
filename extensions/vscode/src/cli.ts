@@ -29,9 +29,9 @@ export function buildArgs(root: string, tools: string, outFile: string, cacheDir
   return args;
 }
 
-/** Runs `bulwark scan` without a shell (arguments are never interpreted) and returns parsed findings. */
+/** Runs `sekurova scan` without a shell (arguments are never interpreted) and returns parsed findings. */
 export async function runScan(opts: RunOptions): Promise<ScanOutput> {
-  const dir = await mkdtemp(path.join(tmpdir(), "bulwark-vscode-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "sekurova-vscode-"));
   const outFile = path.join(dir, "scan.json");
   try {
     const args = buildArgs(opts.root, opts.tools, outFile, opts.cacheDir);
@@ -47,10 +47,10 @@ export async function runScan(opts: RunOptions): Promise<ScanOutput> {
           const e = err as Error & { killed?: boolean; code?: string | number };
           if (e.name === "AbortError") return reject(new Error("Scan cancelled."));
           if (e.code === "ENOENT")
-            return reject(new Error(`Could not run "${opts.cliPath}". Install Bulwark or set bulwark.cliPath.`));
+            return reject(new Error(`Could not run "${opts.cliPath}". Install Sekurova or set sekurova.cliPath.`));
           if (e.killed) return reject(new Error(`Scan timed out after ${Math.round(opts.timeoutMs / 1000)} s.`));
-          if (e.code === 2) return reject(new Error(`Bulwark could not read the source: ${stderr.trim() || "see output"}`));
-          reject(new Error(`Bulwark exited with code ${String(e.code)}. See the Bulwark output for details.`));
+          if (e.code === 2) return reject(new Error(`Sekurova could not read the source: ${stderr.trim() || "see output"}`));
+          reject(new Error(`Sekurova exited with code ${String(e.code)}. See the Sekurova output for details.`));
         },
       );
       child.on("error", () => undefined); // reported through the callback

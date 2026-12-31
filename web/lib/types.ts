@@ -1,4 +1,4 @@
-// Mirrors the Bulwark API schemas (docs/openapi.json). Anything a scanned repository can influence
+// Mirrors the Sekurova API schemas (docs/openapi.json). Anything a scanned repository can influence
 // (titles, snippets, paths, URLs) is untrusted and must only ever be rendered as text.
 
 export type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "INFO";
@@ -269,7 +269,7 @@ export interface Remediation {
   explanation: string;
   impact: string;
   fix_summary: string;
-  suggested_patch: string | null; // a unified diff, shown as text: Bulwark never applies it
+  suggested_patch: string | null; // a unified diff, shown as text: Sekurova never applies it
   confidence: string; // confidence in the fix, not in whether the finding is real
   model: string | null;
   degraded_reason: string | null;

@@ -40,7 +40,7 @@ only.
 
 **Signed like evidence packs.**
 - Each PDF is kept as generated, with its SHA-256.
-- When `BULWARK_EVIDENCE_SIGNING_KEY` is set, cosign signs the PDF itself, offline with no
+- When `SEKUROVA_EVIDENCE_SIGNING_KEY` is set, cosign signs the PDF itself, offline with no
   transparency log, the same as evidence packs. The bundle is downloadable next to the PDF and
   next to any link.
 
@@ -48,7 +48,7 @@ only.
 - A link is 256 random bits, shown once, with its SHA-256 stored in `report_links` along with its
   expiry (at most 90 days) and revocation.
 - `report_links` carries no RLS, for the reason `api_tokens` carries none (migration 0007):
-  following a link is what tells Bulwark the organization, so the lookup cannot need it first.
+  following a link is what tells Sekurova the organization, so the lookup cannot need it first.
 - The row holds no report content. Every other query filters by `org_id` in code, and the PDF is
   read from `report_runs`, under forced RLS, only after the link has set its organization.
 - Opening a link is counted and audit-logged. Responses are `no-store`, `noindex` and
@@ -68,7 +68,7 @@ only.
 - Weekly or monthly, at an hour in UTC, to at most 20 recipients. The link lasts what the schedule
   says (default 14 days).
 - The beat task runs every five minutes.
-- Without SMTP or `BULWARK_API_PUBLIC_URL`, the report is still generated, and its run records why
+- Without SMTP or `SEKUROVA_API_PUBLIC_URL`, the report is still generated, and its run records why
   nothing was sent.
 
 ## Consequences
@@ -77,7 +77,7 @@ only.
   Rendering a four-page report takes about half a second on a warm Docker daemon.
 - A deployment needs the renderer image (3.2 GB, mostly the browsers Playwright ships), pulled
   once by the worker. A slimmer image holding only the headless shell would be smaller. That is
-  future work, and `BULWARK_PDF_IMAGE` already allows it.
+  future work, and `SEKUROVA_PDF_IMAGE` already allows it.
 - The issue-table block takes the metric filters (portfolio, project, tag, period, priority).
   Saved views of the Issues table are kept in the browser (`web/lib/saved-views.ts`), so a report
   cannot use them yet. That needs server-side saved views (plan §56, Week 73).

@@ -32,7 +32,7 @@ from core.tenancy import DEFAULT_ORG_ID
 from tests.unit.test_api import AUTH
 from tests.unit.test_api_ingest import OTHER_ORG, Env, env  # noqa: F401  (env is the fixture)
 
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 
 FIRST = {  # vector -> (score, rating) from FIRST's calculator
     "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N": (9.3, "Critical"),

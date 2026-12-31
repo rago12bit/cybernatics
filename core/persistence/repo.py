@@ -1965,7 +1965,7 @@ def create_api_token(
     user_id: str | None = None,
 ) -> tuple[ApiToken, str]:
     """Returns `(row, raw_token)` -- the raw secret is generated here and returned exactly once;
-    only its hash is ever persisted (`core/tokens.py`). Callers (the `bulwark token create` CLI)
+    only its hash is ever persisted (`core/tokens.py`). Callers (the `sekurova token create` CLI)
     must show `raw_token` to the operator and never log or store it themselves."""
     from core.tokens import generate_token
 
@@ -2062,7 +2062,7 @@ def append_audit_entry(
     raise RuntimeError("could not append an audit entry after 5 attempts (high write contention)")
 
 
-_DEFERRED_AUDIT = "bulwark.audit_in_one_commit"
+_DEFERRED_AUDIT = "sekurova.audit_in_one_commit"
 
 
 @contextmanager
@@ -2612,7 +2612,7 @@ def set_integration_settings(
 
 def reencrypt_integration_secrets(s: Session, org_id: str) -> int:
     """Write this organization's integration secrets again, so values stored before
-    BULWARK_SECRETS_KEY was set are encrypted under it (`EncryptedText` encrypts on write). Returns
+    SEKUROVA_SECRETS_KEY was set are encrypted under it (`EncryptedText` encrypts on write). Returns
     how many were rewritten. Commits."""
     from sqlalchemy.orm.attributes import flag_modified
 
@@ -2653,7 +2653,7 @@ def get_external_link_by_external_id(
     s: Session, org_id: str, provider: str, external_id: str
 ) -> ExternalIssueLinkRow | None:
     """How an inbound webhook (a GitHub `issues` event, a Jira `issue_updated` event) finds which
-    Bulwark Issue an externally changed ticket belongs to."""
+    Sekurova Issue an externally changed ticket belongs to."""
     return s.scalar(
         select(ExternalIssueLinkRow).where(
             ExternalIssueLinkRow.org_id == org_id,

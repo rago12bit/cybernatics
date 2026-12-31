@@ -24,7 +24,7 @@ set, with `deny` messages driving the pull-request check.
 - **`starter/gate.rego`** + `gate_test.rego`: the plan's own five example policies, each its own
   `deny contains msg if {...}` block in one `gate.pull_request` package (Rego unions same-named
   rules automatically), with a full `opa test` suite.
-- **`gate.py`**: `evaluate_gate()`, the one function both `bulwark ci compare` and (eventually) a
+- **`gate.py`**: `evaluate_gate()`, the one function both `sekurova ci compare` and (eventually) a
   policy editor call.
 
 ### OPA runs directly, not through the sandboxed scanner runner
@@ -51,12 +51,12 @@ honestly rather than faked:
   just dead code in practice today, the same way the UI taint stepper was real code fed no real
   data for several weeks before Week 37/38 landed.
 - `triage_expires_at` — lives on `IssueRow` (a database row keyed by asset), not on the standalone
-  `Finding` JSON a `bulwark scan --format json` file contains. `build_input()` accepts an optional
+  `Finding` JSON a `sekurova scan --format json` file contains. `build_input()` accepts an optional
   `issues_by_fingerprint` map so the *hosted* pipeline (which has database access) can supply it;
   the standalone CLI/Action gate (which only ever sees two JSON files, no database) genuinely
   cannot, and does not pretend to.
 
-### `bulwark ci compare --policy` folds into the existing exit-code contract, not a new one
+### `sekurova ci compare --policy` folds into the existing exit-code contract, not a new one
 
 `ci_compare` already had a well-defined contract (exit 0/1/2, `--fail-on`, a markdown comment, a
 `$GITHUB_OUTPUT` block) that `action.yml`'s "Enforce the threshold" step and every downstream

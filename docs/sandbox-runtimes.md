@@ -10,14 +10,14 @@ two real bugs this caught before shipping, is in
 
 `core/sandbox/runtime.py` defines one small interface every backend implements: given a tool adapter
 and a target, produce the argv to run it. `core/runner.py`'s `run_tool` takes an optional instance of
-it and defaults to `DockerRuntime` -- the boundary Bulwark has always run on, and the only one
+it and defaults to `DockerRuntime` -- the boundary Sekurova has always run on, and the only one
 available on macOS.
 
 | Backend | Where it runs | Status |
 |---|---|---|
 | `DockerRuntime` (default) | Anywhere Docker runs | In production since v1 |
 | `GvisorRuntime` | Linux only, needs `runsc` installed | Written and argv-tested; never actually executed (no Linux dev host) |
-| Firecracker (`core.sandbox.firecracker`) | Linux only, needs KVM | The fix agent's test runs only (`BULWARK_TEST_SANDBOX=firecracker`). Built 2026-10-12; its guest side booted under QEMU, Firecracker itself never run (no KVM here) |
+| Firecracker (`core.sandbox.firecracker`) | Linux only, needs KVM | The fix agent's test runs only (`SEKUROVA_TEST_SANDBOX=firecracker`). Built 2026-10-12; its guest side booted under QEMU, Firecracker itself never run (no KVM here) |
 
 `GvisorRuntime` reuses the exact same argv `DockerRuntime` produces and adds one flag
 (`--runtime=runsc`): it can only add a deeper enforcement layer, never loosen the existing contract.
@@ -30,7 +30,7 @@ shipping a hand-written profile now would be a regression, not hardening.
 (169.254.0.0/16 -- the same SSRF target `core.attackpath` already flags for scanned code) and to
 RFC1918 networks, by default. DNS and HTTP(S) to the rest of the internet stay open, so `pip
 install`/`npm install` keep working. A purpose-built sidecar (`docker/egress-sidecar`, built as
-`bulwark/egress-sidecar:1`) loads the policy into the target's network namespace from the outside, so
+`sekurova/egress-sidecar:1`) loads the policy into the target's network namespace from the outside, so
 it works no matter what's inside the target's own (arbitrary, caller-supplied) image.
 
 ```python
@@ -72,7 +72,7 @@ it's an explicit plan rather than an implied "someday":
 ## Firecracker for the fix agent's test runs
 
 `core/sandbox/firecracker.py` runs the fix agent's "run this project's own tests" step in a microVM
-when `BULWARK_TEST_SANDBOX=firecracker`: the project's code runs under its own guest kernel, behind
+when `SEKUROVA_TEST_SANDBOX=firecracker`: the project's code runs under its own guest kernel, behind
 KVM, instead of sharing the host's. Scanners do not use it (they stay on Docker or gVisor).
 
 **How a run works** -- every step without root on the host:
@@ -95,7 +95,7 @@ A host that cannot run a microVM is an error, never a silent fall-back to Docker
 2. Install Docker, `e2fsprogs` (for `mkfs.ext4`) and the `firecracker` binary from a Firecracker
    release on GitHub, on your `PATH`.
 3. Get an uncompressed guest kernel (`vmlinux`) -- Firecracker's getting-started guide points at
-   the ones its own CI uses -- and set `BULWARK_FIRECRACKER_KERNEL` to it.
+   the ones its own CI uses -- and set `SEKUROVA_FIRECRACKER_KERNEL` to it.
 4. Run `pytest tests/integration/test_firecracker_live.py`: it boots real microVMs (a passing and a
    failing command, and one that tries to reach the network) and skips, saying what is missing,
    anywhere it cannot.

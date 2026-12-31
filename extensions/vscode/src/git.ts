@@ -23,14 +23,14 @@ export async function mergeBase(root: string, base: string): Promise<string> {
   }
 }
 
-/** A throwaway checkout of `commit`, for a second `bulwark scan` to compare HEAD against. Always
+/** A throwaway checkout of `commit`, for a second `sekurova scan` to compare HEAD against. Always
  * clean up with the returned `dispose()`, even on failure -- `git worktree` otherwise leaves the
  * repository's `.git/worktrees` bookkeeping behind. */
 export async function checkoutWorktree(
   root: string,
   commit: string,
 ): Promise<{ path: string; dispose: () => Promise<void> }> {
-  const dir = await mkdtemp(path.join(tmpdir(), "bulwark-base-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "sekurova-base-"));
   const wt = path.join(dir, "wt");
   try {
     await git(["worktree", "add", "--quiet", "--detach", wt, commit], root);

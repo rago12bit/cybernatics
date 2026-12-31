@@ -284,7 +284,7 @@ function AddConnector({ onDone }: { onDone: (created: boolean) => void }) {
         <div key={f} className="ds-conn-field">
           <label htmlFor={fid(f)}>{FIELD_LABEL[f] ?? f.replace(/_/g, " ")}</label>
           <input id={fid(f)} value={config[f] ?? ""} onChange={(e) => setConfig((c) => ({ ...c, [f]: e.target.value }))}
-            spellCheck={false} {...aria(f)} placeholder={f === "base_url" ? "https://…" : f === "product_type_name" ? "Bulwark" : undefined} />
+            spellCheck={false} {...aria(f)} placeholder={f === "base_url" ? "https://…" : f === "product_type_name" ? "Sekurova" : undefined} />
           {errFor(f)}
         </div>
       ))}

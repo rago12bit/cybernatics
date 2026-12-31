@@ -4,7 +4,7 @@ and none of the other's -- in the project table itself, in tables that name a pr
 tables that reach one through an Issue, a scan or an acceptance -- cannot change the other's, and a
 session in the guest role that never said which projects it may see sees none; and a session
 with every project is not in the guest role, so pays nothing for the policies. Needs
-`BULWARK_RLS_TEST_DATABASE_URL`."""
+`SEKUROVA_RLS_TEST_DATABASE_URL`."""
 
 from __future__ import annotations
 

@@ -71,7 +71,7 @@ regardless of what the target image contains -- verified live against a real `py
 target with no nftables of its own.
 
 To close the window between the target container starting and the policy landing, the target is
-started detached, behind a startup barrier (`while [ ! -e /bulwark-egress/ready ]; do sleep 0.05;
+started detached, behind a startup barrier (`while [ ! -e /sekurova-egress/ready ]; do sleep 0.05;
 done; <command>`, backed by a bind-mounted file the orchestrator touches only after the sidecar
 confirms the ruleset loaded). A caller that genuinely needs the old, fully-open-network behavior
 (e.g. a private registry on a non-standard port) can set `deny_internal_egress=False`, which

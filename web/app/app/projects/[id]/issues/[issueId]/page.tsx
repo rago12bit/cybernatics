@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { IssueDetail } from "@/components/IssueDetail";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Issue · Bulwark" };
+export const metadata: Metadata = { title: "Issue · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string; issueId: string }> }) {
   const { id, issueId } = await params;

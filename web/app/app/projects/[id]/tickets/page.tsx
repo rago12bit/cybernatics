@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { TicketSettingsScreen } from "@/components/TicketSettingsScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Tickets · Bulwark" };
+export const metadata: Metadata = { title: "Tickets · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

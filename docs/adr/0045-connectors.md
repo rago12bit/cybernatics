@@ -44,7 +44,7 @@ deleting a connector is audit-logged and needs `ingest:write`.
 
 **SSRF.** Base URLs are https, without embedded credentials, and must resolve only to public
 addresses -- checked on save and again on every request, with redirects not followed. A private
-instance needs `BULWARK_CONNECTOR_ALLOW_PRIVATE=1`, an explicit operator decision.
+instance needs `SEKUROVA_CONNECTOR_ALLOW_PRIVATE=1`, an explicit operator decision.
 
 **DefectDojo in** reads `findings/?test__engagement__product=<id>&active=true&duplicate=false`. The
 filter is not trusted: DefectDojo silently ignores one it does not know (`?product=<id>` returned
@@ -54,7 +54,7 @@ from another product refuses the whole pull.
 **DefectDojo out** posts the project's open Issues as SARIF (the report exporter) to `import-scan`,
 then `reimport-scan` into the same DefectDojo Test with `close_old_findings`. Issues that came *from*
 DefectDojo are excluded, so a pair of connectors cannot echo each other's findings. Creating the
-product needs a product type (`product_type_name`, default "Bulwark"); DefectDojo refuses otherwise.
+product needs a product type (`product_type_name`, default "Sekurova"); DefectDojo refuses otherwise.
 
 **Scheduling.** Celery beat checks every five minutes, one organization at a time (scoped sessions,
 as every cross-org job does); each due connector is its own task. "Run now" uses the same task.

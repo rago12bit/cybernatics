@@ -1,16 +1,16 @@
-"""What Bulwark can show about whether a project executes a vulnerability's code (plan §46.3).
+"""What Sekurova can show about whether a project executes a vulnerability's code (plan §46.3).
 
 For each use of an affected library version in a project, one of:
 
 - **symbols** (Go): Go's vulnerability database names the vulnerable functions, and the project's
   own Go code (`core.reachability.golang`) neither calls nor refers to any of them. The strongest
-  evidence Bulwark has, and still not proof: calls made inside other dependencies are not seen.
+  evidence Sekurova has, and still not proof: calls made inside other dependencies are not seen.
 - **imports** (Python, JavaScript, and Go records without functions): no application source file
   imports the package (or only tests do). Weaker: which functions are vulnerable is not known, and
   another dependency may load the package.
 - nothing, with the reason: the code imports or calls it, the version is uncertain, the package is
   malicious (its code runs at install time), the language is not analysed, or the project was
-  never scanned by Bulwark.
+  never scanned by Sekurova.
 
 Only the first two lead to a proposal of `vulnerable_code_not_in_execute_path`; a person decides.
 """
@@ -37,7 +37,7 @@ CAVEAT_DEPS = (
 )
 CAVEAT_DYNAMIC = "Calls through reflection, plugins or function values from elsewhere are not seen."
 CAVEAT_IMPORT_ONLY = (
-    "Import-level only: the advisory does not say which functions are vulnerable, so Bulwark "
+    "Import-level only: the advisory does not say which functions are vulnerable, so Sekurova "
     "checked whether the package is imported at all."
 )
 
@@ -126,7 +126,7 @@ def _assess_imports(lib: Library, component: ComponentRow | None) -> Assessment:
     if component is None or component.reachable is None:
         reason = component.reachable_reason if component else ""
         return Assessment(
-            False, "", reason or "Not analysed: the project was not scanned by Bulwark"
+            False, "", reason or "Not analysed: the project was not scanned by Sekurova"
         )
     if component.reachable:
         return Assessment(False, "", component.reachable_reason, True, component.reachable_reason)
@@ -148,7 +148,9 @@ def _assess_go(
     usage: GoUsage | None,
 ) -> Assessment:
     if usage is None or not usage.files:
-        return Assessment(False, "", "Not analysed: Bulwark has not scanned this project's Go code")
+        return Assessment(
+            False, "", "Not analysed: Sekurova has not scanned this project's Go code"
+        )
     imports = go_imports(s, lib, advisory_ids)
     if imports is None:
         out = _assess_imports(lib, component)

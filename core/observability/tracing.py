@@ -61,7 +61,7 @@ def span(name: str, **attributes: Any) -> Iterator[Any]:
     if not _HAVE_API:
         yield None
         return
-    tracer = _trace.get_tracer("bulwark")
+    tracer = _trace.get_tracer("sekurova")
     with tracer.start_as_current_span(name) as sp:
         for k, v in attributes.items():
             if v is not None:

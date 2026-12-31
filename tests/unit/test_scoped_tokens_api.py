@@ -1,5 +1,5 @@
 """Scoped API tokens through the real API surface (Week 29 backfill, ADR-0018): org derivation,
-scope enforcement, and revoked/expired rejection -- on top of the existing `X-Bulwark-Org` header
+scope enforcement, and revoked/expired rejection -- on top of the existing `X-Sekurova-Org` header
 mechanism, which the legacy shared token still uses unchanged.
 """
 
@@ -66,9 +66,9 @@ def test_the_org_header_is_ignored_for_a_scoped_token_not_trusted_over_the_token
     client: TestClient, sessions: sessionmaker[Session]
 ) -> None:
     """A scoped token's org is authoritative -- a client can't override it by also sending
-    X-Bulwark-Org, which would defeat the point of scoping the token to begin with."""
+    X-Sekurova-Org, which would defeat the point of scoping the token to begin with."""
     raw = _mk_token(sessions, "org-a", ["scans:write"])
-    hdr = {"Authorization": f"Bearer {raw}", "X-Bulwark-Org": "org-b"}
+    hdr = {"Authorization": f"Bearer {raw}", "X-Sekurova-Org": "org-b"}
     sid = client.post(
         "/scans", headers=hdr, json={"source": {"type": "git", "url": "https://github.com/a/c"}}
     ).json()["id"]
@@ -113,7 +113,7 @@ def test_an_expired_token_is_rejected(client: TestClient, sessions: sessionmaker
 
 
 def test_a_malformed_or_unknown_token_is_a_clean_401_not_a_500(client: TestClient) -> None:
-    for bad in ["bulwark_not_a_real_token_00000", "bulwark_" + "a" * 40 + "_zzzzzz", "garbage"]:
+    for bad in ["sekurova_not_a_real_token_00000", "sekurova_" + "a" * 40 + "_zzzzzz", "garbage"]:
         r = client.get("/scans", headers={"Authorization": f"Bearer {bad}"})
         assert r.status_code == 401
 

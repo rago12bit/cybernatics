@@ -2,10 +2,10 @@
 
 Discovery uses Python's standard `importlib.metadata.entry_points()` -- the first use of entry-point
 discovery anywhere in this codebase (pyproject.toml otherwise only has `[project.scripts]`), so a
-third-party plugin package needs no Bulwark-specific packaging mechanism, just a normal entry point:
+third-party plugin package needs no packaging mechanism of its own, just a normal entry point:
 
     # pyproject.toml of a plugin package
-    [project.entry-points."bulwark.scanner_adapters"]
+    [project.entry-points."sekurova.scanner_adapters"]
     acme-trivy-plus = "acme_trivy_plus.plugin:manifest"
 
 `acme_trivy_plus.plugin.manifest` must be a `core.plugins.manifest.PluginManifest` instance (or a
@@ -14,7 +14,7 @@ zero-argument callable returning one, for plugins that need to build their adapt
 Resolution never trusts discovery alone: `resolve_adapters` additionally checks the calling
 organization's own allowlist (`core.persistence.repo.is_plugin_allowed`) and re-verifies the
 plugin's declared Sigstore identity against its image (`core.plugins.signing.verify_plugin_image`)
-on every call -- being installed next to Bulwark is necessary but never sufficient for a plugin to
+on every call -- being installed next to Sekurova is necessary but never sufficient for a plugin to
 run, and a signature is checked at the moment of use, not cached from whenever it was allowlisted.
 """
 
@@ -37,7 +37,9 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-ENTRY_POINT_GROUP = "bulwark.scanner_adapters"
+ENTRY_POINT_GROUP = "sekurova.scanner_adapters"
+#: Its name before the rename in 3.2.0: a plugin built then is still found.
+LEGACY_ENTRY_POINT_GROUP = "bulwark.scanner_adapters"
 
 
 class PluginError(RuntimeError):
@@ -66,13 +68,14 @@ def _load_manifest(ep: EntryPoint) -> PluginManifest | None:
 
 
 def discover_plugins() -> dict[str, PluginManifest]:
-    """Every installed package's `bulwark.scanner_adapters` entry point, keyed by the tool name its
+    """Every installed package's `sekurova.scanner_adapters` entry point, keyed by the tool name its
     adapter registers under (`PluginManifest.plugin_name`). A plugin that fails to import or load is
     logged and skipped, never allowed to take down discovery for every other plugin -- the same
     safe-parse philosophy `core.adapters.helpers.JsonAdapter` already applies to one bad tool-output
     record."""
     found: dict[str, PluginManifest] = {}
-    for ep in entry_points(group=ENTRY_POINT_GROUP):
+    eps = [*entry_points(group=ENTRY_POINT_GROUP), *entry_points(group=LEGACY_ENTRY_POINT_GROUP)]
+    for ep in eps:
         manifest = _load_manifest(ep)
         if manifest is None:
             continue

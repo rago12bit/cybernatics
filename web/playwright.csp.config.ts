@@ -17,7 +17,7 @@ export default defineConfig({
       url: "http://127.0.0.1:3911",
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
-      env: { NEXT_PUBLIC_API_URL: API_URL, BULWARK_E2E: "1" },
+      env: { NEXT_PUBLIC_API_URL: API_URL, SEKUROVA_E2E: "1" },
     },
   ],
 });

@@ -5,8 +5,8 @@ Creates an organization with N projects, each with M Issues (one occurrence each
 policy, a spread of first-seen and fixed dates) and K audit-log entries, then times the preview
 (`pack.collect`), the whole pack (`pack.build`: PDF, bundle) and the ASVS benchmark of one project.
 
-    BULWARK_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \
-    BULWARK_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \
+    SEKUROVA_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \
+    SEKUROVA_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \
     python scripts/bench-evidence.py --projects 50 --issues 2000 --audit 20000
 
 It deletes what it created (audit entries are append-only and stay, as in production).
@@ -141,7 +141,10 @@ def main() -> int:
     ap.add_argument("--issues", type=int, default=2000)
     ap.add_argument("--audit", type=int, default=20000)
     args = ap.parse_args()
-    owner_url, app_url = os.environ["BULWARK_BENCH_OWNER_URL"], os.environ["BULWARK_BENCH_APP_URL"]
+    owner_url, app_url = (
+        os.environ["SEKUROVA_BENCH_OWNER_URL"],
+        os.environ["SEKUROVA_BENCH_APP_URL"],
+    )
     org = f"bench-ev-{uuid.uuid4().hex[:8]}"
     t = time.perf_counter()
     assets = seed(owner_url, org, args.projects, args.issues, args.audit)

@@ -93,6 +93,6 @@ describe("report downloads", () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("network"); }));
     const host = await mount();
     await click(host, "HTML", () => host.querySelector("[role=alert]") !== null);
-    expect(host.querySelector("[role=alert]")?.textContent).toContain("Cannot reach the Bulwark API");
+    expect(host.querySelector("[role=alert]")?.textContent).toContain("Cannot reach the Sekurova API");
   });
 });

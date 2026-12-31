@@ -1,6 +1,6 @@
 """The universal mapper's parser (plan §42.4, ADR-0043): a saved mapping *is* a parser.
 
-For a JSON, CSV or XML report Bulwark has no parser for, a person (helped by a model, see
+For a JSON, CSV or XML report Sekurova has no parser for, a person (helped by a model, see
 `core.imports.mapper`) writes down where each field lives -- "the title is `$.name`, the severity is
 `$.risk`" -- and that mapping is all this module needs. It is deterministic: the same mapping and
 the same file always give the same findings, and no model is anywhere in the import path. The

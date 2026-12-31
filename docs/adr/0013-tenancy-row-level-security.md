@@ -83,7 +83,7 @@ weaken.
 - **No org-management API.** There is no endpoint to create an organization, list them, or assign a
   caller to one — matching the plan's own sequencing (real identity is §19.2). `organizations` rows
   exist only as the migration's bootstrap default plus whatever is inserted directly for now. A
-  caller selects scope with an `X-Bulwark-Org` header (`core/tenancy.py`); the single shared bearer
+  caller selects scope with an `X-Sekurova-Org` header (`core/tenancy.py`); the single shared bearer
   token still authenticates that a caller may use the API at all, so a caller that knows the token
   can claim any org id that exists. This is a known, explicit limitation, not an oversight — it
   proves the isolation mechanism is correct, and real org membership binds to it later without

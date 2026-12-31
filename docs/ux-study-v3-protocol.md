@@ -12,7 +12,7 @@ so this one has nothing to sit beside yet; ux-study.md says so.
 ## Recruiting
 
 - Five people: at least two pen testers (J9 is theirs) and at least two security leads or managers
-  (J7, J8, J10). Nobody who has used Bulwark or helped build it.
+  (J7, J8, J10). Nobody who has used Sekurova or helped build it.
 - 45 minutes each, remote with screen share or in person. Offer the same thank-you to everyone.
 - Consent (read aloud, record the answer): *"We'll record the screen and your voice to see where the
   product is hard to use. Nothing you say is attributed to you by name -- you're P1 to P5 in the
@@ -28,7 +28,7 @@ python scripts/e2e_server.py --port 8800 --web-origin http://localhost:3800   # 
 python scripts/ux-study-seed.py                                              # the scenario
 ```
 
-Then open http://localhost:3800/app. (Not ports 8000 and 3000: a developer's own Bulwark usually has
+Then open http://localhost:3800/app. (Not ports 8000 and 3000: a developer's own Sekurova usually has
 those, and the scenario must never be seeded into real data.)
 
 `e2e_server.py` is the real API on a throwaway SQLite database; it stands in only for scanner
@@ -36,7 +36,7 @@ containers, the parser sandbox, the advisory feeds and GitHub's Issues API (its 
 them), none of which a participant sees. Restart all three before each participant, so nobody
 starts from someone else's leftovers. `ux-study-seed.py` prints the token the participant signs in
 with, the approver token for J8, and the path of the report file for J6. (Against a real deployment
-instead, pass `--api` and set `BULWARK_TOKEN`; it seeds through the public API only.)
+instead, pass `--api` and set `SEKUROVA_TOKEN`; it seeds through the public API only.)
 
 Have ready: the participant's token, the Nessus file from the seed output on the participant's
 desktop, a timer, the observation sheet (`docs/ux-study-data/sessions.csv`), and this script on a

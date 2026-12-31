@@ -20,7 +20,7 @@ from tests.unit.test_api_ingest import (
     env,  # noqa: F401  (the fixture)
 )
 
-WEB = "http://localhost:3000"  # the default BULWARK_CORS_ORIGINS
+WEB = "http://localhost:3000"  # the default SEKUROVA_CORS_ORIGINS
 
 
 def finished_scan(env: Env, org: str = ORG, label: str = "a/b") -> str:
@@ -65,7 +65,7 @@ def test_a_session_cookie_counts_only_from_the_web_apps_origin(
 def test_no_token_and_no_session_is_unauthorized(env: Env) -> None:  # noqa: F811
     sid = finished_scan(env)
     assert follow(env, sid, {}, origin=WEB) == 4401
-    assert follow(env, sid, {}, cookie="bulwark_session=forged", origin=WEB) == 4401
+    assert follow(env, sid, {}, cookie="sekurova_session=forged", origin=WEB) == 4401
     assert follow(env, sid, {"token": "wrong"}) == 4401
 
 

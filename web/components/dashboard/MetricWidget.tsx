@@ -13,11 +13,11 @@ import { Loading } from "@/design-system/primitives/Loading";
 
 /* One widget: its title opens the metric's written definition; its numbers open the Issues behind
  * them; a chart can be read as a table. Records how long it took to draw once its data arrived
- * (`window.__bulwarkWidgetTimings`), against the 300 ms budget (plan §60). */
+ * (`window.__sekurovaWidgetTimings`), against the 300 ms budget (plan §60). */
 
 declare global {
   interface Window {
-    __bulwarkWidgetTimings?: { widget: string; metric: string; ms: number }[];
+    __sekurovaWidgetTimings?: { widget: string; metric: string; ms: number }[];
   }
 }
 
@@ -90,7 +90,7 @@ export function MetricWidget({
   useLayoutEffect(() => {
     if (!data || !arrived) return;
     const ms = Math.round(performance.now() - arrived);
-    (window.__bulwarkWidgetTimings ??= []).push({ widget: widget.id, metric: widget.metric, ms });
+    (window.__sekurovaWidgetTimings ??= []).push({ widget: widget.id, metric: widget.metric, ms });
   }, [data, arrived, widget.id, widget.metric]);
 
   const shown = data ? present(data, widget.filters) : null;

@@ -12,7 +12,7 @@ export type Provenance = {
   commit: string;
   image: string;
   recorded_on: string;
-  bulwark_version: string;
+  sekurova_version: string;
   made_by: string;
 };
 

@@ -49,7 +49,7 @@
 
 /* The comparison table: inset to the heading's edge and framed, fixed columns (the topic, then the
    two products at equal width) so long text and file paths wrap inside their cell instead of
-   pushing the table wider. Bulwark's column carries a faint teal wash so the eye can follow it. */
+   pushing the table wider. Sekurova's column carries a faint teal wash so the eye can follow it. */
 .cmp-wrap { padding: 0 clamp(1.25rem, 3vw, 3rem) clamp(1.5rem, 3vw, 3rem); }
 /* Borders and fill live on the cells (separate borders), so a row that is still waiting to rise
    into view leaves no empty frame behind. */

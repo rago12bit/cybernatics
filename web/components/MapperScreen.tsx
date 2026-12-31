@@ -12,7 +12,7 @@ import { SeverityBadge } from "@/design-system/severity";
 import type { Severity as DsSeverity } from "@/design-system/severity";
 import "./mapper-screen.css";
 
-/** The universal mapper (plan §42.4, ADR-0043): map a report format Bulwark has no parser for.
+/** The universal mapper (plan §42.4, ADR-0043): map a report format Sekurova has no parser for.
  *
  * 1. Upload a sample. Its shape is described on the server (inside the parser sandbox) and a draft
  *    mapping comes back -- the model's, checked against the sample, or one made by matching names.
@@ -96,7 +96,7 @@ export function MapperScreen({ assetId }: { assetId: string }) {
     <div className="ds-map">
       <h1 className="ds-map-title">Map a new report format</h1>
       <p className="ds-map-intro">
-        For a JSON, CSV or XML report Bulwark has no parser for. Upload a sample, check where each
+        For a JSON, CSV or XML report Sekurova has no parser for. Upload a sample, check where each
         field comes from against a live preview, and save it. A saved mapping reads reports the same
         way every time; no AI is involved when you import with it.{" "}
         <Link href={`/app/projects/${assetId}/import`}>Back to import</Link>

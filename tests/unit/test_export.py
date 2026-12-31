@@ -176,7 +176,7 @@ def test_cli_writes_sarif_html_and_pdf(tmp_path: Path, monkeypatch: pytest.Monke
         runner.invoke(cli_main.app, ["scan", "./x", "--format", "html", "-o", str(html)]).exit_code
         == 0
     )
-    assert "<title>Bulwark report" in html.read_text()
+    assert "<title>Sekurova report" in html.read_text()
     pdf = tmp_path / "r.pdf"
     assert (
         runner.invoke(cli_main.app, ["scan", "./x", "--format", "pdf", "-o", str(pdf)]).exit_code

@@ -15,7 +15,7 @@ Without the certificates, Postgres and every service that connects to it fail to
 connections require mutual TLS ([data protection](data-protection.md)).
 
 Open **http://localhost:3010**. The first page is a real sample report, no sign-in needed. To scan
-your own code, go to **/app**, paste the API token from `.env` (`BULWARK_API_TOKEN`) and submit a
+your own code, go to **/app**, paste the API token from `.env` (`SEKUROVA_API_TOKEN`) and submit a
 Git URL or archive. To sign in as a person instead, make yourself the first admin
 ([how](identity.md#the-first-admin)).
 
@@ -24,7 +24,7 @@ Git URL or archive. To sign in as a person instead, make yourself the first admi
 The API never scans server-side paths -- only Git URLs and uploaded archives:
 
 ```bash
-TOKEN=$(grep ^BULWARK_API_TOKEN .env | cut -d= -f2)
+TOKEN=$(grep ^SEKUROVA_API_TOKEN .env | cut -d= -f2)
 curl -X POST localhost:8000/scans -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
      -d '{"source": {"type": "git", "url": "https://github.com/OWASP/NodeGoat"}}'
 curl -X POST localhost:8000/scans/upload -H "Authorization: Bearer $TOKEN" -F archive=@project.zip
@@ -40,12 +40,12 @@ Live progress: connect a WebSocket to `/scans/<id>/ws`, send `{"token": "<token>
 
 ```bash
 pip install -e ".[dev]"
-bulwark scan https://github.com/OWASP/NodeGoat
+sekurova scan https://github.com/OWASP/NodeGoat
 ```
 
-`bulwark scan` also takes a local directory or a `.zip`/`.tar.gz` archive, and `--format sarif`,
+`sekurova scan` also takes a local directory or a `.zip`/`.tar.gz` archive, and `--format sarif`,
 `--format html` or `--format pdf` instead of the default JSON. Scan only what changed in a pull
-request and compare it against the base branch's own baseline with `bulwark ci compare` -- see the
+request and compare it against the base branch's own baseline with `sekurova ci compare` -- see the
 [GitHub Action](github-action.md) for the wired-up version of that workflow.
 
 ## Block a bad commit before it happens
@@ -55,16 +55,16 @@ Docker and no server -- a native, no-Docker complement to the tools above, fast 
 every commit:
 
 ```bash
-bulwark precommit install          # writes .git/hooks/pre-commit in the current repo
+sekurova precommit install          # writes .git/hooks/pre-commit in the current repo
 ```
 
 Or, if your repository already uses the [`pre-commit`](https://pre-commit.com) framework, add this
 project's `.pre-commit-hooks.yaml` entry to your `.pre-commit-config.yaml` instead -- see
-[`bulwark precommit --help`](https://github.com/rago12bit/cybernatics/blob/main/.pre-commit-hooks.yaml)
+[`sekurova precommit --help`](https://github.com/rago12bit/cybernatics/blob/main/.pre-commit-hooks.yaml)
 for both.
 
 ## Next
 
 - [Concepts](concepts/architecture.md) -- how a scan actually works.
-- [Writing a plugin](plugins.md) -- add a scanner Bulwark doesn't ship.
+- [Writing a plugin](plugins.md) -- add a scanner Sekurova doesn't ship.
 - [Policy cookbook](policy.md) -- rules a severity threshold alone can't express.

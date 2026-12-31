@@ -35,7 +35,8 @@ CURRENT_ORG_SETTING = "app.current_org"
 #: known, explicit limitation of this week's scope, not an oversight: it proves the isolation
 #: plumbing (RLS + app-level filtering) is correct, and real org membership binds to it later
 #: without changing the isolation mechanism itself.
-ORG_HEADER = "X-Bulwark-Org"
+ORG_HEADER = "X-Sekurova-Org"
+LEGACY_ORG_HEADER = "X-Bulwark-Org"  # its name before the rename in 3.2.0; still read
 
 
 #: Which of the organization's projects the session may see (Week 75, migration 0048): `*` for
@@ -46,8 +47,8 @@ ALL_PROJECTS = "*"
 GUEST_ROLE = "bulwark_guest"
 
 #: Where a session remembers which org it acts for, so every transaction it opens can re-apply it.
-_ORG_INFO_KEY = "bulwark.org_id"
-_SCOPE_INFO_KEY = "bulwark.project_scope"
+_ORG_INFO_KEY = "sekurova.org_id"
+_SCOPE_INFO_KEY = "sekurova.project_scope"
 
 
 def _apply_org(conn: Connection, org_id: str, scope: str = ALL_PROJECTS) -> None:
@@ -100,7 +101,7 @@ def set_session_org(s: Session, org_id: str, projects: frozenset[str] | None = N
     has no RLS to set up in the first place.
 
     Shared by every place that establishes org context for a session: `api.deps.db` (from the
-    request's `X-Bulwark-Org` header), `scoped_sessions` below (from a worker task's payload), and
+    request's `X-Sekurova-Org` header), `scoped_sessions` below (from a worker task's payload), and
     the GitHub webhook handler (from a *resolved* installation -> org mapping, only knowable
     after looking one up -- see `core.persistence.repo.get_or_create_installation`'s docstring for
     why that lookup itself must not be RLS-gated).

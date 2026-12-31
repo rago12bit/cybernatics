@@ -149,11 +149,11 @@ def _parse_docker_time(raw: str) -> datetime | None:
 
 
 def cleanup_containers(max_age_seconds: int = 3600, now: datetime | None = None) -> list[str]:
-    """Kill Bulwark scanner containers older than max_age. Tool timeouts are <= 15 min, so anything
+    """Kill Sekurova scanner containers older than max_age. Tool timeouts are <= 15 min, so anything
     older than an hour is an orphan (e.g. its worker was hard-killed mid-scan)."""
     now = now or datetime.now(timezone.utc)
     try:
-        ps = _docker("ps", "-q", "--filter", "label=bulwark.managed=1")
+        ps = _docker("ps", "-q", "--filter", "label=sekurova.managed=1")
     except (OSError, subprocess.TimeoutExpired):
         return []  # docker unreachable: nothing to clean, and not fatal
     killed: list[str] = []

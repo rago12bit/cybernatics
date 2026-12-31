@@ -77,7 +77,7 @@ offered for an Issue only a person or an imported report found.
 - Files on notes use the evidence store: content-sniffed, encrypted with OpenBao, downloaded only
   through a short-lived signed link.
 
-**The attachments origin is enforced.** With `BULWARK_ATTACHMENTS_ORIGIN` set, that host serves only
+**The attachments origin is enforced.** With `SEKUROVA_ATTACHMENTS_ORIGIN` set, that host serves only
 signed downloads, and only those: everything else there is a 404. The API's own host refuses those
 downloads, and no response on the files host sets a cookie. Without the setting, downloads come from
 the API host, which sets no cookies either; the separate origin is defence in depth for a file
@@ -96,6 +96,6 @@ changed there. The issues table filters by a tag wherever it was set, in SQL.
 - Mentions are found by reading the organisation's notes. That is fine at this size but is not
   indexed.
 - A targeted retest of a rule that depends on other files (cross-file analysis) sees only the one
-  file. For the per-file rules Bulwark ships, that is the same answer as a full scan.
+  file. For the per-file rules Sekurova ships, that is the same answer as a full scan.
 - Notifications for mentions and retests are outbox events only. Delivering them to Slack, email
   and an in-app inbox is Weeks 65–66.

@@ -40,7 +40,7 @@ export function Landing() {
             <span className="eyebrow">Security scanning platform</span>
             <h1 className="display"><RiseText text="Security scanning, without the noise." /></h1>
             <p className="lede">
-              Bulwark runs best-in-class open-source scanners in locked-down containers, merges their overlapping
+              Sekurova runs best-in-class open-source scanners in locked-down containers, merges their overlapping
               results into one report, and shows you which scanners agree.
             </p>
             <div className="hero-actions">
@@ -90,17 +90,17 @@ export function Landing() {
       {/* ---- Feature grid ---- */}
         <section className="section" aria-labelledby="more-h">
           <div className="sec-head">
-            <h2 id="more-h">Do more with Bulwark</h2>
+            <h2 id="more-h">Do more with Sekurova</h2>
             <div className="actions">
-              <Link href={APP_HREF} className="btn primary sm">{DEMO_ONLY ? "Run it yourself →" : "Try Bulwark →"}</Link>
+              <Link href={APP_HREF} className="btn primary sm">{DEMO_ONLY ? "Run it yourself →" : "Try Sekurova →"}</Link>
               <a href={DOCS_HREF} className="btn sm">API reference</a>
             </div>
           </div>
           <div className="feature-grid">
             <div className="code-cell">
               <div className="codewin">
-                <header><span className="dots" aria-hidden="true"><i /><i /><i /></span><span className="name">bulwark scan</span></header>
-                <pre tabIndex={0} aria-label="bulwark scan output"><code><span className="c"># a public repo, folder or .zip</span>{"\n"}<span className="k">$</span> <span className="n">bulwark scan</span> <span className="s">https://github.com/OWASP/NodeGoat</span>{"\n\n"}<span className="n">{"{"}</span>{"\n"}  <span className="s">&quot;tool_status&quot;</span>: <span className="n">{"{"} ... 5 scanners ok {"}"}</span>,{"\n"}  <span className="s">&quot;stats&quot;</span>: <span className="n">{"{"}</span>{"\n"}    <span className="s">&quot;raw_findings&quot;</span>: <span className="n">{BENCHMARK.repos[1]!.raw}</span>,{"\n"}    <span className="s">&quot;unique_findings&quot;</span>: <span className="n">{BENCHMARK.repos[1]!.unique}</span>,{"\n"}    <span className="s">&quot;dedup_rate&quot;</span>: <span className="n">{BENCHMARK.repos[1]!.dedup.toFixed(2)}</span>{"\n"}  <span className="n">{"}"}</span>,{"\n"}  <span className="s">&quot;findings&quot;</span>: <span className="n">[ ... ]</span>{"\n"}<span className="n">{"}"}</span></code></pre>
+                <header><span className="dots" aria-hidden="true"><i /><i /><i /></span><span className="name">sekurova scan</span></header>
+                <pre tabIndex={0} aria-label="sekurova scan output"><code><span className="c"># a public repo, folder or .zip</span>{"\n"}<span className="k">$</span> <span className="n">sekurova scan</span> <span className="s">https://github.com/OWASP/NodeGoat</span>{"\n\n"}<span className="n">{"{"}</span>{"\n"}  <span className="s">&quot;tool_status&quot;</span>: <span className="n">{"{"} ... 5 scanners ok {"}"}</span>,{"\n"}  <span className="s">&quot;stats&quot;</span>: <span className="n">{"{"}</span>{"\n"}    <span className="s">&quot;raw_findings&quot;</span>: <span className="n">{BENCHMARK.repos[1]!.raw}</span>,{"\n"}    <span className="s">&quot;unique_findings&quot;</span>: <span className="n">{BENCHMARK.repos[1]!.unique}</span>,{"\n"}    <span className="s">&quot;dedup_rate&quot;</span>: <span className="n">{BENCHMARK.repos[1]!.dedup.toFixed(2)}</span>{"\n"}  <span className="n">{"}"}</span>,{"\n"}  <span className="s">&quot;findings&quot;</span>: <span className="n">[ ... ]</span>{"\n"}<span className="n">{"}"}</span></code></pre>
               </div>
               <div className="codewin grow">
                 <header><span className="dots" aria-hidden="true"><i /><i /><i /></span><span className="name">live progress · websocket</span></header>
@@ -116,7 +116,7 @@ export function Landing() {
               <Reveal glow className="fcell" delay={1}><div className="art"><Blueprint shape="a" uid="1" /></div><div className="txt"><span className="label">Sandboxed by default</span><p>Every scanner runs in its own container: no network, read-only filesystem, all capabilities dropped.</p></div></Reveal>
               <Reveal glow className="fcell" delay={2}><div className="art"><Blueprint shape="b" uid="2" /></div><div className="txt"><span className="label">Partial results</span><p>One scanner timing out never fails the scan. You get the rest, plus a status for each.</p></div></Reveal>
               <Reveal glow className="fcell" delay={3}><div className="art"><StepChart seed={3} /></div><div className="txt"><span className="label">Live progress</span><p>Watch each scanner report in over a WebSocket, with a polling fallback.</p></div></Reveal>
-              <Reveal glow className="fcell half" delay={4}><div className="art"><Blueprint shape="d" uid="4" /></div><div className="txt"><span className="label">Cross-tool deduplication</span><p>Bandit flags line 6, Semgrep line 7: one SQL injection. Bulwark merges them and shows exactly which scanners agree.</p></div></Reveal>
+              <Reveal glow className="fcell half" delay={4}><div className="art"><Blueprint shape="d" uid="4" /></div><div className="txt"><span className="label">Cross-tool deduplication</span><p>Bandit flags line 6, Semgrep line 7: one SQL injection. Sekurova merges them and shows exactly which scanners agree.</p></div></Reveal>
               <Reveal glow className="fcell half" delay={5}><div className="art"><Blueprint shape="e" uid="5" /></div><div className="txt"><span className="label">Safe ingestion</span><p>Zip-slip and decompression-bomb guards, SSRF-checked Git URLs, and dependencies are never installed.</p></div></Reveal>
             </div>
           </div>
@@ -126,14 +126,14 @@ export function Landing() {
         <section className="section metrics" id="results" aria-labelledby="results-h">
           <div className="metric-main">
             <div className="rule"><span className="eyebrow plain">The same five scanners, the same five repositories</span></div>
-            <h2 id="results-h" className="sr-only">{fmt(BENCHMARK.raw)} reports from the scanners run separately, {fmt(BENCHMARK.unique)} findings with Bulwark</h2>
+            <h2 id="results-h" className="sr-only">{fmt(BENCHMARK.raw)} reports from the scanners run separately, {fmt(BENCHMARK.unique)} findings with Sekurova</h2>
             <div className="versus" aria-hidden="true">
               <div className="versus-row before">
                 <div className="versus-who"><span className="label dimmed">Run separately</span><span className="versus-num"><CountUp value={BENCHMARK.raw} group /></span></div>
                 <div className="versus-bar"><div className={`bar-fill ${widthClass(BENCHMARK.raw, BENCHMARK.raw)}`} /></div>
               </div>
               <div className="versus-row">
-                <div className="versus-who"><span className="label">With Bulwark</span><span className="versus-num"><CountUp value={BENCHMARK.unique} group /></span></div>
+                <div className="versus-who"><span className="label">With Sekurova</span><span className="versus-num"><CountUp value={BENCHMARK.unique} group /></span></div>
                 <div className="versus-bar"><div className={`bar-fill ${widthClass(BENCHMARK.unique, BENCHMARK.raw)}`} /><div className="bar-rest" /></div>
               </div>
             </div>
@@ -168,7 +168,7 @@ export function Landing() {
             <div>
               <span className="eyebrow plain">Confirmed by 2+ scanners</span>
               <p className="numeral">{fmt(confirmed)}</p>
-              <p className="small muted">findings that independent scanners each reported, and that Bulwark merged into one.</p>
+              <p className="small muted">findings that independent scanners each reported, and that Sekurova merged into one.</p>
             </div>
           </div>
         </section>
@@ -201,7 +201,7 @@ export function Landing() {
           <div className="cell stack">
             <span className="eyebrow">The default scanners [05]</span>
             <h2 id="scan-h">Best-in-class open source, one pipeline</h2>
-            <p className="lede">Detection is delegated to mature tools. Bulwark&apos;s contribution is normalisation, correlation and prioritisation. <Link href="/integrations">All {catalogue.scanners} scanners and {catalogue.parsers} import formats →</Link></p>
+            <p className="lede">Detection is delegated to mature tools. Sekurova&apos;s contribution is normalisation, correlation and prioritisation. <Link href="/integrations">All {catalogue.scanners} scanners and {catalogue.parsers} import formats →</Link></p>
             <Scanners />
           </div>
           <div className="hero-art">
@@ -257,7 +257,7 @@ export function Landing() {
           <span className="eyebrow">Get started</span>
           <h2 className="display">Scan your first repo in a minute.</h2>
           <div className="hero-actions"><Link href={APP_HREF} className="btn primary">{APP_CTA}</Link></div>
-          <span className="tagline">[ Bulwark ] local-first / sandboxed_</span>
+          <span className="tagline">[ Sekurova ] local-first / sandboxed_</span>
         </div>
       </section>
       <SiteFooter />

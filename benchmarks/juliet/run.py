@@ -30,7 +30,7 @@ from benchmarks.juliet.regions import extract_regions, region_of
 from benchmarks.juliet.score import MATCHERS, RELATED, score_cases
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = Path.home() / ".cache" / "bulwark-benchmarks" / "juliet"
+CACHE = Path.home() / ".cache" / "sekurova-benchmarks" / "juliet"
 URL = "https://samate.nist.gov/SARD/downloads/test-suites/2017-10-01-juliet-test-suite-for-java-v1-3.zip"
 SHA256 = "d985f4177c2bcd7b03455a05c1c8f2e755f55c9eb250accd052f05f877347e60"
 SIZE = 76_798_417

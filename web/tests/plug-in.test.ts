@@ -8,7 +8,7 @@ import demo from "../lib/demo-data.json";
 
 const ROOT = join(__dirname, "..", "..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
-const byId = (id: string) => snippets("https://github.com/acme/bulwark").find((s) => s.id === id)!;
+const byId = (id: string) => snippets("https://github.com/acme/sekurova").find((s) => s.id === id)!;
 
 describe("the home page's 'Plug it in' snippets match what they show", () => {
   it("the CLI's flags and the build step exist", () => {
@@ -16,7 +16,7 @@ describe("the home page's 'Plug it in' snippets match what they show", () => {
     expect(cli).toMatch(/"--format", help="json \(default\), sarif, html or pdf\."/);
     expect(cli).toMatch(/typer\.Option\(\s*None,\s*"--output",\s*"-o"/);
     expect(read("docs/quickstart.md")).toContain("docker compose --profile scanners build");
-    expect(read("pyproject.toml")).toMatch(/\[project\.scripts\]\nbulwark = /);
+    expect(read("pyproject.toml")).toMatch(/\[project\.scripts\]\nsekurova = /);
     expect(byId("cli").code).toContain("--format sarif -o results.sarif");
   });
 
@@ -25,9 +25,9 @@ describe("the home page's 'Plug it in' snippets match what they show", () => {
     const docs = read("docs/github-action.md");
     expect(action).toMatch(/^ {2}fail-on:/m);
     for (const line of ["security-events: write", "pull-requests: write", "fail-on: high"]) expect(docs).toContain(line);
-    expect(byId("action").code).toContain("uses: acme/bulwark@main");
+    expect(byId("action").code).toContain("uses: acme/sekurova@main");
     // Not configured: a placeholder, never someone else's repository.
-    expect(snippets(null).find((s) => s.id === "action")!.code).toContain("uses: your-org/bulwark@main");
+    expect(snippets(null).find((s) => s.id === "action")!.code).toContain("uses: your-org/sekurova@main");
   });
 
   it("the MCP config is the one docs/mcp.md documents", () => {
@@ -53,8 +53,8 @@ describe("the home page's 'Plug it in' snippets match what they show", () => {
 
   it("reads owner/repo only from a GitHub repository URL", () => {
     expect(githubSlug("https://github.com/rago12bit/cybernatics")).toBe("rago12bit/cybernatics");
-    expect(githubSlug("https://github.com/acme/bulwark.git")).toBe("acme/bulwark");
-    for (const other of [null, "https://gitlab.com/acme/bulwark", "https://github.com/acme", "https://github.com/acme/b/tree/main"]) {
+    expect(githubSlug("https://github.com/acme/sekurova.git")).toBe("acme/sekurova");
+    for (const other of [null, "https://gitlab.com/acme/sekurova", "https://github.com/acme", "https://github.com/acme/b/tree/main"]) {
       expect(githubSlug(other)).toBeNull();
     }
   });

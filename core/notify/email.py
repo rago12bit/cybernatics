@@ -1,8 +1,8 @@
 """Email through the operator's SMTP server (plan §49).
 
 Configured for the deployment, not per organization, because it is a server the operator runs or
-rents: `BULWARK_SMTP_HOST`, `BULWARK_SMTP_PORT` (587), `BULWARK_SMTP_FROM`, and optionally
-`BULWARK_SMTP_USERNAME`/`BULWARK_SMTP_PASSWORD`, `BULWARK_SMTP_TLS` (`starttls`, the default,
+rents: `SEKUROVA_SMTP_HOST`, `SEKUROVA_SMTP_PORT` (587), `SEKUROVA_SMTP_FROM`, and optionally
+`SEKUROVA_SMTP_USERNAME`/`SEKUROVA_SMTP_PASSWORD`, `SEKUROVA_SMTP_TLS` (`starttls`, the default,
 `ssl`, or `none` for a local relay such as Mailpit). No host: email is off, and says so.
 
 Messages are plain text only -- an issue title is untrusted text, and plain text cannot carry a
@@ -27,7 +27,7 @@ _BREAKS = re.compile(r"[\r\n\t]+")
 class SmtpConfig:
     host: str
     port: int = 587
-    sender: str = "bulwark@localhost"
+    sender: str = "sekurova@localhost"
     username: str | None = None
     password: str | None = None
     tls: str = "starttls"  # starttls | ssl | none
@@ -35,16 +35,16 @@ class SmtpConfig:
     @staticmethod
     def from_env() -> SmtpConfig | None:
         env = os.environ
-        host = env.get("BULWARK_SMTP_HOST", "").strip()
+        host = env.get("SEKUROVA_SMTP_HOST", "").strip()
         if not host:
             return None
-        tls = env.get("BULWARK_SMTP_TLS", "starttls").strip().lower()
+        tls = env.get("SEKUROVA_SMTP_TLS", "starttls").strip().lower()
         return SmtpConfig(
             host=host,
-            port=int(env.get("BULWARK_SMTP_PORT", "465" if tls == "ssl" else "587")),
-            sender=env.get("BULWARK_SMTP_FROM", "bulwark@localhost"),
-            username=env.get("BULWARK_SMTP_USERNAME") or None,
-            password=env.get("BULWARK_SMTP_PASSWORD") or None,
+            port=int(env.get("SEKUROVA_SMTP_PORT", "465" if tls == "ssl" else "587")),
+            sender=env.get("SEKUROVA_SMTP_FROM", "sekurova@localhost"),
+            username=env.get("SEKUROVA_SMTP_USERNAME") or None,
+            password=env.get("SEKUROVA_SMTP_PASSWORD") or None,
             tls=tls if tls in ("starttls", "ssl", "none") else "starttls",
         )
 
@@ -59,7 +59,7 @@ def build(cfg: SmtpConfig, to: str, subject: str, body: str) -> EmailMessage:
     msg["To"] = header(to, 320)
     msg["Subject"] = header(subject)
     msg["Date"] = formatdate(usegmt=True)
-    msg["Message-ID"] = make_msgid(domain="bulwark.local")
+    msg["Message-ID"] = make_msgid(domain="sekurova.local")
     msg["Auto-Submitted"] = "auto-generated"
     msg.set_content(body)
     return msg

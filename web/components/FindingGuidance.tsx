@@ -35,7 +35,7 @@ function Patch({ patch, status }: { patch: string; status: Remediation["patch_st
       <div className="patch-head">
         <span className="label dimmed">Suggested patch (text only)</span>
         {status === "verified" && <span className="tag ok" title="Every line the patch removes or keeps was found in the code, so it applies cleanly">Checked: matches the code</span>}
-        {status === "unverified" && <span className="tag warn-tag" title="Part of the patch is outside the code Bulwark has, so it could not be checked">Not fully checked</span>}
+        {status === "unverified" && <span className="tag warn-tag" title="Part of the patch is outside the code Sekurova has, so it could not be checked">Not fully checked</span>}
         <button type="button" className="btn sm" onClick={() => navigator.clipboard?.writeText(patch).then(() => setCopied(true), () => undefined)}>{copied ? "Copied" : "Copy patch"}</button>
       </div>
       <pre className="snippet diff" tabIndex={0} aria-label="Suggested patch"><code>
@@ -46,7 +46,7 @@ function Patch({ patch, status }: { patch: string; status: Remediation["patch_st
           </Fragment>
         ))}
       </code></pre>
-      <p className="small muted">{status === "verified" ? "It applies cleanly to the code shown, but that does not make it the right fix. " : ""}Bulwark never applies patches. Review it, and test it, before using it.</p>
+      <p className="small muted">{status === "verified" ? "It applies cleanly to the code shown, but that does not make it the right fix. " : ""}Sekurova never applies patches. Review it, and test it, before using it.</p>
     </div>
   );
 }

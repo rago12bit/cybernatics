@@ -171,7 +171,7 @@ def test_policy_errors_name_the_field_and_another_org_cannot_see_it(env: Env) ->
     assert r.status_code == 422 and r.json()["detail"]["field"] == "bands.HIGH.warn"
     r = put(env, bands={"INFO": {"days": None}})
     assert r.status_code == 422 and "at least one severity" in r.json()["detail"]["message"]
-    other = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+    other = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
     assert env.client.get(f"/v2/projects/{env.asset_id}/sla", headers=other).status_code == 404
     assert env.client.put(f"/v2/projects/{env.asset_id}/sla", json={"enabled": True,
                           "bands": STARTER}, headers=other).status_code == 404  # fmt: skip
@@ -339,7 +339,7 @@ def test_the_message_names_the_project_and_the_most_urgent() -> None:
         service.Crossing("c", "XSS", "CRITICAL", "due_soon", NOW + timedelta(hours=3)),
     ]
     text = service.message("payments-api", crossings, NOW)
-    assert text.splitlines()[0] == "⏰ Bulwark SLA for *payments-api*: 1 breached, 2 due soon."
+    assert text.splitlines()[0] == "⏰ Sekurova SLA for *payments-api*: 1 breached, 2 due soon."
     assert "• High: SQL injection -- overdue by 3 days" in text
     assert "• Critical: XSS -- due today" in text and "due in 5 days" in text
 
@@ -360,5 +360,5 @@ def test_notifications_go_to_each_configured_channel(
         c = [service.Crossing("a", "SQL injection", "HIGH", "breached", NOW)]
         service.notify_integrations(s, DEFAULT_ORG_ID, "payments-api", c)
     assert [k for k, _ in got] == ["slack", "discord"]
-    assert got[0][1]["text"].startswith("⏰ Bulwark SLA for *payments-api*")
-    assert got[1][1]["content"].startswith("⏰ Bulwark SLA for **payments-api**")
+    assert got[0][1]["text"].startswith("⏰ Sekurova SLA for *payments-api*")
+    assert got[1][1]["content"].startswith("⏰ Sekurova SLA for **payments-api**")

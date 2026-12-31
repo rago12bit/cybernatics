@@ -4,7 +4,7 @@ tests/unit/test_persistence_portfolio_engagement.py, which cannot exercise wheth
 SECURITY actually stops one org's session from seeing another's portfolios, engagements, or the
 Tests (ToolRun rows) inside them.
 
-Needs `BULWARK_RLS_TEST_DATABASE_URL` pointed at a real Postgres already migrated to head, connected
+Needs `SEKUROVA_RLS_TEST_DATABASE_URL` pointed at a real Postgres already migrated to head, connected
 as the non-superuser `bulwark_worker` role (ADR-0033) -- exactly the connection the real worker uses.
 """
 
@@ -23,7 +23,7 @@ from core.tenancy import set_session_org
 
 
 def _rls_test_db_url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _postgres_ready() -> bool:
@@ -39,7 +39,7 @@ def _postgres_ready() -> bool:
 
 pytestmark = pytest.mark.skipif(
     not _postgres_ready(),
-    reason="BULWARK_RLS_TEST_DATABASE_URL not set or not reachable -- see "
+    reason="SEKUROVA_RLS_TEST_DATABASE_URL not set or not reachable -- see "
     ".github/workflows/ci.yml's tenancy-rls job",
 )
 

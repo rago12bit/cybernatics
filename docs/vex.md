@@ -1,7 +1,7 @@
 # VEX: telling customers which vulnerabilities do not affect them
 
 A VEX document (Vulnerability Exploitability eXchange) goes with an SBOM: for each vulnerability in
-the product's components, it says whether the product is affected, and if not, why. Bulwark writes a
+the product's components, it says whether the product is affected, and if not, why. Sekurova writes a
 project's VEX from what the organization has decided, as [OpenVEX](https://github.com/openvex/spec)
 v0.2.0 or CycloneDX 1.6 VEX. The design is [ADR-0053](adr/0053-vex-compliance-evidence.md).
 
@@ -32,16 +32,16 @@ On a dependency Issue, "Mark as not a risk" offers OpenVEX's five justifications
 | `vulnerable_code_cannot_be_controlled_by_adversary` | `requires_environment` | An attacker cannot control the vulnerable code's input |
 | `inline_mitigations_already_exist` | `protected_by_mitigating_control` | Built-in protections already stop it |
 
-The CycloneDX column is Bulwark's mapping (neither specification defines one); CycloneDX
-statements also carry the OpenVEX value in `bulwark:openvex:justification`.
+The CycloneDX column is Sekurova's mapping (neither specification defines one); CycloneDX
+statements also carry the OpenVEX value in `sekurova:openvex:justification`.
 
 ## Draft VEX for the others
 
 On an advisory's page, **Draft VEX** proposes `not_affected` / `vulnerable_code_not_in_execute_path`
-for each use where Bulwark has evidence, and nothing where it has none. Two kinds of evidence:
+for each use where Sekurova has evidence, and nothing where it has none. Two kinds of evidence:
 
 - **Vulnerable functions not called (Go).** Go's vulnerability database names the vulnerable
-  functions. When Bulwark scans a project it reads its Go source (parsed, never built or run) and
+  functions. When Sekurova scans a project it reads its Go source (parsed, never built or run) and
   records which names the code uses from each package it imports, and every method name it calls.
   If none of the vulnerable functions is used, the use is proposed. Matching is by name and errs
   towards "used": any call of a method called `Next` counts as a call of `Tokenizer.Next`.
@@ -49,7 +49,7 @@ for each use where Bulwark has evidence, and nothing where it has none. Two kind
   is a declared dependency no application source file imports, or only tests do.
 
 Nothing is proposed for Maven packages, versions that could not be compared, malicious packages, or
-projects Bulwark has not scanned (an imported SBOM has no source to read).
+projects Sekurova has not scanned (an imported SBOM has no source to read).
 
 **What the evidence does not cover**, and every statement says so:
 
@@ -77,5 +77,5 @@ each component by its package URL. The documents validate against the OpenVEX v0
 ## How good are the proposals?
 
 Not yet measured. The plan asks for 100 proposals reviewed blind; `scripts/vex-review-kit.py` makes
-the review sheet (proposals mixed with uses that were not proposed, Bulwark's answer hidden) and
+the review sheet (proposals mixed with uses that were not proposed, Sekurova's answer hidden) and
 scores the answers. It needs a reviewer and real projects.

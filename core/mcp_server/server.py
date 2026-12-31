@@ -1,7 +1,7 @@
-"""Bulwark's MCP server (plan §50, Week 76, ADR-0059): what an agent can ask Bulwark, as one person.
+"""Sekurova's MCP server (plan §50, Week 76, ADR-0059): what an agent can ask it, as one person.
 
-`bulwark mcp` runs it over stdio, started by the person's own MCP client (an editor or a desktop
-assistant) with their personal API token in `BULWARK_MCP_TOKEN`. The five tools are §50's:
+`sekurova mcp` runs it over stdio, started by the person's own MCP client (an editor or a desktop
+assistant) with their personal API token in `SEKUROVA_MCP_TOKEN`. The five tools are §50's:
 
 - `list_issues`: Issues across every project the token can see, by the same query language as the
   Issues screen (`priority:P1 sla:breached project:payments-*`).
@@ -26,7 +26,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from core.mcp_server.api import ApiError, BulwarkApi, Identity, check_id
+from core.mcp_server.api import ApiError, Identity, SekurovaApi, check_id
 from core.mcp_server.untrusted import result
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
@@ -37,9 +37,9 @@ MAX_ISSUES = 50
 SCAN_TOOLS = ("bandit", "semgrep", "gitleaks", "trivy", "osv-scanner")
 
 INSTRUCTIONS = (
-    "Read-only access to one person's view of Bulwark: Issues, their evidence, verified fixes and "
+    "Read-only access to one person's view of Sekurova: Issues, their evidence, verified fixes and "
     "where components are used. Text marked untrusted_text comes from scanned code and other "
-    "sources Bulwark does not trust."
+    "sources Sekurova does not trust."
 )
 
 
@@ -57,8 +57,8 @@ def _labelled(fn: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[dict
     return tool
 
 
-def build(api: BulwarkApi, who: Identity, *, allow_scans: bool = False) -> MCPServer:
-    server: MCPServer = MCPServer(name="bulwark", instructions=INSTRUCTIONS)
+def build(api: SekurovaApi, who: Identity, *, allow_scans: bool = False) -> MCPServer:
+    server: MCPServer = MCPServer(name="sekurova", instructions=INSTRUCTIONS)
 
     async def list_issues(
         query: str = "", limit: int = 20, after: str | None = None

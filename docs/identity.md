@@ -1,6 +1,6 @@
 # Sign-in, people and access
 
-People sign in to Bulwark with your organization's identity provider (OIDC or SAML), are added and
+People sign in to Sekurova with your organization's identity provider (OIDC or SAML), are added and
 removed by it over SCIM, and have a role in the organization, with higher roles on some business
 units or projects when they need them. Scripts and CI use API tokens. Design and reasoning:
 [ADR-0058](adr/0058-identity-sso-scim-roles.md).
@@ -28,26 +28,26 @@ Before anyone can sign in, make the first admin on the server. With Docker Compo
 in the `api` container, which can reach the database:
 
 ```bash
-docker compose exec api bulwark users add --org-id 00000000-0000-0000-0000-000000000000 \
+docker compose exec api sekurova users add --org-id 00000000-0000-0000-0000-000000000000 \
   --email you@example.com --role admin
 ```
 
 `00000000-0000-0000-0000-000000000000` is the organization a new install starts with. Elsewhere, run
-`bulwark users add` wherever `BULWARK_DATABASE_URL` reaches the database.
+`sekurova users add` wherever `SEKUROVA_DATABASE_URL` reaches the database.
 
 They then sign in with your identity provider and set up everything else in the app. (The server's
-shared `BULWARK_API_TOKEN` can do all of this too.)
+shared `SEKUROVA_API_TOKEN` can do all of this too.)
 
 ## Server settings
 
 | Variable | What |
 |---|---|
-| `BULWARK_PUBLIC_URL` | the web app's address, where a finished sign-in lands (e.g. `https://bulwark.example.com`) |
-| `BULWARK_API_PUBLIC_URL` | the API's address, which identity providers call back (e.g. `https://api.bulwark.example.com`) |
-| `BULWARK_CORS_ORIGINS` | the web app's origin, exactly; sign-in cookies need it |
-| `BULWARK_SESSION_COOKIE_SECURE` | `true` (default). Set `false` only for plain-HTTP local development |
-| `BULWARK_RATE_LIMIT_PER_MINUTE` | requests a minute per token, session, or address without either (default `600`; `0` is off). See [Rate limits](#rate-limits) |
-| `BULWARK_RATE_LIMIT_AUTH_FAILURES` | bad credentials from one address in ten minutes before it may use only credentials that already worked (default `30`; `0` is off) |
+| `SEKUROVA_PUBLIC_URL` | the web app's address, where a finished sign-in lands (e.g. `https://sekurova.example.com`) |
+| `SEKUROVA_API_PUBLIC_URL` | the API's address, which identity providers call back (e.g. `https://api.sekurova.example.com`) |
+| `SEKUROVA_CORS_ORIGINS` | the web app's origin, exactly; sign-in cookies need it |
+| `SEKUROVA_SESSION_COOKIE_SECURE` | `true` (default). Set `false` only for plain-HTTP local development |
+| `SEKUROVA_RATE_LIMIT_PER_MINUTE` | requests a minute per token, session, or address without either (default `600`; `0` is off). See [Rate limits](#rate-limits) |
+| `SEKUROVA_RATE_LIMIT_AUTH_FAILURES` | bad credentials from one address in ten minutes before it may use only credentials that already worked (default `30`; `0` is off) |
 
 Postgres 16 or later is needed (migration 0048).
 
@@ -55,11 +55,11 @@ Postgres 16 or later is needed (migration 0048).
 
 The API counts requests in Redis, so every API process shares one count.
 
-- **Per caller.** A token or session cookie may make `BULWARK_RATE_LIMIT_PER_MINUTE` requests a minute.
+- **Per caller.** A token or session cookie may make `SEKUROVA_RATE_LIMIT_PER_MINUTE` requests a minute.
   A request with neither counts against the client's address. Over the limit the API answers `429` with
   `Retry-After` (the seconds left in the minute). `/healthz` and WebSockets are not counted.
 - **Bad credentials.** Each `401` to a request that carried a token or cookie counts against the client's
-  address. Past `BULWARK_RATE_LIMIT_AUTH_FAILURES` in ten minutes, that address may still use any
+  address. Past `SEKUROVA_RATE_LIMIT_AUTH_FAILURES` in ten minutes, that address may still use any
   credential the API accepted in the last hour, and a session it has just issued, but any other is
   answered `429` until the ten minutes are out. People already signed in behind the same NAT or proxy are
   not locked out by someone guessing next to them.
@@ -68,13 +68,13 @@ Behind a reverse proxy, the API sees the proxy's address unless uvicorn is told 
 `FORWARDED_ALLOW_IPS` to the proxy's address (in `.env` for Compose, `api.forwardedAllowIps` in Helm),
 and it reads `X-Forwarded-For`. If Redis cannot be reached, requests are not limited, and the API logs a
 warning at most once a minute. Load tests that run one token flat out (`k6/`) need
-`BULWARK_RATE_LIMIT_PER_MINUTE=0`.
+`SEKUROVA_RATE_LIMIT_PER_MINUTE=0`.
 
 ## Single sign-on with OIDC
 
 In **Settings → Sign-in and provisioning**, choose **Add an OIDC provider** and give its issuer, the
-client id and secret your provider gave Bulwark, and the email domains it signs in. Give the
-provider the **redirect URI** the screen shows. Bulwark reads the provider's own description when
+client id and secret your provider gave Sekurova, and the email domains it signs in. Give the
+provider the **redirect URI** the screen shows. Sekurova reads the provider's own description when
 you save, and refuses one that names a different issuer.
 
 | Provider | Issuer | Notes |
@@ -100,23 +100,23 @@ At Google (Google Cloud console, with your own Google account):
 
 1. **APIs & Services → OAuth consent screen**: user type **External**; the scopes `openid`, `email`
    and `profile` need no review. While it is **Testing**, only the test users you list can sign in;
-   choose **Publish app** to let any Google account through to Bulwark's own check.
+   choose **Publish app** to let any Google account through to Sekurova's own check.
 2. **Credentials → Create credentials → OAuth client ID**: type **Web application**; under
-   **Authorized redirect URIs** add the redirect URI the Bulwark screen shows
+   **Authorized redirect URIs** add the redirect URI the Sekurova screen shows
    (`http://localhost:8000/auth/oidc/callback` locally: Google accepts plain HTTP for `localhost`).
-3. In Bulwark: **Add an OIDC provider**, issuer `https://accounts.google.com`, the client ID and
+3. In Sekurova: **Add an OIDC provider**, issuer `https://accounts.google.com`, the client ID and
    secret Google showed, email domains `*`.
 
 ## Single sign-on with SAML
 
 Choose **Add a SAML provider** and paste your provider's metadata (or its entity ID, sign-in URL and
-signing certificate). Give your provider Bulwark's **entity ID** and **assertion consumer service
+signing certificate). Give your provider Sekurova's **entity ID** and **assertion consumer service
 URL** from the screen, or our metadata at the entity ID's address. Your provider must **sign its
-assertions**: Bulwark refuses unsigned ones, and responses it did not ask for.
+assertions**: Sekurova refuses unsigned ones, and responses it did not ask for.
 
 ## Who is who
 
-The first time someone signs in, Bulwark remembers the provider's stable id for them. After that,
+The first time someone signs in, Sekurova remembers the provider's stable id for them. After that,
 that id decides who they are, so another account at the provider with the same email cannot become
 them. Their email must be in one of the provider's domains. If **A first sign-in creates the
 account** is off, only people already added (by an admin or by SCIM) can sign in.

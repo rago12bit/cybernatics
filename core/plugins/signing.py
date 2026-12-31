@@ -1,14 +1,14 @@
 """Keyless (Fulcio/Rekor) Sigstore verification for third-party plugin images (Week 51 task 1).
 
-`core/attest/cosign.py` already wraps cosign for Bulwark's own artifacts, but entirely offline and
-key-based: Bulwark holds a private key, and `--network=none` is correct there because nothing about
-verifying your own signature needs the internet. A plugin publisher is a stranger, not a key Bulwark
-holds -- there is nothing to hand them, and nothing to pin in advance. Keyless signing proves
-identity through a short-lived certificate Fulcio issues after an OIDC login (e.g. a GitHub Actions
-job's own ambient token) and records in the public Rekor transparency log; verifying it genuinely
-needs the network, to fetch Sigstore's root of trust and query that log. This is the one place in
-the codebase a cosign container runs with network access, which is why it is kept in its own module
-rather than folded into core/attest/cosign.py's otherwise-offline one.
+`core/attest/cosign.py` already wraps cosign for Sekurova's own artifacts, but entirely offline and
+key-based: Sekurova holds a private key, and `--network=none` is correct there because nothing about
+verifying your own signature needs the internet. A plugin publisher is a stranger, not a key
+Sekurova holds -- there is nothing to hand them, and nothing to pin in advance. Keyless signing
+proves identity through a short-lived certificate Fulcio issues after an OIDC login (e.g. a GitHub
+Actions job's own ambient token) and records in the public Rekor transparency log; verifying it
+genuinely needs the network, to fetch Sigstore's root of trust and query that log. This is
+the one place in the codebase a cosign container runs with network access, which is why it is kept
+in its own module rather than folded into core/attest/cosign.py's otherwise-offline one.
 """
 
 from __future__ import annotations

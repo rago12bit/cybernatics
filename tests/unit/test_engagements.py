@@ -21,7 +21,7 @@ from tests.unit.test_api_ingest import (
 from tests.unit.test_manual_findings import finding_body
 from tests.unit.test_risk_acceptance import token
 
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 
 
 def create(env: Env, **over: Any) -> dict[str, Any]:

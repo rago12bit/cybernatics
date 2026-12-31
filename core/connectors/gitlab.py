@@ -23,7 +23,7 @@ from core.imports.parsers.base import ParseContext
 from core.imports.parsers.gitlab import vulnerability_finding
 
 QUERY = """
-query BulwarkVulnerabilities($fullPath: ID!, $after: String, $first: Int!) {
+query SekurovaVulnerabilities($fullPath: ID!, $after: String, $first: Int!) {
   project(fullPath: $fullPath) {
     id
     vulnerabilities(state: [DETECTED, CONFIRMED], first: $first, after: $after) {
@@ -127,7 +127,7 @@ def fetch(transport: Transport, base_url: str, token: str, full_path: str) -> Fe
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "User-Agent": "bulwark-connector",
+        "User-Agent": "sekurova-connector",
     }
     out = Fetched([], 0)
     ctx = ParseContext()

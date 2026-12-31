@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { cweUrl, escapeMd, hoverMarkdown } from "../src/hover";
 import { atLeast } from "../src/mapping";
-import type { BulwarkFinding } from "../src/types";
+import type { SekurovaFinding } from "../src/types";
 
-const f = (o: Partial<BulwarkFinding> = {}): BulwarkFinding => ({
+const f = (o: Partial<SekurovaFinding> = {}): SekurovaFinding => ({
   id: "1", title: "SQL injection", path: "a.py", startLine: 1, endLine: 1, severity: "HIGH", category: "sast", riskScore: 80,
   rule: "r", cwe: ["CWE-89"], owasp: ["A03:2021"], tools: ["semgrep", "bandit"], description: "User input reaches a query.",
   riskFactors: ["High severity", "Flagged by 2 scanners"], references: ["https://example.com/x"], remediationSummary: "Use parameters.",

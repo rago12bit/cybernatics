@@ -1,7 +1,7 @@
 """A deduplication change against REAL Postgres as the non-superuser worker role under Row-Level
 Security (Week 58, ADR-0042): merging and splitting Issues satisfies the foreign keys and the
 (project, category, fingerprint) uniqueness, and another org can neither preview nor apply a change
-to a project it does not own. Needs `BULWARK_RLS_TEST_DATABASE_URL`."""
+to a project it does not own. Needs `SEKUROVA_RLS_TEST_DATABASE_URL`."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from tests.unit.test_dedup_strategies import code
 
 
 def _url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _ready() -> bool:
@@ -37,7 +37,7 @@ def _ready() -> bool:
         return False
 
 
-pytestmark = pytest.mark.skipif(not _ready(), reason="BULWARK_RLS_TEST_DATABASE_URL not reachable")
+pytestmark = pytest.mark.skipif(not _ready(), reason="SEKUROVA_RLS_TEST_DATABASE_URL not reachable")
 
 
 @pytest.fixture

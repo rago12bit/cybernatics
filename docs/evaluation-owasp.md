@@ -1,6 +1,6 @@
 # Evaluation: OWASP Benchmark v1.2beta
 
-How well do Bulwark's scanners find real vulnerabilities in a labelled corpus, and how often do they cry wolf?
+How well do Sekurova's scanners find real vulnerabilities in a labelled corpus, and how often do they cry wolf?
 This is the first measurement of *correctness* (the deduplication benchmark measures only duplicate reduction).
 
 **Headline (Semgrep, the only scanner here that analyses Java):** it finds **88%** of the real vulnerabilities and
@@ -17,8 +17,8 @@ pattern-shaped weaknesses and weak on data-flow ones (below).
   time by `python -m benchmarks.owasp.run fetch` (about 150 MB), never committed here.
 - **What was scanned:** only the 2,740 `.java` test files and `pom.xml` (the repository also ships other tools'
   reference results, which must not be seen by the scanners).
-- **How each tool was run:** through Bulwark's own runner, in its sandbox, one tool at a time (so findings are not
-  merged across tools), with each finding's CWE enriched by Bulwark's taxonomy. Findings outside the test files are
+- **How each tool was run:** through Sekurova's own runner, in its sandbox, one tool at a time (so findings are not
+  merged across tools), with each finding's CWE enriched by Sekurova's taxonomy. Findings outside the test files are
   counted but not scored.
 - **Scoring per test case:** *predicted positive* means the tool reported that weakness in that file. TP, FP, TN, FN
   follow. **Recall** = TP / real; **false-positive rate** = FP / fake; **precision** = TP / flagged; **F1**; and the

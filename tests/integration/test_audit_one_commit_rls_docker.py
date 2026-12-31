@@ -2,7 +2,7 @@
 Postgres as `bulwark_worker`: another writer taking the chain's next `seq` first makes the block
 chain its entries again on the new tip, and the ledger still verifies; and Row-Level Security still
 holds inside the savepoints each action runs in, which no longer re-apply the org (they are inside a
-transaction that already did). Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head)."""
+transaction that already did). Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head)."""
 
 from __future__ import annotations
 

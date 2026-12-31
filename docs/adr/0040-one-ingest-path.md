@@ -6,10 +6,10 @@ Amends [ADR-0039](0039-portfolio-engagement-hierarchy.md) on what a "Test" is.
 
 ## Context
 
-Everything through v2 enters the system one way: a Bulwark scan runs, produces a complete snapshot of
+Everything through v2 enters the system one way: a Sekurova scan runs, produces a complete snapshot of
 one asset, and `core.issues.sync` compares that snapshot against the asset's Issues. v3 has to
 accept findings from sources that are not that: a penetration tester's Nessus export, a CycloneDX
-file, a SARIF file from a tool Bulwark does not run, a report uploaded last quarter. The plan's rule
+file, a SARIF file from a tool Sekurova does not run, a report uploaded last quarter. The plan's rule
 (§39.3, §41, C12) is one code path for matching, closing and reopening, so "one place to get it
 right" -- and §42.1 spells the semantics out: import is reimport with an empty history; the same
 file into the same Test twice is a no-op; `close_missing` is scoped to the Test by default; the four
@@ -99,7 +99,7 @@ plan's wording:
 - **A parser yields canonical `Finding`s, not a separate `RawOccurrence` type.** A second
   intermediate type would need its own mapping into `Finding` and so a second place that mapping can
   drift. SARIF results go through `core.sarif.result_to_finding`, the function native scans already
-  use, so an uploaded Semgrep SARIF and a Semgrep run Bulwark did itself cannot disagree.
+  use, so an uploaded Semgrep SARIF and a Semgrep run Sekurova did itself cannot disagree.
 - **A parse that did not reach the end of the file is an error, never a smaller report.** Reimport
   closes what a file no longer lists, so a truncated or half-parsed file would read as "everything
   was fixed." `parse` never raises on bad input; it records `ctx.error`, and `ParseResult.complete`

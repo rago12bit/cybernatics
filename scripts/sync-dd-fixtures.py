@@ -62,7 +62,7 @@ TOOLS: dict[str, dict[str, Any]] = {
     },
     "burp": {"test": "test_burp_parser.py", "dir": "burp"},
     "nessus": {"test": "test_tenable_parser.py", "dir": "tenable/nessus"},
-    # DefectDojo has two OpenVAS parsers; Bulwark ports the current one ("v2"), so only its tests
+    # DefectDojo has two OpenVAS parsers; Sekurova ports the current one ("v2"), so only its tests
     # are expectations. The older layout's sample files are still vendored and parsed.
     "openvas": {
         "test": "test_openvas_parser.py",

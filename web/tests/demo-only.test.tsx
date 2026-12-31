@@ -42,7 +42,7 @@ describe("public sample build (NEXT_PUBLIC_DEMO_ONLY=1)", () => {
 describe("public links are opt-in and validated", () => {
   it("accepts https repo links and mailto contacts, rejects everything else", async () => {
     const { safePublicLink } = await import("../lib/site");
-    expect(safePublicLink("https://example.com/me/bulwark", false)).toBe("https://example.com/me/bulwark");
+    expect(safePublicLink("https://example.com/me/sekurova", false)).toBe("https://example.com/me/sekurova");
     expect(safePublicLink("mailto:someone@example.com", true)).toBe("mailto:someone@example.com");
     for (const bad of ["", undefined, "javascript:alert(1)", "http://example.com", "https://u:p@example.com", "data:text/html,x", "not a url"]) {
       expect(safePublicLink(bad, true)).toBeNull();
@@ -58,10 +58,10 @@ describe("public links are opt-in and validated", () => {
   });
 
   it("shows them, as external links, when configured", async () => {
-    vi.stubEnv("NEXT_PUBLIC_REPO_URL", "https://example.com/me/bulwark");
+    vi.stubEnv("NEXT_PUBLIC_REPO_URL", "https://example.com/me/sekurova");
     vi.stubEnv("NEXT_PUBLIC_CONTACT_URL", "mailto:me@example.com");
     const html = await markup("1");
-    expect(html).toContain('href="https://example.com/me/bulwark"');
+    expect(html).toContain('href="https://example.com/me/sekurova"');
     expect(html).toContain('href="mailto:me@example.com"');
     expect(html).toContain('rel="noopener noreferrer"');
   });

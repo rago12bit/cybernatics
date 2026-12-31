@@ -298,7 +298,7 @@ def test_the_shared_token_and_old_tokens_work_as_before(env: Env) -> None:
     assert env.client.get("/v2/me/tokens", headers=old).status_code == 409
     # Accounts are per organization.
     Person(env, "x@example.com", "admin", org_id=OTHER_ORG)
-    other_org = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+    other_org = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
     assert [u["email"] for u in env.client.get("/v2/users", headers=other_org).json()] == [
         "x@example.com"
     ]

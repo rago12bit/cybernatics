@@ -20,7 +20,7 @@ export async function collectAll(
 /** A self-describing JSON export: enough context to interpret the findings without the app. */
 export function exportPayload(scan: ScanView, findings: Finding[], q: FindingsQuery) {
   return {
-    generated_by: "Bulwark",
+    generated_by: "Sekurova",
     exported_at: new Date().toISOString(),
     scan: {
       id: scan.id,
@@ -39,7 +39,7 @@ export function exportPayload(scan: ScanView, findings: Finding[], q: FindingsQu
 
 export function exportFilename(scan: ScanView): string {
   const slug = scan.source_label.replace(/^https?:\/\//, "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "scan";
-  return `bulwark-${slug}-findings.json`;
+  return `sekurova-${slug}-findings.json`;
 }
 
 /** Trigger a browser download of a Blob. The object URL is revoked after the download has started. */

@@ -1,7 +1,7 @@
 """Manual findings and evidence under REAL Row-Level Security (migration 0031, Week 59, ADR-0044):
 another org cannot read a finding or its evidence, and undoing the import that recorded a finding
 takes the finding and its evidence with it (the foreign-key cascade SQLite tests cannot exercise).
-Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
+Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
 
 from __future__ import annotations
 

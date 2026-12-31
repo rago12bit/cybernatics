@@ -1,5 +1,5 @@
 """The ingest API (Week 54 task 7, plan §42.1, ADR-0040): one endpoint for everything that is not a
-scan Bulwark ran, with reimport semantics.
+scan Sekurova ran, with reimport semantics.
 
     POST /v2/ingest              upload a report; 202 and a worker does the rest
     GET  /v2/imports/{id}        status, the four counts, warnings, or why it failed

@@ -91,7 +91,7 @@ describe("axe accessibility audit", () => {
     expect(a.host.querySelector("nav a[aria-current='page']")?.textContent).toBe("Home");
     expect(a.host.textContent).not.toContain("Sign out");
     await act(async () => a.root.unmount());
-    sessionStorage.setItem("bulwark.token", "x".repeat(20));
+    sessionStorage.setItem("sekurova.token", "x".repeat(20));
     path = "/app";
     const b = await mount(<SiteHeader />);
     expect(b.host.textContent).toContain("Sign out");
@@ -137,7 +137,7 @@ describe("axe accessibility audit", () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("network down"); }));
     const err = await mount(<RecentScans />);
     await act(async () => { await Promise.resolve(); });
-    expect(err.host.querySelector("[role=alert]")?.textContent).toContain("Cannot reach the Bulwark API");
+    expect(err.host.querySelector("[role=alert]")?.textContent).toContain("Cannot reach the Sekurova API");
     expect(await violations(err.host)).toEqual([]);
   });
 

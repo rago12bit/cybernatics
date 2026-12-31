@@ -75,7 +75,7 @@ class CheckoutCache:
                 if entry is not None:
                     entry.last_used = self._clock()  # type: ignore[operator]
                     return entry.path, entry.graph
-            checkout = Path(tempfile.mkdtemp(prefix="bulwark-copilot-"))
+            checkout = Path(tempfile.mkdtemp(prefix="sekurova-copilot-"))
             try:
                 clone_repo(source_ref, checkout, ref=ref)
                 graph = analyze(checkout)

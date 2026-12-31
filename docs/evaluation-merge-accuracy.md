@@ -13,7 +13,7 @@ results section is empty until a person has labelled the sample. Nothing below i
 
 | Question | Measure | From |
 |---|---|---|
-| When Bulwark merges reports, are they one defect? | **Merge precision**: merged groups that are one defect, of those judged | Pairs of raw reports that ended up in one finding |
+| When Sekurova merges reports, are they one defect? | **Merge precision**: merged groups that are one defect, of those judged | Pairs of raw reports that ended up in one finding |
 | Which duplicates does it leave apart? | **Missed-merge rate among look-alikes**: left-apart pairs that are one defect, of those judged | Pairs from different tools that were not merged but resemble each other |
 
 The second is not recall. Recall needs every true duplicate pair in the corpus, and that means
@@ -26,12 +26,12 @@ that do not look alike under the rule below.
 The 25 public repositories of `benchmarks/corpus/corpus.json`, each at its pinned commit: 12
 deliberately vulnerable applications and 13 ordinary projects. The five default scanners run exactly
 as in a scan, and every raw report is kept before correlation. The raw file stays outside the
-repository (`~/.cache/bulwark-benchmarks/merge-study/`) because raw reports are not redacted; the
-labelling material is redacted like any other Bulwark output.
+repository (`~/.cache/sekurova-benchmarks/merge-study/`) because raw reports are not redacted; the
+labelling material is redacted like any other Sekurova output.
 
 ## Units and strata
 
-`core.correlation.partition` gives, for each finding Bulwark returns, the raw reports behind it. A
+`core.correlation.partition` gives, for each finding Sekurova returns, the raw reports behind it. A
 finding with two or more reports is a **merged group**. Groups fall into three strata:
 
 | Stratum | A group of reports ... | Drawn |
@@ -62,7 +62,7 @@ answer key records each stratum's size, so a draw can be repeated exactly.
 
 The rater sees two reports side by side and answers one question: the same defect, different, or
 unsure. Merged pairs and look-alikes are shuffled together, left and right are assigned at random,
-and the labelling page contains nothing about what Bulwark did with a pair. The key that says so is
+and the labelling page contains nothing about what Sekurova did with a pair. The key that says so is
 a separate file, which the rater does not open until scoring.
 
 ## The codebook
@@ -83,7 +83,7 @@ a separate file, which the rater does not open until scoring.
    misconfiguration is the same. Two different misconfigurations of one resource are different.
 7. Open the source link when the reports alone do not settle it. Choose Unsure only if it still
    does not.
-8. Judge the reports, not what a tool should have done. You are not told whether Bulwark merged the
+8. Judge the reports, not what a tool should have done. You are not told whether Sekurova merged the
    pair.
 
 The codebook is fixed before labelling starts. A rule changed afterwards is recorded here with its
@@ -92,7 +92,7 @@ date, and the affected pairs are relabelled.
 ## Statistics
 
 - **Per stratum:** the rate with a 95% Wilson interval. Unsure answers are left out of the rate and
-  reported beside it, with the rate recomputed counting them against Bulwark (as wrong merges, or as
+  reported beside it, with the rate recomputed counting them against Sekurova (as wrong merges, or as
   missed ones).
 - **Pooled over the corpus:** strata weighted by their size in the corpus. A stratum labelled in
   full is known exactly for this corpus; a sampled one contributes its interval's ends.
@@ -104,7 +104,7 @@ date, and the affected pairs are relabelled.
 
 ```bash
 python -m benchmarks.merge_study collect --label v1      # needs Docker and the scanner images
-python -m benchmarks.merge_study sample ~/.cache/bulwark-benchmarks/merge-study/<date>-v1.raw.json.gz
+python -m benchmarks.merge_study sample ~/.cache/sekurova-benchmarks/merge-study/<date>-v1.raw.json.gz
 # open benchmarks/results/merge-study-<date>-v1.label.html, label, download the CSV
 python -m benchmarks.merge_study score benchmarks/results/merge-study-<date>-v1.key.json --labels <name>=<labels.csv>
 ```
@@ -125,7 +125,7 @@ Not collected yet.
 - **Look-alikes are a rule, not a census.** A duplicate reported eleven lines apart, or under two
   unrelated weaknesses three lines apart, is outside it.
 - **"The same place" is a choice.** Rule 3 counts one package version in two manifests as two
-  defects; Bulwark's dependency rule does not look at the manifest. Where that decides a label, the
+  defects; Sekurova's dependency rule does not look at the manifest. Where that decides a label, the
   rater's note says so, so those pairs can be counted apart.
 - **The corpus is half deliberately vulnerable applications.** Their merges are mostly dependency
   merges, the easy kind.

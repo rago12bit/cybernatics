@@ -10,6 +10,12 @@ from pathlib import Path
 from core.secrets.resolve import resolve_secret
 
 
+def _default_database() -> str:
+    """A local SQLite file; the one made before the rename in 3.2.0, if that is what is here."""
+    old = Path("bulwark.db").is_file() and not Path("sekurova.db").exists()
+    return "sqlite:///bulwark.db" if old else "sqlite:///sekurova.db"
+
+
 @dataclass(frozen=True)
 class Settings:
     database_url: str
@@ -33,7 +39,7 @@ class Settings:
     # The GitHub accounts (user or organization logins, lowercased) whose App installations are
     # served. Empty serves every installation, which is only right for an App registered as private
     # ("Only on this account"): a public App can be installed by anyone, and each installation
-    # becomes a Bulwark organization whose pull requests get scanned on this server.
+    # becomes a Sekurova organization whose pull requests get scanned on this server.
     github_app_allowed_accounts: frozenset[str] = frozenset()
     # Envelope encryption (Week 47, plan §22.2, ADR-0032). Both empty by default: callers that need
     # a core.secrets.openbao.OpenBaoClient construct it explicitly and get a clear error at the
@@ -86,59 +92,61 @@ class Settings:
 
     @staticmethod
     def from_env() -> Settings:
-        workdir = Path(os.environ.get("BULWARK_WORKDIR", tempfile.gettempdir())) / "bulwark-work"
+        workdir = Path(os.environ.get("SEKUROVA_WORKDIR", tempfile.gettempdir())) / "sekurova-work"
         return Settings(
-            database_url=os.environ.get("BULWARK_DATABASE_URL", "sqlite:///bulwark.db"),
-            redis_url=os.environ.get("BULWARK_REDIS_URL", "redis://localhost:6379/0"),
-            s3_endpoint=os.environ.get("BULWARK_S3_ENDPOINT") or None,
-            s3_access_key=os.environ.get("BULWARK_S3_ACCESS_KEY", ""),
-            s3_secret_key=os.environ.get("BULWARK_S3_SECRET_KEY", ""),
-            s3_bucket=os.environ.get("BULWARK_S3_BUCKET", "bulwark-artifacts"),
-            api_token=resolve_secret("BULWARK_API_TOKEN", kv_path="bulwark/api-token"),
+            database_url=os.environ.get("SEKUROVA_DATABASE_URL") or _default_database(),
+            redis_url=os.environ.get("SEKUROVA_REDIS_URL", "redis://localhost:6379/0"),
+            s3_endpoint=os.environ.get("SEKUROVA_S3_ENDPOINT") or None,
+            s3_access_key=os.environ.get("SEKUROVA_S3_ACCESS_KEY", ""),
+            s3_secret_key=os.environ.get("SEKUROVA_S3_SECRET_KEY", ""),
+            s3_bucket=os.environ.get("SEKUROVA_S3_BUCKET", "bulwark-artifacts"),
+            api_token=resolve_secret("SEKUROVA_API_TOKEN", kv_path="bulwark/api-token"),
             workdir=workdir,
             upload_dir=workdir / "uploads",
-            max_upload_bytes=int(os.environ.get("BULWARK_MAX_UPLOAD_BYTES", 100 * 1024 * 1024)),
+            max_upload_bytes=int(os.environ.get("SEKUROVA_MAX_UPLOAD_BYTES", 100 * 1024 * 1024)),
             cors_origins=tuple(
                 o.strip()
-                for o in os.environ.get("BULWARK_CORS_ORIGINS", "http://localhost:3000").split(",")
+                for o in os.environ.get("SEKUROVA_CORS_ORIGINS", "http://localhost:3000").split(",")
                 if o.strip()
             ),
-            github_app_id=os.environ.get("BULWARK_GITHUB_APP_ID", ""),
+            github_app_id=os.environ.get("SEKUROVA_GITHUB_APP_ID", ""),
             github_app_private_key=resolve_secret(
-                "BULWARK_GITHUB_APP_PRIVATE_KEY", kv_path="bulwark/github-app-private-key"
+                "SEKUROVA_GITHUB_APP_PRIVATE_KEY", kv_path="bulwark/github-app-private-key"
             ).replace("\\n", "\n"),
             github_webhook_secret=resolve_secret(
-                "BULWARK_GITHUB_WEBHOOK_SECRET", kv_path="bulwark/github-webhook-secret"
+                "SEKUROVA_GITHUB_WEBHOOK_SECRET", kv_path="bulwark/github-webhook-secret"
             ),
             github_app_allowed_accounts=frozenset(
                 a.strip().lower()
-                for a in os.environ.get("BULWARK_GITHUB_APP_ALLOWED_ACCOUNTS", "").split(",")
+                for a in os.environ.get("SEKUROVA_GITHUB_APP_ALLOWED_ACCOUNTS", "").split(",")
                 if a.strip()
             ),
-            openbao_addr=os.environ.get("BULWARK_OPENBAO_ADDR", ""),
-            openbao_token=os.environ.get("BULWARK_OPENBAO_TOKEN", ""),
+            openbao_addr=os.environ.get("SEKUROVA_OPENBAO_ADDR", ""),
+            openbao_token=os.environ.get("SEKUROVA_OPENBAO_TOKEN", ""),
             compute_cost_per_second_usd=float(
-                os.environ.get("BULWARK_COMPUTE_COST_PER_SECOND_USD", 0.0003)
+                os.environ.get("SEKUROVA_COMPUTE_COST_PER_SECOND_USD", 0.0003)
             ),
             llm_cost_per_1k_tokens_usd=(
-                float(os.environ["BULWARK_LLM_COST_PER_1K_TOKENS_USD"])
-                if "BULWARK_LLM_COST_PER_1K_TOKENS_USD" in os.environ
+                float(os.environ["SEKUROVA_LLM_COST_PER_1K_TOKENS_USD"])
+                if "SEKUROVA_LLM_COST_PER_1K_TOKENS_USD" in os.environ
                 else None
             ),
-            hosted_mode=os.environ.get("BULWARK_HOSTED_MODE", "").strip().lower()
+            hosted_mode=os.environ.get("SEKUROVA_HOSTED_MODE", "").strip().lower()
             in ("1", "true", "yes"),
-            ingest_sandbox=os.environ.get("BULWARK_INGEST_SANDBOX", "1").strip().lower()
+            ingest_sandbox=os.environ.get("SEKUROVA_INGEST_SANDBOX", "1").strip().lower()
             not in ("0", "false", "no"),
-            attachments_origin=os.environ.get("BULWARK_ATTACHMENTS_ORIGIN", "").strip().rstrip("/"),
-            risk_acceptance_max_days=_days(os.environ.get("BULWARK_RISK_ACCEPTANCE_MAX_DAYS")),
-            session_cookie_secure=os.environ.get("BULWARK_SESSION_COOKIE_SECURE", "true").lower()
+            attachments_origin=os.environ.get("SEKUROVA_ATTACHMENTS_ORIGIN", "")
+            .strip()
+            .rstrip("/"),
+            risk_acceptance_max_days=_days(os.environ.get("SEKUROVA_RISK_ACCEPTANCE_MAX_DAYS")),
+            session_cookie_secure=os.environ.get("SEKUROVA_SESSION_COOKIE_SECURE", "true").lower()
             not in ("0", "false", "no"),
-            web_url=os.environ.get("BULWARK_PUBLIC_URL", "http://localhost:3000").rstrip("/"),
-            api_public_url=os.environ.get("BULWARK_API_PUBLIC_URL", "http://localhost:8000").rstrip(
-                "/"
-            ),
-            rate_limit_per_minute=_count("BULWARK_RATE_LIMIT_PER_MINUTE", 600),
-            rate_limit_auth_failures=_count("BULWARK_RATE_LIMIT_AUTH_FAILURES", 30),
+            web_url=os.environ.get("SEKUROVA_PUBLIC_URL", "http://localhost:3000").rstrip("/"),
+            api_public_url=os.environ.get(
+                "SEKUROVA_API_PUBLIC_URL", "http://localhost:8000"
+            ).rstrip("/"),
+            rate_limit_per_minute=_count("SEKUROVA_RATE_LIMIT_PER_MINUTE", 600),
+            rate_limit_auth_failures=_count("SEKUROVA_RATE_LIMIT_AUTH_FAILURES", 30),
         )
 
 

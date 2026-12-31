@@ -5,7 +5,7 @@ import { runScan } from "./cli";
 import { newSince } from "./diff";
 import { checkoutWorktree, mergeBase } from "./git";
 import { atLeast, groupByFile, toSpecs } from "./mapping";
-import { BulwarkHover, BulwarkQuickFix, SELECTOR } from "./providers";
+import { SekurovaHover, SekurovaQuickFix, SELECTOR } from "./providers";
 import { FindingStore } from "./store";
 import type { ScanOutput } from "./types";
 
@@ -13,7 +13,7 @@ import type { ScanOutput } from "./types";
 // `activate()` time, which the lightweight test stub doesn't model. A fixed, well-known temp
 // subdirectory persists across scans (and editor restarts) on the same machine just as well for
 // what this cache is for -- speeding up repeated local scans, not per-workspace isolation.
-const CACHE_DIR = path.join(os.tmpdir(), "bulwark-vscode-cache");
+const CACHE_DIR = path.join(os.tmpdir(), "sekurova-vscode-cache");
 
 let collection: vscode.DiagnosticCollection | undefined;
 let output: vscode.OutputChannel | undefined;
@@ -32,7 +32,7 @@ function setStatus(text: string, tooltip: string): void {
 async function pickRoot(): Promise<string | undefined> {
   const folders = vscode.workspace.workspaceFolders ?? [];
   if (folders.length === 0) {
-    void vscode.window.showWarningMessage("Open a folder first: Bulwark scans a workspace folder.");
+    void vscode.window.showWarningMessage("Open a folder first: Sekurova scans a workspace folder.");
     return undefined;
   }
   if (folders.length === 1) return folders[0]?.uri.fsPath;
@@ -68,7 +68,7 @@ function render(root: string, result: ScanOutput, cfg: vscode.WorkspaceConfigura
           isNew ? `[new] ${s.message}` : s.message,
           s.level as vscode.DiagnosticSeverity,
         );
-        d.source = "Bulwark";
+        d.source = "Sekurova";
         d.code = s.code || undefined;
         return d;
       }),
@@ -83,30 +83,30 @@ function render(root: string, result: ScanOutput, cfg: vscode.WorkspaceConfigura
     below ? `${below} below the severity threshold hidden` : "",
   ].filter(Boolean);
   const countLabel = newCount === null ? `${specs.length} finding(s)` : `${specs.length} finding(s), ${newCount} new`;
-  output?.appendLine(`Bulwark: ${countLabel} shown${notes.length ? "; " + notes.join("; ") : ""}.`);
-  setStatus(`$(shield) Bulwark: ${specs.length}`, notes.join("; ") || "Scan complete");
-  void vscode.window.showInformationMessage(`Bulwark: ${countLabel}${notes.length ? ` (${notes.join("; ")})` : ""}. See the Problems panel.`);
+  output?.appendLine(`Sekurova: ${countLabel} shown${notes.length ? "; " + notes.join("; ") : ""}.`);
+  setStatus(`$(shield) Sekurova: ${specs.length}`, notes.join("; ") || "Scan complete");
+  void vscode.window.showInformationMessage(`Sekurova: ${countLabel}${notes.length ? ` (${notes.join("; ")})` : ""}. See the Problems panel.`);
   return specs.length;
 }
 
 async function withRun(body: (ctrl: AbortController) => Thenable<void>): Promise<void> {
   if (!vscode.workspace.isTrusted) {
-    void vscode.window.showWarningMessage("Bulwark does not run in an untrusted workspace.");
+    void vscode.window.showWarningMessage("Sekurova does not run in an untrusted workspace.");
     return;
   }
   if (running) {
-    void vscode.window.showInformationMessage("A Bulwark scan is already running.");
+    void vscode.window.showInformationMessage("A Sekurova scan is already running.");
     return;
   }
   const ctrl = new AbortController();
   running = ctrl;
-  setStatus("$(sync~spin) Bulwark", "Scanning…");
+  setStatus("$(sync~spin) Sekurova", "Scanning…");
   try {
     await body(ctrl);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     output?.appendLine(`Error: ${msg}`);
-    setStatus("$(shield) Bulwark: error", msg);
+    setStatus("$(shield) Sekurova: error", msg);
     void vscode.window.showErrorMessage(msg);
   } finally {
     running = undefined;
@@ -116,14 +116,14 @@ async function withRun(body: (ctrl: AbortController) => Thenable<void>): Promise
 export async function scanWorkspace(): Promise<void> {
   const root = await pickRoot();
   if (!root) return;
-  const cfg = vscode.workspace.getConfiguration("bulwark");
+  const cfg = vscode.workspace.getConfiguration("sekurova");
   await withRun((ctrl) =>
     vscode.window.withProgress(
-      { location: vscode.ProgressLocation.Notification, title: "Bulwark: scanning", cancellable: true },
+      { location: vscode.ProgressLocation.Notification, title: "Sekurova: scanning", cancellable: true },
       async (_progress, token) => {
         token.onCancellationRequested(() => ctrl.abort());
         const result = await runScan({
-          cliPath: cfg.get<string>("cliPath", "bulwark"),
+          cliPath: cfg.get<string>("cliPath", "sekurova"),
           root,
           tools: toolList(cfg.get<string[] | string>("tools")),
           timeoutMs: cfg.get<number>("timeoutSeconds", 1800) * 1000,
@@ -140,15 +140,15 @@ export async function scanWorkspace(): Promise<void> {
 export async function scanChangedSinceBase(): Promise<void> {
   const root = await pickRoot();
   if (!root) return;
-  const cfg = vscode.workspace.getConfiguration("bulwark");
+  const cfg = vscode.workspace.getConfiguration("sekurova");
   const base = cfg.get<string>("baseBranch", "main");
   await withRun((ctrl) =>
     vscode.window.withProgress(
-      { location: vscode.ProgressLocation.Notification, title: `Bulwark: scanning (new since ${base})`, cancellable: true },
+      { location: vscode.ProgressLocation.Notification, title: `Sekurova: scanning (new since ${base})`, cancellable: true },
       async (_progress, token) => {
         token.onCancellationRequested(() => ctrl.abort());
         const runOpts = {
-          cliPath: cfg.get<string>("cliPath", "bulwark"),
+          cliPath: cfg.get<string>("cliPath", "sekurova"),
           tools: toolList(cfg.get<string[] | string>("tools")),
           timeoutMs: cfg.get<number>("timeoutSeconds", 1800) * 1000,
           cacheDir: cfg.get<boolean>("cache", true) ? CACHE_DIR : undefined,
@@ -172,30 +172,30 @@ export async function scanChangedSinceBase(): Promise<void> {
 }
 
 export function activate(context: vscode.ExtensionContext): void {
-  collection = vscode.languages.createDiagnosticCollection("bulwark");
-  output = vscode.window.createOutputChannel("Bulwark");
+  collection = vscode.languages.createDiagnosticCollection("sekurova");
+  output = vscode.window.createOutputChannel("Sekurova");
   status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
-  status.command = "bulwark.scanWorkspace";
+  status.command = "sekurova.scanWorkspace";
   context.subscriptions.push(
     collection,
     output,
     status,
-    vscode.commands.registerCommand("bulwark.scanWorkspace", scanWorkspace),
-    vscode.commands.registerCommand("bulwark.scanChangedSinceBase", scanChangedSinceBase),
-    vscode.languages.registerHoverProvider(SELECTOR, new BulwarkHover(store)),
-    vscode.languages.registerCodeActionsProvider(SELECTOR, new BulwarkQuickFix(store), {
-      providedCodeActionKinds: BulwarkQuickFix.kinds,
+    vscode.commands.registerCommand("sekurova.scanWorkspace", scanWorkspace),
+    vscode.commands.registerCommand("sekurova.scanChangedSinceBase", scanChangedSinceBase),
+    vscode.languages.registerHoverProvider(SELECTOR, new SekurovaHover(store)),
+    vscode.languages.registerCodeActionsProvider(SELECTOR, new SekurovaQuickFix(store), {
+      providedCodeActionKinds: SekurovaQuickFix.kinds,
     }),
-    vscode.commands.registerCommand("bulwark.openReference", (url: unknown) => {
+    vscode.commands.registerCommand("sekurova.openReference", (url: unknown) => {
       // Only fixed-shape CWE links are ever opened, whatever a caller passes.
       if (typeof url === "string" && REFERENCE_URL.test(url)) void vscode.env.openExternal(vscode.Uri.parse(url));
     }),
-    vscode.commands.registerCommand("bulwark.clearFindings", () => {
+    vscode.commands.registerCommand("sekurova.clearFindings", () => {
       collection?.clear();
       store.clear();
-      setStatus("$(shield) Bulwark", "Findings cleared");
+      setStatus("$(shield) Sekurova", "Findings cleared");
     }),
-    vscode.commands.registerCommand("bulwark.showOutput", () => output?.show()),
+    vscode.commands.registerCommand("sekurova.showOutput", () => output?.show()),
   );
 }
 

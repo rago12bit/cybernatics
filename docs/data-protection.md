@@ -12,8 +12,8 @@ own data key, wrapped by its organization's KEK, encrypting that scan's raw tool
 written to object storage. Turning it on:
 
 ```bash
-export BULWARK_OPENBAO_ADDR=http://openbao:8200
-export BULWARK_OPENBAO_TOKEN=...
+export SEKUROVA_OPENBAO_ADDR=http://openbao:8200
+export SEKUROVA_OPENBAO_TOKEN=...
 ```
 
 Without both set, scans store raw tool output exactly as they always have -- unencrypted, the
@@ -46,14 +46,14 @@ issuance process** (cert-manager or equivalent) -- this script is dev/self-signe
 
 ## Secrets
 
-`BULWARK_GITHUB_APP_PRIVATE_KEY`, `BULWARK_GITHUB_WEBHOOK_SECRET`, `BULWARK_API_TOKEN`,
-`BULWARK_LLM_API_KEY` and `BULWARK_SECRETS_KEY` all prefer a value stored in OpenBao's KV store when one exists there, falling
+`SEKUROVA_GITHUB_APP_PRIVATE_KEY`, `SEKUROVA_GITHUB_WEBHOOK_SECRET`, `SEKUROVA_API_TOKEN`,
+`SEKUROVA_LLM_API_KEY` and `SEKUROVA_SECRETS_KEY` all prefer a value stored in OpenBao's KV store when one exists there, falling
 back to the plain environment variable otherwise -- unconditionally, so a deployment that has never
 touched OpenBao for secrets keeps working exactly as before. Move existing plaintext secrets into
-OpenBao once `BULWARK_OPENBAO_ADDR`/`BULWARK_OPENBAO_TOKEN` are set:
+OpenBao once `SEKUROVA_OPENBAO_ADDR`/`SEKUROVA_OPENBAO_TOKEN` are set:
 
 ```bash
-bulwark secrets migrate-env
+sekurova secrets migrate-env
 ```
 
 This reports which secrets it moved and which were left alone (not set in the environment). It is
@@ -63,12 +63,12 @@ the only thing that writes to OpenBao's secret store; nothing does this automati
 
 An organization's integration settings hold credentials: the Slack, Discord, Teams and outbound
 webhook URLs, the outbound webhook's signing secret, the GitHub token, the Jira API token and the
-GitHub and Jira inbound webhook secrets. With `BULWARK_SECRETS_KEY` set (64 hex characters;
+GitHub and Jira inbound webhook secrets. With `SEKUROVA_SECRETS_KEY` set (64 hex characters;
 `scripts/init-env.sh` writes one), each is stored AES-256-GCM encrypted, bound to its own column, and
 the key itself is never in the database. A database dump or backup alone does not reveal them.
 
 - **Turning it on for an existing deployment:** add the key (`openssl rand -hex 32`) to the API's
-  and the worker's environment, restart both, then run `bulwark secrets encrypt-stored` once. Values
+  and the worker's environment, restart both, then run `sekurova secrets encrypt-stored` once. Values
   saved before the key still read in the meantime.
 - **Without a key** they are stored in plain text, as before this existed, and the log says so.
 - **Keep the key:** a value that does not decrypt (key lost or changed, row tampered with) reads as
@@ -83,7 +83,7 @@ data key wrapped by the organization's OpenBao key, and never rendered in the ap
 only through a link signed for one file and one organization, valid for five minutes, served as
 `application/octet-stream` with `Content-Disposition: attachment`, `nosniff` and a sandboxing CSP.
 
-Set `BULWARK_ATTACHMENTS_ORIGIN` to a separate host routed to the API (Helm:
+Set `SEKUROVA_ATTACHMENTS_ORIGIN` to a separate host routed to the API (Helm:
 `api.attachmentsOrigin`) so that a captured HTML or SVG file, if someone opens it anyway, lands on
 a host with no cookies, no token and no API behind it (threat T24, [ADR-0048](adr/0048-engagements-retests-collaboration.md)):
 
@@ -102,11 +102,11 @@ people (`assets.owner`, the same `token:<prefix>` an Issue's assignee is), shown
 views and audit-logged when it changes. The advisory data itself (OSV, CISA KEV, NVD) is public and
 shared by every organization; what it means for one organization (`advisory_impacts`,
 `advisory_states`) is under forced RLS. Fetching advisories sends nothing about an organization's
-packages anywhere: matching happens inside Bulwark.
+packages anywhere: matching happens inside Sekurova.
 
 ## VEX, compliance statuses and evidence packs
 
-Since Week 69 (ADR-0053) Bulwark keeps, per organization and under forced RLS: what each project's Go
+Since Week 69 (ADR-0053) Sekurova keeps, per organization and under forced RLS: what each project's Go
 code imports and calls (`code_usage`: package paths, function and method names with a file and line,
 never source text), VEX statements with their evidence and who decided them, a person's status for
 ASVS requirements with a note and links, and generated evidence packs (the zip, including the PDF
@@ -116,13 +116,13 @@ Audit entries now record their organization (`audit_entries.org_id`) inside thei
 
 ## Email addresses and notifications
 
-Since Week 66 (ADR-0050) Bulwark stores one piece of personal contact data: the email address a
+Since Week 66 (ADR-0050) Sekurova stores one piece of personal contact data: the email address a
 person gives in their notification settings, in `notification_prefs` under the same forced RLS as
 every per-organization table. Only that person sets or clears it; the audit log records that it
 changed, never the address. Notifications themselves (`notifications`) hold the one-line title and
 a short excerpt of what happened -- a note's first 600 characters, for example -- and are kept with
 the organization's other data.
 
-Mail goes only to the operator's own SMTP server (`BULWARK_SMTP_*`), as plain text. Nothing is
+Mail goes only to the operator's own SMTP server (`SEKUROVA_SMTP_*`), as plain text. Nothing is
 emailed when no server is configured, and items waiting for a digest are then marked skipped rather
 than kept.

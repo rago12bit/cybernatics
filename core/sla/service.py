@@ -319,7 +319,7 @@ def message(project: str, crossings: list[Crossing], now: datetime | None = None
         parts.append(f"{len(breached)} breached")
     if soon:
         parts.append(f"{len(soon)} due soon")
-    lines = [f"⏰ Bulwark SLA for *{project}*: {', '.join(parts)}."]
+    lines = [f"⏰ Sekurova SLA for *{project}*: {', '.join(parts)}."]
     for c in sorted(crossings, key=lambda c: c.due_at)[:5]:
         when = _relative(c.due_at, now)
         lines.append(f"• {c.severity.title()}: {c.title[:120]} -- {when}")

@@ -79,7 +79,7 @@ export function fromRego(condition: string): Row[] | null {
 
 export function moduleFor(condition: string): string {
   const body = condition.trim() ? condition.split("\n").map((l) => `  ${l}`.trimEnd()).join("\n") : "  true";
-  return `package bulwark.rule\n\nimport rego.v1\n\ndefault match := false\n\nmatch if {\n${body}\n}`;
+  return `package sekurova.rule\n\nimport rego.v1\n\ndefault match := false\n\nmatch if {\n${body}\n}`;
 }
 
 const EMPTY: RuleInput = { name: "", trigger: "issue.created", trigger_params: {}, condition: "", actions: [{ type: "tag", tags: [] }], confirm_over: 25, enabled: true };
@@ -326,7 +326,7 @@ export function RuleEditor({ ruleId, templateKey }: { ruleId?: string; templateK
         )}
         {showRego && (
           <div className="ds-ed-rego">
-            <pre aria-hidden="true" className="ds-ed-rego-frame">{"package bulwark.rule\n\nimport rego.v1\n\nmatch if {"}</pre>
+            <pre aria-hidden="true" className="ds-ed-rego-frame">{"package sekurova.rule\n\nimport rego.v1\n\nmatch if {"}</pre>
             <label htmlFor={`${fid}-rego`} className="ds-ed-sub">Condition lines (Rego; all must hold)</label>
             <textarea id={`${fid}-rego`} rows={6} spellCheck={false} value={regoText} aria-invalid={!!fieldError("condition")}
                       onChange={(e) => { setRegoText(e.target.value); setRows(null); setDry(null); }} />

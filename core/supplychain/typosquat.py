@@ -1,6 +1,6 @@
 """Typosquat detection (plan §20.5): flag a dependency whose name looks like a typo of a top
 package in its ecosystem ("possible typosquat of requests"). This is a genuinely new detection --
-nothing else in Bulwark looks at a package's *name* on its own -- not an enrichment of an existing
+nothing else in Sekurova looks at a package's *name* on its own -- not an enrichment of an existing
 finding, so it produces new `Finding`s directly from an SBOM's packages.
 
 What counts as a typo: one inserted, dropped, changed or swapped character when both names are at

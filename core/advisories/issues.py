@@ -55,8 +55,8 @@ from core.tickets import sync as tickets
 
 log = logging.getLogger(__name__)
 TEST_NAME = "Advisories"
-PARSER = "bulwark-advisories"
-TOOL = "bulwark-advisories"
+PARSER = "sekurova-advisories"
+TOOL = "sekurova-advisories"
 
 
 @dataclass

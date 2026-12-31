@@ -1,4 +1,4 @@
-"""The MCP server's only way to Bulwark's data: the REST API, as the token's holder (plan §50).
+"""The MCP server's only way to Sekurova's data: the REST API, as the token's holder (plan §50).
 
 The server holds no database credentials and decides nothing about access itself. Every call
 carries the token it was started with, so the API's own checks apply unchanged: the token's
@@ -41,7 +41,7 @@ def check_id(value: str, what: str) -> str:
     return quote(value, safe="")
 
 
-class BulwarkApi:
+class SekurovaApi:
     def __init__(
         self, base_url: str, token: str, transport: httpx.AsyncBaseTransport | None = None
     ):
@@ -50,10 +50,10 @@ class BulwarkApi:
             raise ApiError(f"not an http(s) URL: {base_url!r}")
         if parts.scheme == "http" and parts.hostname not in ("localhost", "127.0.0.1", "::1"):
             # The token would cross the network in clear text.
-            raise ApiError("use https for a Bulwark API that is not on this machine")
+            raise ApiError("use https for a Sekurova API that is not on this machine")
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/"),
-            headers={"Authorization": f"Bearer {token}", "User-Agent": "bulwark-mcp"},
+            headers={"Authorization": f"Bearer {token}", "User-Agent": "sekurova-mcp"},
             timeout=TIMEOUT_S,
             follow_redirects=False,  # a redirect could carry the token somewhere else
             transport=transport,
@@ -66,7 +66,7 @@ class BulwarkApi:
         try:
             resp = await self._client.request(method, path, **kw)
         except httpx.HTTPError as exc:
-            raise ApiError(f"could not reach the Bulwark API ({type(exc).__name__})") from exc
+            raise ApiError(f"could not reach the Sekurova API ({type(exc).__name__})") from exc
         if resp.status_code < 300:
             return resp.json() if resp.content else None
         raise ApiError(_refusal(resp))
@@ -75,7 +75,7 @@ class BulwarkApi:
         """A request whose answer must be a JSON object, as every endpoint the tools use returns."""
         body = await self.request(method, path, **kw)
         if not isinstance(body, dict):
-            raise ApiError("the Bulwark API gave an answer this server does not understand")
+            raise ApiError("the Sekurova API gave an answer this server does not understand")
         return body
 
     async def whoami(self) -> Identity:
@@ -110,4 +110,4 @@ def _refusal(resp: httpx.Response) -> str:
         return f"the request was not valid{reason}"
     if resp.status_code == 429:
         return f"too many requests; try again later{reason}"
-    return f"the Bulwark API answered HTTP {resp.status_code}{reason}"
+    return f"the Sekurova API answered HTTP {resp.status_code}{reason}"

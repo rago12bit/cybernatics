@@ -7,7 +7,7 @@ Status: Accepted (2026-10-04), Week 57 (plan §22.4, §42.2). Amends
 ## Context
 
 Week 57 ports the first DAST and network parsers (ZAP, Nuclei, then Burp, Nessus, OpenVAS) from
-DefectDojo. Feeding a real ZAP report to the import path showed that Bulwark's identity rules,
+DefectDojo. Feeding a real ZAP report to the import path showed that Sekurova's identity rules,
 written for source code, were wrong for findings with no file, no line and no snippet -- and had
 been wrong for the native DAST campaigns (Week 49) all along, because nothing had put more than a
 handful of alerts through them. Three independent mechanisms each got it wrong:
@@ -37,7 +37,7 @@ A DAST or network finding's **place is its identity**, and it is carried explici
   obvious rule (same route and CWE) is wrong as soon as one tool reports two weaknesses with a CWE in
   common. The existing SAST-to-DAST confirmation (`core.dast.correlate`) is separate and unchanged.
 - **The fingerprint of a DAST finding** is `dast | CWE | host | route | rule ids`. Tool names are
-  deliberately not in it: ZAP run by Bulwark and a ZAP report uploaded later are one defect.
+  deliberately not in it: ZAP run by Sekurova and a ZAP report uploaded later are one defect.
 - **`fallback_key` is `None` for DAST**, as it already was for SCA: the primary fingerprint is
   already location-independent in the only sense that applies.
 - **One Finding per instance (per URL or per host/port), not one per alert.** DefectDojo folds a

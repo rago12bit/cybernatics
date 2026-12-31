@@ -100,7 +100,7 @@ export function NotificationSettings() {
               <div className="ds-ed-row">
                 <label htmlFor={`${fid}-email`}>Email address</label>
                 <input id={`${fid}-email`} type="email" value={mine.email} onChange={(e) => mine.setEmail(e.target.value)} placeholder="you@example.com" />
-                {!mine.view.email_available && <p className="ds-au-meta">No mail server is set up on this Bulwark (BULWARK_SMTP_HOST), so nothing is emailed yet.</p>}
+                {!mine.view.email_available && <p className="ds-au-meta">No mail server is set up on this Sekurova (SEKUROVA_SMTP_HOST), so nothing is emailed yet.</p>}
               </div>
               <div className="ds-ed-row">
                 <label htmlFor={`${fid}-hour`}>Daily digest at (UTC)</label>

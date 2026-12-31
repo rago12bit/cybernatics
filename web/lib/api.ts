@@ -10,7 +10,7 @@ import type { BulkAction, BulkParams, BulkPreview, BulkResult, IssuePage, SavedV
 import type { Block, NewLink, Report as ReportT, ReportLink as ReportLinkT, ReportRun as ReportRunT, ReportTemplate, Schedule } from "./reports";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
-const TOKEN_KEY = "bulwark.token";
+const TOKEN_KEY = "sekurova.token";
 
 export class ApiError extends Error {
   /** `data` is the structured error body when the API sent one (e.g. the candidate formats when a
@@ -51,7 +51,7 @@ export function errorMessage(status: number, body: unknown): string {
   return status >= 500 ? "The server ran into a problem. Try again in a moment." : `The request failed (HTTP ${status}).`;
 }
 
-const AUTH_EVENT = "bulwark:auth";
+const AUTH_EVENT = "sekurova:auth";
 const notifyAuth = () => {
   try {
     window.dispatchEvent(new Event(AUTH_EVENT));
@@ -141,13 +141,13 @@ async function request<T>(path: string, init: RequestInit = {}, token = getToken
   if (token) headers.set("Authorization", `Bearer ${token}`);
   else if (UNSAFE.has((init.method ?? "GET").toUpperCase())) {
     const s = session ?? (await getSession());
-    if (s) headers.set("X-Bulwark-CSRF", s.csrf);
+    if (s) headers.set("X-Sekurova-CSRF", s.csrf);
   }
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, { ...init, headers, credentials: "include" });
   } catch {
-    throw new ApiError(0, `Cannot reach the Bulwark API at ${API_URL}. Is it running?`);
+    throw new ApiError(0, `Cannot reach the Sekurova API at ${API_URL}. Is it running?`);
   }
   if (!res.ok) {
     let body: unknown = null;
@@ -202,7 +202,7 @@ export async function fetchReport(id: string, format: ReportFormat): Promise<Blo
       headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: "include",
     });
   } catch {
-    throw new ApiError(0, `Cannot reach the Bulwark API at ${API_URL}. Is it running?`);
+    throw new ApiError(0, `Cannot reach the Sekurova API at ${API_URL}. Is it running?`);
   }
   if (!res.ok) {
     let body: unknown = null;
@@ -874,7 +874,7 @@ async function download(path: string, fallbackName: string, failure: string): Pr
   try {
     res = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: "include" });
   } catch {
-    throw new ApiError(0, `Cannot reach the Bulwark API at ${API_URL}. Is it running?`);
+    throw new ApiError(0, `Cannot reach the Sekurova API at ${API_URL}. Is it running?`);
   }
   if (!res.ok) throw new ApiError(res.status, failure);
   const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? fallbackName;

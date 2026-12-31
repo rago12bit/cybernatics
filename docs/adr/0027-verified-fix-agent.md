@@ -45,7 +45,7 @@ checked against a real local Temporal server (`temporal server start-dev`, then
 
 `docker-compose.yml` gets `temporal`/`temporal-ui`/`fixagent-worker`, all behind a new
 `--profile fixagent`, pointing Temporal's own Postgres storage at the SAME Postgres instance
-`bulwark` already runs (separate databases, auto-created) rather than a second Postgres container.
+`sekurova` already runs (separate databases, auto-created) rather than a second Postgres container.
 
 ### The five allowlisted tools: four are real, one is deliberately not a tool
 

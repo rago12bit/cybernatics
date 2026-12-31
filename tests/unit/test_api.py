@@ -53,7 +53,7 @@ def env(sessions: sessionmaker[Session], tmp_path: Path, monkeypatch: pytest.Mon
 def test_refuses_to_start_without_a_strong_token(sessions: sessionmaker[Session]) -> None:
     base = Settings.from_env()
     weak = Settings(**{**base.__dict__, "api_token": "short"})
-    with pytest.raises(RuntimeError, match="BULWARK_API_TOKEN"):
+    with pytest.raises(RuntimeError, match="SEKUROVA_API_TOKEN"):
         create_app(AppState(weak, sessions, lambda _sid, _org: None, FakeSubscriber()))
 
 
@@ -137,11 +137,11 @@ def test_scan_lookup_404s(env) -> None:  # type: ignore[no-untyped-def]
 
 
 def test_a_scan_is_invisible_to_a_different_org_header(env) -> None:  # type: ignore[no-untyped-def]
-    """ADR-0013: `X-Bulwark-Org` selects a scope on top of the (still shared) bearer token. A scan
+    """ADR-0013: `X-Sekurova-Org` selects a scope on top of the (still shared) bearer token. A scan
     created under one org is a plain 404 for a different org -- never a 403, which would itself leak
     that the scan exists."""
     client = env[0]
-    org_a, org_b = {**AUTH, "X-Bulwark-Org": "org-a"}, {**AUTH, "X-Bulwark-Org": "org-b"}
+    org_a, org_b = {**AUTH, "X-Sekurova-Org": "org-a"}, {**AUTH, "X-Sekurova-Org": "org-b"}
     sid = client.post(
         "/scans", headers=org_a, json={"source": {"type": "git", "url": "https://github.com/a/b"}}
     ).json()["id"]
@@ -153,7 +153,7 @@ def test_a_scan_is_invisible_to_a_different_org_header(env) -> None:  # type: ig
 
 
 def test_no_org_header_is_the_bootstrap_default_org(env) -> None:  # type: ignore[no-untyped-def]
-    """No `X-Bulwark-Org` header at all (every pre-Week-29 client) behaves exactly as before: it's
+    """No `X-Sekurova-Org` header at all (every pre-Week-29 client) behaves exactly as before: it's
     the one bootstrap org, and it's stable across requests -- not "no scoping"."""
     client = env[0]
     sid = client.post(
@@ -162,7 +162,7 @@ def test_no_org_header_is_the_bootstrap_default_org(env) -> None:  # type: ignor
     assert client.get(f"/scans/{sid}", headers=AUTH).status_code == 200
     # An explicit request for a *different* org still can't see it.
     assert (
-        client.get(f"/scans/{sid}", headers={**AUTH, "X-Bulwark-Org": "org-a"}).status_code == 404
+        client.get(f"/scans/{sid}", headers={**AUTH, "X-Sekurova-Org": "org-a"}).status_code == 404
     )
 
 
@@ -306,7 +306,7 @@ def test_ws_does_not_miss_a_scan_finishing_while_the_snapshot_is_read(env, monke
         sid = repo.create_scan(s, source_type="git", source_ref="u", source_label="u", tools=["bandit"]).id  # fmt: skip
         repo.mark_running(s, sid)
     bus = PubSubLike()
-    client.app.state.bulwark.subscriber = bus  # type: ignore[attr-defined]
+    client.app.state.sekurova.subscriber = bus  # type: ignore[attr-defined]
     real_view = api_main._view
 
     def view_then_finish(s: Session, scan: Any) -> Any:
@@ -327,7 +327,7 @@ def test_queue_outage_fails_the_scan_and_removes_the_upload(env) -> None:  # typ
     def broken(scan_id: str, org_id: str) -> None:
         raise ConnectionError("redis down")
 
-    client.app.state.bulwark.enqueue = broken  # type: ignore[attr-defined]
+    client.app.state.sekurova.enqueue = broken  # type: ignore[attr-defined]
     up = client.post("/scans/upload", headers=AUTH, files={"archive": ("a.zip", b"PK")})
     assert up.status_code == 503
     assert list(settings.upload_dir.glob("*")) == []  # no orphaned file
@@ -449,7 +449,7 @@ def test_export_downloads_every_finding_in_each_format(env) -> None:  # type: ig
     assert sarif.status_code == 200 and sarif.headers["content-type"].startswith(
         "application/sarif+json"
     )
-    assert f'filename="bulwark-{sid[:8]}.sarif"' in sarif.headers["content-disposition"]
+    assert f'filename="sekurova-{sid[:8]}.sarif"' in sarif.headers["content-disposition"]
     assert sarif.headers["x-content-type-options"] == "nosniff"
     assert len(json.loads(sarif.content)["runs"][0]["results"]) == total > 0
     html = client.get(f"/scans/{sid}/export?format=html", headers=AUTH)

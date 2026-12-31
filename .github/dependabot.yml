@@ -1,4 +1,4 @@
-# Automated dependency updates for Bulwark's own supply chain (Week 48 task 3, plan §22.3, ASVS
+# Automated dependency updates for Sekurova's own supply chain (Week 48 task 3, plan §22.3, ASVS
 # V10 Malicious Code -- the platform scans other projects' dependencies but had no automated update
 # process for its own, found during an ASVS self-review). Weekly, grouped, to avoid a flood of
 # individual PRs; scripts/gen-licenses.py's own policy check still runs on every PR regardless of
@@ -101,7 +101,7 @@ updates:
     ignore:
       # Built here from docker/ and never published: asking Docker Hub about them fails the run
       # (it answers 401 for a repository that does not exist).
-      - dependency-name: "bulwark/*"
+      - dependency-name: "sekurova/*"
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "redis"

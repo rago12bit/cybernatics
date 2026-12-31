@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { ManualFindingForm } from "@/components/ManualFindingForm";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Record a finding · Bulwark" };
+export const metadata: Metadata = { title: "Record a finding · Sekurova" };
 
 export default async function Page({
   params,

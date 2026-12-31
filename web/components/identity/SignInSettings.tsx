@@ -141,7 +141,7 @@ function ProviderForm({ current, kind, onClose, onSaved }: {
   );
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={`${current ? "Change" : "Add"} ${kind === "oidc" ? "an OIDC" : "a SAML"} provider`}
-      description={kind === "oidc" ? "Bulwark reads the provider's own description from its issuer and checks every sign-in against it." : "Paste the provider's metadata, or its entity ID, sign-in URL and signing certificate."}>
+      description={kind === "oidc" ? "Sekurova reads the provider's own description from its issuer and checks every sign-in against it." : "Paste the provider's metadata, or its entity ID, sign-in URL and signing certificate."}>
       <form onSubmit={save} className="idn-form">
         {field("name", "Name people see", "e.g. Acme SSO")}
         {kind === "oidc" ? <>

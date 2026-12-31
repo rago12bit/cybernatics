@@ -102,7 +102,7 @@ export function ProjectVexScreen({ assetId }: { assetId: string }) {
       <section aria-labelledby={`${fid}-st`} className="ds-cmp-box">
         <h2 id={`${fid}-st`}>Statements</h2>
         {v.statements.length === 0 ? (
-          <p className="ds-cmp-meta">None yet. Draft them from an advisory&apos;s page: Bulwark proposes them where the code shows it does not execute the vulnerability.</p>
+          <p className="ds-cmp-meta">None yet. Draft them from an advisory&apos;s page: Sekurova proposes them where the code shows it does not execute the vulnerability.</p>
         ) : (
           <ul className="ds-cmp-list">
             {v.statements.map((st) => (

@@ -1,12 +1,12 @@
-# Bulwark
+# Sekurova
 
-**One scan, one deduplicated list of findings.** Bulwark runs five open-source security scanners
+**One scan, one deduplicated list of findings.** Sekurova runs five open-source security scanners
 against a repository, merges what they agree on, and shows you a single list you can actually work
 through.
 
 Every scanner covers a different slice, so you run several, and then drown. A single SQL injection
 shows up as a Bandit finding, a Semgrep finding and a CWE entry; one vulnerable npm package appears
-in Trivy *and* OSV-Scanner, each with its own severity. Bulwark treats the pile as one problem:
+in Trivy *and* OSV-Scanner, each with its own severity. Sekurova treats the pile as one problem:
 
 1. **Run** [Bandit](https://github.com/PyCQA/bandit), [Semgrep CE](https://github.com/semgrep/semgrep),
    [Gitleaks](https://github.com/gitleaks/gitleaks), [Trivy](https://github.com/aquasecurity/trivy)
@@ -34,7 +34,7 @@ in Trivy *and* OSV-Scanner, each with its own severity. Bulwark treats the pile 
 
 -   **[Writing a plugin](plugins.md)**
 
-    Add a scanner Bulwark doesn't ship, as an ordinary installable Python package -- no fork
+    Add a scanner Sekurova doesn't ship, as an ordinary installable Python package -- no fork
     required.
 
 -   **[Policy cookbook](policy.md)**

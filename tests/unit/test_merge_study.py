@@ -95,7 +95,7 @@ def test_a_report_links_to_the_scanned_commit_and_shows_no_secret() -> None:
     assert any({"gitleaks", "bandit"} == {t for r in it["reports"] for t in r["tools"]} for it in key["items"] if it["stratum"] == "code")  # fmt: skip
 
 
-# ---- look-alikes Bulwark left apart ----------------------------------------------------
+# ---- look-alikes Sekurova left apart ----------------------------------------------------
 def _near(raw: list[Finding]) -> list[tuple[str, str]]:
     parts = partition(raw)
     index = {id(f): i for i, f in enumerate(raw)}
@@ -141,7 +141,7 @@ def test_web_findings_are_never_look_alikes() -> None:
 
 
 # ---- the labelling page ------------------------------------------------------------------
-def test_the_page_says_nothing_about_what_bulwark_did() -> None:
+def test_the_page_says_nothing_about_what_sekurova_did() -> None:
     key = ms.draw(_doc())
     html = ms.page(key)
     data = json.loads(

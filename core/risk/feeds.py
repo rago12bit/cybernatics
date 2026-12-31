@@ -44,7 +44,7 @@ def feeds_dir() -> Path:
 def http_get(url: str, timeout: float = 30.0) -> bytes:
     if not url.startswith("https://"):
         raise ValueError("feeds are fetched over https only")
-    req = urllib.request.Request(url, headers={"User-Agent": "bulwark-feed-updater"})
+    req = urllib.request.Request(url, headers={"User-Agent": "sekurova-feed-updater"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed https URLs
         data: bytes = resp.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
@@ -171,7 +171,7 @@ class Feeds:
 
 def ensure_fresh(fetch: Fetcher = http_get) -> None:
     """Refresh the cache if missing or old. Best effort: a scan never fails because a feed did."""
-    if os.environ.get("BULWARK_OFFLINE") == "1":
+    if os.environ.get("SEKUROVA_OFFLINE") == "1":
         return
     try:
         if is_stale(read_meta()):

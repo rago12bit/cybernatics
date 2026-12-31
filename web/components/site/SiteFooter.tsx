@@ -29,7 +29,7 @@ export function SiteFooter() {
           <h3>Developers</h3>
           <ul>
             <li><a href={DOCS_HREF}>API reference</a></li>
-            <li>CLI: bulwark scan</li>
+            <li>CLI: sekurova scan</li>
             <li><Link href="/community#contribute">Add a scanner or parser</Link></li>
           </ul>
         </div>
@@ -44,7 +44,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="foot-base">
-        <span className="foot-brand"><BrandMark />Bulwark</span>
+        <span className="foot-brand"><BrandMark />Sekurova</span>
         <span className="foot-note">Security scanning, without the noise. Open source under Apache-2.0.</span>
         <a href="#main" className="foot-top">Back to top ↑</a>
       </div>

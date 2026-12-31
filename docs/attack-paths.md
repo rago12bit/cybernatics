@@ -39,9 +39,9 @@ is the source of truth; the narrative only describes it" -- rejected and retried
 ## Turning the narrative on
 
 ```bash
-export BULWARK_LLM_ENABLED=1
-export BULWARK_LLM_API_KEY=...
-export BULWARK_LLM_ROUTE_ATTACK_PATH=hosted   # optional: this task's own route
+export SEKUROVA_LLM_ENABLED=1
+export SEKUROVA_LLM_API_KEY=...
+export SEKUROVA_LLM_ROUTE_ATTACK_PATH=hosted   # optional: this task's own route
 ```
 
 Without it, `GET /assets/{id}/attack-paths` still returns every path with `narrative: null`.

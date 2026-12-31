@@ -95,7 +95,7 @@ class KnowledgeBase:
         self.s = s
         meta = s.get(KbMeta, "embedder")
         if meta is None:
-            raise RuntimeError("the knowledge base is empty: run `bulwark kb load`")
+            raise RuntimeError("the knowledge base is empty: run `sekurova kb load`")
         if meta.value["name"] != NAME:
             raise RuntimeError(
                 f"index was built with {meta.value['name']!r}, this code uses {NAME!r}: reload it"

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bulwark fix-quality scoring</title>
+<title>Sekurova fix-quality scoring</title>
 <style>
 :root{color-scheme:light dark;--bg:#fff;--fg:#1a1a17;--mut:#5b5c52;--line:#d9d9d0;--card:#f6f6f1;--acc:#0c7a5e;--warn:#8a6100}
 @media (prefers-color-scheme:dark){:root{--bg:#131310;--fg:#ecebe4;--mut:#a3a496;--line:#34352e;--card:#1b1b17;--acc:#12b58b;--warn:#e8b74f}}
@@ -24,7 +24,7 @@ fieldset{border:1px solid var(--line);margin:.6rem 0;padding:.6rem .9rem}legend{
 (function(){
 "use strict";
 var DATA = JSON.parse(document.getElementById("data").textContent);
-var items = DATA.items, KEY = "bulwark-scoring-" + DATA.run, cur = 0, scores = {};
+var items = DATA.items, KEY = "sekurova-scoring-" + DATA.run, cur = 0, scores = {};
 try { scores = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { scores = {}; }
 var SCALES = {
  explanation_accurate: ["Is the EXPLANATION accurate for this code?", ["0 wrong or misleading","1 partly right","2 accurate"], true],
@@ -73,7 +73,7 @@ function render(){
     box.appendChild(el("div", "", "How to fix: " + r.fix_summary));
     if (r.suggested_patch) { box.appendChild(el("div", "mut", "Suggested patch:")); box.appendChild(pre(r.suggested_patch)); }
   } else {
-    box.appendChild(el("div", "warn", "The model's answer was not usable, so Bulwark showed reference text instead. Score the fix as 0 unless the reference text alone is a correct specific fix; mention it in the notes."));
+    box.appendChild(el("div", "warn", "The model's answer was not usable, so Sekurova showed reference text instead. Score the fix as 0 unless the reference text alone is a correct specific fix; mention it in the notes."));
   }
   root.appendChild(box);
   root.appendChild(section("Reference guidance (the non-AI baseline)"));

@@ -10,10 +10,10 @@
 #   promptfoo eval -c core/llm/prompts/fix/promptfooconfig.yaml            # free, local, offline
 #
 # For the real hosted model (paid): edit the provider's `config` below to `backend: hosted`, a real
-# `model`, and either fill in `api_key` or leave it blank and export BULWARK_LLM_API_KEY /
+# `model`, and either fill in `api_key` or leave it blank and export SEKUROVA_LLM_API_KEY /
 # ANTHROPIC_API_KEY first -- promptfoo_provider.py falls back to that when `api_key` is empty.
 
-description: "Bulwark fix-prompt registry (prompts/fix/v1.md)"
+description: "Sekurova fix-prompt registry (prompts/fix/v1.md)"
 
 prompts:
   - "{{prompt}}"

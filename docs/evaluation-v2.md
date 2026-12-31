@@ -44,7 +44,7 @@ SAST finding some other scanner already reported is *reachable* from a real HTTP
 means: of the SAST findings it could confirm, were the confirmations correct, and of the ones it
 could have confirmed, how many did it?
 
-**Method.** Ran the real scan pipeline (`bulwark scan --tools bandit,semgrep`, no mocks) against 8
+**Method.** Ran the real scan pipeline (`sekurova scan --tools bandit,semgrep`, no mocks) against 8
 already-cached, real, deliberately-vulnerable repositories from this project's own 25-repo corpus --
 every Python/JavaScript one it has (NodeGoat, nodejs-goof from Week 52; VAmPI, Vulnerable-Flask-App,
 pygoat, dvpwa, vulpy, dvna added afterward) -- then read the flagged source by hand to check each

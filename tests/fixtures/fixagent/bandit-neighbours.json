@@ -1,5 +1,5 @@
 {
- "_about": "Real Bandit 1.7.10 output (bulwark/bandit:1.7.10) for each source, recorded by running core.scan.scan on app/crypto.py; generated_at removed. Sources written for these tests (Week 76 follow-up, core/fixagent/verify.py).",
+ "_about": "Real Bandit 1.7.10 output (sekurova/bandit:1.7.10) for each source, recorded by running core.scan.scan on app/crypto.py; generated_at removed. Sources written for these tests (Week 76 follow-up, core/fixagent/verify.py).",
  "before": {
   "bandit": {
    "errors": [],

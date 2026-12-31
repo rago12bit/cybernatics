@@ -34,9 +34,9 @@ again. An answer with nothing to cite (the tools genuinely found nothing relevan
 Hosted-only, same posture as the triage assistant and Hypotheses lane:
 
 ```bash
-export BULWARK_LLM_ENABLED=1
-export BULWARK_LLM_API_KEY=...
-export BULWARK_LLM_ROUTE_COPILOT=hosted   # optional: this task's own route
+export SEKUROVA_LLM_ENABLED=1
+export SEKUROVA_LLM_API_KEY=...
+export SEKUROVA_LLM_ROUTE_COPILOT=hosted   # optional: this task's own route
 ```
 
 A local/Ollama backend routed to this task is rejected with a clear `409`, not a crash: tool-calling

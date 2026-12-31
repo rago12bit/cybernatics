@@ -15,7 +15,7 @@ attacker-controlled input to that model (threat T8), and sending code to a third
 3. **Provider-agnostic.** Code depends on an `LLMClient` protocol. An Anthropic implementation ships behind an
    optional extra; the model id comes from configuration.
 4. **Opt-in, minimal, scrubbed.** Off by default; secrets findings send no code; other code is scrubbed first;
-   `bulwark llm prompt` shows exactly what would be sent.
+   `sekurova llm prompt` shows exactly what would be sent.
 5. **Reject, do not repair.** A malformed reply is discarded whole. Partially trusting a reply an attacker may
    have influenced is riskier than showing the deterministic text.
 
@@ -24,4 +24,4 @@ attacker-controlled input to that model (threat T8), and sending code to a third
   filter matches); the user then sees static text, which is always safe.
 - Structural safety is tested with simulated attackers. Real-model behaviour is unmeasured until a key is
   available (Week 14 evaluation).
-- Patch correctness is not verifiable by Bulwark; patches are labelled and never applied.
+- Patch correctness is not verifiable by Sekurova; patches are labelled and never applied.

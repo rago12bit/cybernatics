@@ -60,7 +60,7 @@ that was Semgrep in 21 of 25 repositories (median 52 s), Trivy in 3 (IaC reposit
 | Semgrep spent ~26 s of every scan loading 337 small rule files (config time 25.9 s of 26.2 s on an empty repo) | Rules are merged into one file per language at image build time, ids preserved (`docker/semgrep/merge-rules.py`) | config time 26 s → 1 s. Rule ids and findings identical on 6 repositories, then across the whole corpus (except dvpwa, below) |
 | Semgrep was limited to 1 CPU | `cpus=4` and `--jobs=4` for Semgrep | 20–40% faster on larger repos; no effect on rule loading |
 | Trivy IaC scan of terragoat took 133 s at 1 CPU | `cpus=4` for Trivy | 68 s |
-| Semgrep silently skips a rule/file after 5 s and exits 0 | Bulwark now reports `warnings` on the tool status and on stderr | dvpwa returned 5 findings under load instead of 169 |
+| Semgrep silently skips a rule/file after 5 s and exits 0 | Sekurova now reports `warnings` on the tool status and on stderr | dvpwa returned 5 findings under load instead of 169 |
 
 Result on the corpus (`corpus-2026-09-26-v1.json` before, `...-v2-optimized.json` after):
 

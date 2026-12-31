@@ -1,7 +1,7 @@
 """Week 71 under REAL Row-Level Security (migration 0043): a dashboard, even one shared with every
 role, and the role a person picked belong to one organization. Run as `bulwark_worker`; another
 org's session sees no row, cannot fetch, save or delete it, and its listing holds only the built-in
-dashboard. Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head)."""
+dashboard. Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head)."""
 
 from __future__ import annotations
 

@@ -16,7 +16,7 @@ def scan_summary_payload(
     *, asset_label: str, scan_id: str, new_count: int, reintroduced_count: int, fixed_count: int
 ) -> dict[str, Any]:
     if new_count == 0 and reintroduced_count == 0 and fixed_count == 0:
-        text = f"✅ Bulwark scan of *{asset_label}* found no new issues."
+        text = f"✅ Sekurova scan of *{asset_label}* found no new issues."
     else:
         parts = []
         if new_count:
@@ -25,7 +25,7 @@ def scan_summary_payload(
             parts.append(f"{reintroduced_count} reintroduced")
         if fixed_count:
             parts.append(f"{fixed_count} fixed")
-        text = f"🛡️ Bulwark scan of *{asset_label}*: {', '.join(parts)}. (`{scan_id}`)"
+        text = f"🛡️ Sekurova scan of *{asset_label}*: {', '.join(parts)}. (`{scan_id}`)"
     return {"text": text}
 
 

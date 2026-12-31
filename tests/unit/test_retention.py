@@ -124,7 +124,7 @@ def test_crypto_shred_task_is_scheduled_and_runs(
     from core.persistence import db
 
     sched = tasks.celery_app.conf.beat_schedule["crypto-shred"]
-    assert sched["task"] == "bulwark.crypto_shred" and sched["schedule"] == 3600.0
+    assert sched["task"] == "sekurova.crypto_shred" and sched["schedule"] == 3600.0
 
     monkeypatch.setattr(db, "_factory", sessions)
     now = datetime.now(timezone.utc)

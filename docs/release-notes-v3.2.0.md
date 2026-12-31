@@ -1,14 +1,22 @@
-# Bulwark 3.2.0 — release notes
+# Sekurova 3.2.0 — release notes
 
 Released 2026-12-31. Every change is in
 [CHANGELOG.md](https://github.com/rago12bit/cybernatics/blob/main/CHANGELOG.md), under 3.2.0.
 
-> **Upgrade if more than one person uses your Bulwark.** 3.1.0 let someone with a role on one project
+> **Upgrade if more than one person uses your Sekurova.** 3.1.0 let someone with a role on one project
 > triage another project's Issues, and let a Member or a CI token change retention and integration
 > settings.
 >
 > **Still not measured:** no usability study with real users has run, no fix or triage answer has been
 > checked against a real model, and whether every merge is right waits for hand labels.
+
+## Bulwark is now Sekurova
+
+Same product, same code, same licence, new name. The command is `sekurova`, settings start with
+`SEKUROVA_`, new API tokens start with `sekurova_`, and the images, Helm chart, VS Code extension and
+metrics are renamed too. Tokens, settings, plugins, `.bulwarkignore` files, domain checks and the
+`bulwark` command from before keep working. The database and its volumes keep their old internal names, so
+no data moves. [Why, and the full list](adr/0060-renamed-to-sekurova.md)
 
 ## Highlights
 
@@ -19,10 +27,10 @@ can change retention, integration settings or which scanner plugins may run.
 guessing credentials, and a size limit on every request body, applied before sign-in is checked.
 [Rate limits](identity.md#rate-limits)
 
-**Integration secrets are encrypted in the database** once `BULWARK_SECRETS_KEY` is set.
+**Integration secrets are encrypted in the database** once `SEKUROVA_SECRETS_KEY` is set.
 [Data protection](data-protection.md#integration-secrets-in-the-database)
 
-**The supply chain is pinned.** Every image is pinned by digest, Bulwark's own images are built on your
+**The supply chain is pinned.** Every image is pinned by digest, Sekurova's own images are built on your
 machine and never pulled, the app image installs a hash-pinned set of packages, and a plugin runs the
 exact image its signature covers.
 
@@ -50,18 +58,28 @@ repository from the home page.
 ## Upgrading
 
 1. Back up the database.
-2. Rebuild every image: `docker compose --profile scanners build`. Gitleaks is now built here like the
+2. In an existing Compose install, run `./scripts/init-env.sh`: it renames the `BULWARK_` settings in `.env` to
+   `SEKUROVA_` and changes no value. With Helm, set `nameOverride: bulwark`, or the upgrade starts with empty
+   volumes.
+3. Rebuild every image: `docker compose --profile scanners build`. Gitleaks is now built here like the
    other scanners, and an image that is missing is an error, not a download.
-3. Start it: `docker compose up -d`. Migration 0052 runs with it, and merges duplicate "ci" and "import"
+4. Start it: `docker compose up -d`. Migration 0052 runs with it, and merges duplicate "ci" and "import"
    engagements into the oldest one of each project. Elsewhere, run `alembic upgrade head`.
-4. To encrypt integration secrets, add `BULWARK_SECRETS_KEY` (`openssl rand -hex 32`) to `.env`, restart the
-   API and the worker, then run `docker compose exec api bulwark secrets encrypt-stored` once. Keep a copy
+5. To encrypt integration secrets, add `SEKUROVA_SECRETS_KEY` (`openssl rand -hex 32`) to `.env`, restart the
+   API and the worker, then run `docker compose exec api sekurova secrets encrypt-stored` once. Keep a copy
    of the key: without it those secrets have to be entered again.
 
 What may behave differently:
 
+- Everyone who signs in with SSO signs in once more: the session cookie has a new name.
+- Prometheus metrics are `sekurova_*`. Import the dashboard again, and change any alert that names a
+  `bulwark_*` metric.
+- GitHub code scanning shows results under a new tool, "Sekurova". Alerts filed under "Bulwark" are not
+  updated any more: delete that tool's analyses, or close them.
+- The VS Code extension has a new id and its settings start with `sekurova.`: uninstall the old one and set
+  them again.
 - Tokens that changed retention or integration settings, or allowed plugins, now need `org:admin`.
-- More than 600 requests a minute from one token is answered 429. `BULWARK_RATE_LIMIT_PER_MINUTE` changes the
+- More than 600 requests a minute from one token is answered 429. `SEKUROVA_RATE_LIMIT_PER_MINUTE` changes the
   limit. Behind a reverse proxy, set `FORWARDED_ALLOW_IPS` to its address.
 - A new web target must be a domain name, and its ownership file must be served over https from a public
   address.

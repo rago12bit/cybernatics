@@ -89,7 +89,7 @@ def test_load_scan_validates(tmp_path: Path) -> None:
         "wrong.json": '{"findings": [1]}',
     }.items():
         (tmp_path / name).write_text(text)
-        with pytest.raises(ValueError, match="not valid Bulwark scan output"):
+        with pytest.raises(ValueError, match="not valid Sekurova scan output"):
             load_scan(tmp_path / name)
 
 
@@ -459,7 +459,7 @@ def test_cli_rejects_bad_input_with_exit_2(tmp_path: Path) -> None:
     bad = tmp_path / "b.json"
     bad.write_text("nope")
     r = runner.invoke(app, ["ci", "compare", "--head", str(bad)])
-    assert r.exit_code == 2 and "not valid Bulwark scan output" in r.output
+    assert r.exit_code == 2 and "not valid Sekurova scan output" in r.output
     ok = write(tmp_path / "ok.json", scan_of())
     assert (
         runner.invoke(app, ["ci", "compare", "--head", str(ok), "--fail-on", "severe"]).exit_code

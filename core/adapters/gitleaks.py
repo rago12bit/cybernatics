@@ -33,7 +33,7 @@ class GitleaksAdapter(ToolAdapter):
         name="gitleaks",
         # Built here from source checked against Go's checksum database (docker/gitleaks,
         # THREAT-MODEL T10), so never pulled (core.sandbox.docker_runtime.pull_policy).
-        image="bulwark/gitleaks:v8.21.0",
+        image="sekurova/gitleaks:v8.21.0",
         categories=frozenset({"secrets"}),
         languages=frozenset(),
         timeout_seconds=300,

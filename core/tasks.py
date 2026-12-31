@@ -1,6 +1,6 @@
 """Celery orchestration: fan out one task per tool, tolerate partial failure.
 
-Broker/backend default to a local Redis; override with BULWARK_BROKER_URL / BULWARK_RESULT_URL.
+Broker/backend default to a local Redis; override with SEKUROVA_BROKER_URL / SEKUROVA_RESULT_URL.
 Workers must share a filesystem with the caller (the target path is passed by reference) and have
 access to the Docker daemon. Start one with:  celery -A core.tasks worker -l info
 """
@@ -26,12 +26,12 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-_REDIS = os.environ.get("BULWARK_REDIS_URL", "redis://localhost:6379/0")
-_BROKER = os.environ.get("BULWARK_BROKER_URL", _REDIS)
+_REDIS = os.environ.get("SEKUROVA_REDIS_URL", "redis://localhost:6379/0")
+_BROKER = os.environ.get("SEKUROVA_BROKER_URL", _REDIS)
 # Results live in a separate Redis db from the broker unless overridden.
-_BACKEND = os.environ.get("BULWARK_RESULT_URL", re.sub(r"/0$", "/1", _REDIS))
+_BACKEND = os.environ.get("SEKUROVA_RESULT_URL", re.sub(r"/0$", "/1", _REDIS))
 
-celery_app = Celery("bulwark", broker=_BROKER, backend=_BACKEND)
+celery_app = Celery("sekurova", broker=_BROKER, backend=_BACKEND)
 celery_app.conf.update(
     task_serializer="json",
     result_serializer="json",
@@ -42,33 +42,33 @@ celery_app.conf.update(
 )
 
 celery_app.conf.beat_schedule = {
-    "housekeeping": {"task": "bulwark.maintenance", "schedule": 300.0},  # every 5 minutes
-    "risk-feeds": {"task": "bulwark.update_feeds", "schedule": 86400.0},  # EPSS is published daily
+    "housekeeping": {"task": "sekurova.maintenance", "schedule": 300.0},  # every 5 minutes
+    "risk-feeds": {"task": "sekurova.update_feeds", "schedule": 86400.0},  # EPSS is published daily
     # Retention is measured in days; hourly is far more often than needed but cheap, and keeps a
     # scan's data from lingering long past its org's own retention window (plan §22.2).
-    "crypto-shred": {"task": "bulwark.crypto_shred", "schedule": 3600.0},
+    "crypto-shred": {"task": "sekurova.crypto_shred", "schedule": 3600.0},
     # Connectors (Week 60, plan §42.5): each has its own interval; this only finds the due ones.
-    "connectors": {"task": "bulwark.connectors_due", "schedule": 300.0},
+    "connectors": {"task": "sekurova.connectors_due", "schedule": 300.0},
     # SLA (Week 61, plan §44.1): announce Issues that crossed into "due soon" or "breached".
-    "sla": {"task": "bulwark.sla_sweep", "schedule": 300.0},
+    "sla": {"task": "sekurova.sla_sweep", "schedule": 300.0},
     # Risk acceptance (Week 62, plan §44.2): end the ones whose date has come.
-    "risk-acceptance-expiry": {"task": "bulwark.expire_risk_acceptances", "schedule": 300.0},
+    "risk-acceptance-expiry": {"task": "sekurova.expire_risk_acceptances", "schedule": 300.0},
     # Rules (Week 65, plan §45): hand new outbox events to the rules engine, and fire the
     # triggers no event carries (a quiet project, a schedule).
-    "outbox": {"task": "bulwark.dispatch_outbox", "schedule": 10.0},
-    "rules-sweep": {"task": "bulwark.rules_sweep", "schedule": 300.0},
+    "outbox": {"task": "sekurova.dispatch_outbox", "schedule": 10.0},
+    "rules-sweep": {"task": "sekurova.rules_sweep", "schedule": 300.0},
     # Week 66 (plan §49): the daily digest at each person's hour, and ticket sync both ways.
-    "notification-digest": {"task": "bulwark.notification_digest", "schedule": 600.0},
-    "tickets-sync": {"task": "bulwark.tickets_sync", "schedule": 600.0},
+    "notification-digest": {"task": "sekurova.notification_digest", "schedule": 600.0},
+    "tickets-sync": {"task": "sekurova.tickets_sync", "schedule": 600.0},
     # Week 67 (plan §46.1): SBOMs from before the component inventory, a few projects an hour.
-    "inventory-backfill": {"task": "bulwark.inventory_backfill", "schedule": 3600.0},
+    "inventory-backfill": {"task": "sekurova.inventory_backfill", "schedule": 3600.0},
     # Week 68 (plan §46.2): OSV, KEV and NVD, then what changed matched for every organization.
-    "advisories": {"task": "bulwark.update_advisories", "schedule": 6 * 3600.0},
+    "advisories": {"task": "sekurova.update_advisories", "schedule": 6 * 3600.0},
     # Week 70 (plan §48.1, ADR-0054): the metric summary tables -- what changed, every few minutes;
     # everything hourly, as an acceptance expiring changes what is open without changing a row.
-    "metrics": {"task": "bulwark.refresh_metrics", "schedule": 120.0},
-    "metrics-all": {"task": "bulwark.refresh_metrics_all", "schedule": 3600.0},
-    "reports": {"task": "bulwark.run_due_reports", "schedule": 300.0},
+    "metrics": {"task": "sekurova.refresh_metrics", "schedule": 120.0},
+    "metrics-all": {"task": "sekurova.refresh_metrics_all", "schedule": 3600.0},
+    "reports": {"task": "sekurova.run_due_reports", "schedule": 300.0},
 }
 
 
@@ -85,7 +85,7 @@ def _start_observability(**_: Any) -> None:
     from core.observability import setup_tracing
     from core.observability.metrics import start_metrics_server
 
-    setup_tracing("bulwark-worker")
+    setup_tracing("sekurova-worker")
     start_metrics_server(redis_url=_BROKER)
 
 
@@ -101,7 +101,7 @@ SOFT_MARGIN, HARD_MARGIN = 20, 40
 
 
 @celery_app.task(  # type: ignore[untyped-decorator]
-    name="bulwark.run_tool",
+    name="sekurova.run_tool",
     bind=True,
     autoretry_for=(RunnerError,),  # infra hiccup (docker unavailable): retry once, never a timeout
     retry_kwargs={"max_retries": 1},
@@ -116,7 +116,7 @@ def run_tool_task(self: Any, tool: str, target: str) -> dict[str, Any]:
         return ToolOutcome(tool, "timeout", error="celery soft time limit").to_dict()
 
 
-@celery_app.task(name="bulwark.run_scan", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.run_scan", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
 def run_scan_task(self: Any, scan_id: str, org_id: str | None = None) -> str:
     """Server-side scan job (used by the API). Idempotent: a redelivered task restarts cleanly.
 
@@ -149,7 +149,7 @@ def run_scan_task(self: Any, scan_id: str, org_id: str | None = None) -> str:
     )
 
 
-@celery_app.task(name="bulwark.run_dast_campaign", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.run_dast_campaign", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
 def run_dast_campaign_task(self: Any, scan_id: str, org_id: str | None = None) -> str:
     """Server-side DAST campaign job (used by the API). Same idempotent-redelivery and `org_id`
     reasoning as `run_scan_task` -- see its docstring."""
@@ -167,7 +167,7 @@ def run_dast_campaign_task(self: Any, scan_id: str, org_id: str | None = None) -
     )
 
 
-@celery_app.task(name="bulwark.run_import", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.run_import", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
 def run_import_task(self: Any, import_id: str, org_id: str) -> str:
     """Server-side import job (Week 54 task 7, ADR-0040): parse an uploaded report in the sandbox
     and preview or apply it. Idempotent -- a redelivered task finds the import no longer queued and
@@ -183,7 +183,7 @@ def run_import_task(self: Any, import_id: str, org_id: str) -> str:
         return record.status if record is not None else "missing"
 
 
-@celery_app.task(name="bulwark.connectors_due", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.connectors_due", ignore_result=True)  # type: ignore[untyped-decorator]
 def connectors_due_task() -> int:
     """Queue every enabled connector whose next run is due, one organization at a time (the
     `organizations` table carries no RLS; each org's connectors are read with its scope set)."""
@@ -198,7 +198,7 @@ def connectors_due_task() -> int:
     return _each_org("connectors", queue)
 
 
-@celery_app.task(name="bulwark.sla_sweep", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.sla_sweep", ignore_result=True)  # type: ignore[untyped-decorator]
 def sla_sweep_task() -> int:
     """Each organization's SLA crossings, announced once each (plan §44.1), with its scope set."""
     from core.sla import service
@@ -206,7 +206,7 @@ def sla_sweep_task() -> int:
     return _each_org("the SLA sweep", lambda s, org_id: service.sweep(s, org_id).announced)
 
 
-@celery_app.task(name="bulwark.expire_risk_acceptances", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.expire_risk_acceptances", ignore_result=True)  # type: ignore[untyped-decorator]
 def expire_risk_acceptances_task() -> int:
     """End each organization's due risk acceptances, with its scope set (plan §44.2)."""
     from core.acceptance import service
@@ -252,7 +252,7 @@ def _each_org(job: str, run: Callable[[Session, str], int]) -> int:
     return total
 
 
-@celery_app.task(name="bulwark.dispatch_outbox", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.dispatch_outbox", ignore_result=True)  # type: ignore[untyped-decorator]
 def dispatch_outbox_task() -> int:
     """Each organization's new outbox events, to the rules engine (plan §41.1, §45)."""
     from core.dispatch import drain
@@ -260,7 +260,7 @@ def dispatch_outbox_task() -> int:
     return _each_org("the outbox", drain)
 
 
-@celery_app.task(name="bulwark.notification_digest", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.notification_digest", ignore_result=True)  # type: ignore[untyped-decorator]
 def notification_digest_task() -> int:
     """Each organization's digests whose hour has come (plan §49)."""
     from core.notify.service import run_digests
@@ -272,7 +272,7 @@ def notification_digest_task() -> int:
     return _each_org("the notification digest", digests)
 
 
-@celery_app.task(name="bulwark.tickets_sync", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.tickets_sync", ignore_result=True)  # type: ignore[untyped-decorator]
 def tickets_sync_task() -> int:
     """Linked tickets not synced for ten minutes, both ways (plan §49)."""
     from core.tickets.sync import sync_due
@@ -280,7 +280,7 @@ def tickets_sync_task() -> int:
     return _each_org("ticket sync", sync_due)
 
 
-@celery_app.task(name="bulwark.rules_sweep", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.rules_sweep", ignore_result=True)  # type: ignore[untyped-decorator]
 def rules_sweep_task() -> int:
     """Quiet projects and schedules (plan §45), each organization with its scope set."""
     from core.rules.engine import sweep
@@ -292,7 +292,7 @@ def rules_sweep_task() -> int:
     return _each_org("the rules sweep", fired)
 
 
-@celery_app.task(name="bulwark.inventory_backfill", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.inventory_backfill", ignore_result=True)  # type: ignore[untyped-decorator]
 def inventory_backfill_task() -> int:
     """Projects whose SBOMs predate the component inventory (plan §46.1), a few at a time; and
     each library's usage counts, recounted."""
@@ -306,7 +306,7 @@ def inventory_backfill_task() -> int:
     return _each_org("the inventory backfill", fill)
 
 
-@celery_app.task(name="bulwark.update_advisories", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.update_advisories", ignore_result=True)  # type: ignore[untyped-decorator]
 def update_advisories_task() -> dict[str, str]:
     """Fetch the advisory sources, then match each organization against what changed (all of it
     when much changed, as on the first run). Failures are recorded per source, never raised."""
@@ -327,7 +327,7 @@ def update_advisories_task() -> dict[str, str]:
     return result.errors
 
 
-@celery_app.task(name="bulwark.refresh_metrics", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.refresh_metrics", ignore_result=True)  # type: ignore[untyped-decorator]
 def refresh_metrics_task() -> int:
     """Each organization's dirty metric scopes (plan §48.1)."""
     from core.metrics import rollup
@@ -335,7 +335,7 @@ def refresh_metrics_task() -> int:
     return _each_org("the metrics refresh", rollup.refresh_dirty)
 
 
-@celery_app.task(name="bulwark.refresh_metrics_all", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.refresh_metrics_all", ignore_result=True)  # type: ignore[untyped-decorator]
 def refresh_metrics_all_task() -> int:
     """Every project of every organization (plan §48.1)."""
     from core.metrics import rollup
@@ -343,7 +343,7 @@ def refresh_metrics_all_task() -> int:
     return _each_org("the full metrics refresh", rollup.refresh_all)
 
 
-@celery_app.task(name="bulwark.render_report", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.render_report", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
 def render_report_task(self: Any, run_id: str, org_id: str) -> str:
     """Render one queued report to a signed PDF (plan §48.3). Here, not in the API: only the worker
     may run containers (Chromium, cosign)."""
@@ -357,7 +357,7 @@ def render_report_task(self: Any, run_id: str, org_id: str) -> str:
         return run.status
 
 
-@celery_app.task(name="bulwark.run_due_reports", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.run_due_reports", ignore_result=True)  # type: ignore[untyped-decorator]
 def run_due_reports_task() -> int:
     """Generate and email each organization's reports whose schedule is due (plan §48.3)."""
     from core.reports import service
@@ -365,7 +365,7 @@ def run_due_reports_task() -> int:
     return _each_org("scheduled reports", service.run_due)
 
 
-@celery_app.task(name="bulwark.recompute_priority", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.recompute_priority", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
 def recompute_priority_task(self: Any, policy_id: str, org_id: str) -> str:
     """Re-rank every Issue of a project under its newly saved priority policy (plan §44.3). A
     redelivered job for a policy already done does nothing."""
@@ -378,7 +378,7 @@ def recompute_priority_task(self: Any, policy_id: str, org_id: str) -> str:
         return row.status if row is not None else "missing"
 
 
-@celery_app.task(name="bulwark.run_targeted_retest", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.run_targeted_retest", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
 def run_targeted_retest_task(self: Any, run_id: str, org_id: str) -> str:
     """One targeted retest (plan §43.3): one rule or DAST template, one location. A redelivered
     task for a run that is no longer queued does nothing."""
@@ -391,7 +391,7 @@ def run_targeted_retest_task(self: Any, run_id: str, org_id: str) -> str:
         return r.status if r is not None else "missing"
 
 
-@celery_app.task(name="bulwark.run_connector", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.run_connector", bind=True, acks_late=True, ignore_result=True)  # type: ignore[untyped-decorator]
 def run_connector_task(self: Any, connector_id: str, org_id: str) -> str:
     """One connector pull or push (plan §42.5). A redelivered task for a connector that is no longer
     due (it already ran) does nothing."""
@@ -414,7 +414,7 @@ def run_connector_task(self: Any, connector_id: str, org_id: str) -> str:
         return service.run(s, c, Settings.from_env()).run.outcome
 
 
-@celery_app.task(name="bulwark.update_feeds", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.update_feeds", ignore_result=True)  # type: ignore[untyped-decorator]
 def update_feeds_task() -> dict[str, str]:
     """Refresh the EPSS and CISA KEV caches; failures are recorded in meta.json, never raised."""
     from core.risk import update_feeds
@@ -422,7 +422,7 @@ def update_feeds_task() -> dict[str, str]:
     return dict(update_feeds()["errors"])
 
 
-@celery_app.task(name="bulwark.maintenance", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.maintenance", ignore_result=True)  # type: ignore[untyped-decorator]
 def maintenance_task() -> dict[str, int]:
     """Periodic housekeeping (scheduled by Celery beat: run the worker with -B)."""
     from datetime import timedelta
@@ -438,7 +438,7 @@ def maintenance_task() -> dict[str, int]:
     from core.persistence.db import get_session_factory
 
     settings = Settings.from_env()
-    max_minutes = int(os.environ.get("BULWARK_SCAN_MAX_MINUTES", "30"))
+    max_minutes = int(os.environ.get("SEKUROVA_SCAN_MAX_MINUTES", "30"))
     reaped = reap_stale_scans(
         get_session_factory(), timedelta(minutes=max_minutes), RedisPublisher(settings.redis_url)
     )
@@ -458,7 +458,7 @@ def maintenance_task() -> dict[str, int]:
     }
 
 
-@celery_app.task(name="bulwark.crypto_shred", ignore_result=True)  # type: ignore[untyped-decorator]
+@celery_app.task(name="sekurova.crypto_shred", ignore_result=True)  # type: ignore[untyped-decorator]
 def crypto_shred_task() -> dict[str, int]:
     """Periodic crypto-shredding sweep (Week 47 task 2, plan §22.2): destroys the data key for
     every scan past its organization's retention window. Never deletes the scan, its issues, or its
@@ -468,6 +468,12 @@ def crypto_shred_task() -> dict[str, int]:
 
     shredded = shred_expired_scans(get_session_factory())
     return {"scans_shredded": len(shredded)}
+
+
+# Jobs queued before the rename in 3.2.0 carry the old task names; a worker still runs them.
+for _name, _task in list(celery_app.tasks.items()):
+    if _name.startswith("sekurova."):
+        celery_app.tasks["bulwark." + _name[len("sekurova.") :]] = _task
 
 
 def celery_executor(tools: list[str], target: Path) -> list[ToolOutcome]:

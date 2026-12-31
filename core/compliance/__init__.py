@@ -1,14 +1,14 @@
 """Compliance mappings as versioned data (plan §47).
 
 Each framework is a file in `frameworks/` that cites its source, its version and the terms it is
-used under, and maps each control to the kinds of evidence Bulwark holds for it (`EVIDENCE`).
-OWASP's Top 10 and ASVS are read from the data Bulwark already ships (`core/taxonomy`,
+used under, and maps each control to the kinds of evidence Sekurova holds for it (`EVIDENCE`).
+OWASP's Top 10 and ASVS are read from the data Sekurova already ships (`core/taxonomy`,
 `core/engagements/checklists`), so their mapped CWEs are OWASP's own. The PCI DSS, ISO 27001 and
-SOC 2 files give requirement numbers and Bulwark's short paraphrases only: those standards are
+SOC 2 files give requirement numbers and Sekurova's short paraphrases only: those standards are
 copyrighted and their text is not reproduced.
 
 A mapping shows where evidence supports a control. It is not a certification, an audit opinion or
-a statement of compliance, and nothing in Bulwark says it is (`DISCLAIMER`).
+a statement of compliance, and nothing in Sekurova says it is (`DISCLAIMER`).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from core.engagements import checklists
 _DIR = Path(__file__).parent / "frameworks"
 
 DISCLAIMER = (
-    "This shows where evidence held in Bulwark supports each control. It is not a certification, "
+    "This shows where evidence held in Sekurova supports each control. It is not a certification, "
     "an audit opinion or a statement of compliance."
 )
 

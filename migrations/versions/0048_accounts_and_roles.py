@@ -167,7 +167,7 @@ def upgrade() -> None:
         )
     if int(op.get_bind().execute(sa.text("SHOW server_version_num")).scalar() or 0) < 160000:
         raise RuntimeError(
-            "Bulwark needs Postgres 16 or later from migration 0048 (role grants WITH INHERIT "
+            "Sekurova needs Postgres 16 or later from migration 0048 (role grants WITH INHERIT "
             "FALSE, which keep the project-scope policies off ordinary sessions)."
         )
     op.execute(sa.text(f"""

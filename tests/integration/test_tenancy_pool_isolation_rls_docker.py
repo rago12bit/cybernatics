@@ -8,7 +8,7 @@ there for the next session to inherit -- so with two overlapping sessions for di
 first one's next statement after a commit ran as the second org. None of the single-session tests
 above could see it; this one interleaves on purpose.
 
-Needs `BULWARK_RLS_TEST_DATABASE_URL` (a Postgres migrated to head, connected as `bulwark_worker`).
+Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (a Postgres migrated to head, connected as `bulwark_worker`).
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from core.tenancy import set_session_org
 
 
 def _url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _ready() -> bool:
@@ -40,7 +40,7 @@ def _ready() -> bool:
         return False
 
 
-pytestmark = pytest.mark.skipif(not _ready(), reason="BULWARK_RLS_TEST_DATABASE_URL not reachable")
+pytestmark = pytest.mark.skipif(not _ready(), reason="SEKUROVA_RLS_TEST_DATABASE_URL not reachable")
 
 
 @pytest.fixture

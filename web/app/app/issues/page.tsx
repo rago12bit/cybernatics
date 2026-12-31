@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { IssuesScreen } from "@/components/issues/IssuesScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Issues · Bulwark" };
+export const metadata: Metadata = { title: "Issues · Sekurova" };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 

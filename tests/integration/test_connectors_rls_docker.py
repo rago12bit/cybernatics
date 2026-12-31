@@ -1,7 +1,7 @@
 """Connectors under REAL Row-Level Security (migration 0032, Week 60, ADR-0045): another org cannot
 list, read or run a connector -- and so cannot reach its credential -- nor see its run history, and
 the scheduler's per-org pass only ever finds an org's own due connectors. Needs
-`BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
+`SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
 
 from __future__ import annotations
 

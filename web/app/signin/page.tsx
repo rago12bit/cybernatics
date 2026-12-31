@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SignInPage } from "@/components/SignInPage";
 
-export const metadata: Metadata = { title: "Sign in · Bulwark" };
+export const metadata: Metadata = { title: "Sign in · Sekurova" };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
 

@@ -19,7 +19,7 @@ from core.persistence.models import AuditEntry, FindingRow, IssueRow
 from tests.unit.test_api import AUTH, FakeSubscriber
 from tests.unit.test_api_ingest import OTHER_ORG, Env, env  # noqa: F401  (env is the fixture)
 
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 
 
 def report(names: list[str]) -> bytes:

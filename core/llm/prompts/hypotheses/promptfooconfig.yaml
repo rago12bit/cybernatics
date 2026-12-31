@@ -8,7 +8,7 @@
 #
 #   promptfoo eval -c core/llm/prompts/hypotheses/promptfooconfig.yaml            # free, local, offline
 
-description: "Bulwark Hypotheses-lane prompt registry (prompts/hypotheses/v1.md)"
+description: "Sekurova Hypotheses-lane prompt registry (prompts/hypotheses/v1.md)"
 
 prompts:
   - "{{prompt}}"

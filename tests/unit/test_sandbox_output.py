@@ -26,7 +26,7 @@ def test_a_regular_file_is_read_and_a_missing_one_is_nothing(tmp_path: Path) -> 
 
 def test_a_link_is_not_followed(tmp_path: Path) -> None:
     secret = tmp_path / "host-secret"
-    secret.write_text("BULWARK_API_TOKEN=hunter2")
+    secret.write_text("SEKUROVA_API_TOKEN=hunter2")
     (tmp_path / "result.json").symlink_to(secret)
     with pytest.raises(OutputRefused, match="symbolic link"):
         read_output(tmp_path / "result.json")
@@ -67,7 +67,7 @@ def test_a_scanner_that_plants_a_link_as_its_output_has_failed(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     secret = tmp_path / "worker.env"
-    secret.write_text('{"BULWARK_SECRETS_KEY": "hunter2"}')
+    secret.write_text('{"SEKUROVA_SECRETS_KEY": "hunter2"}')
     result = _run_tool_with(monkeypatch, lambda out: (out / "result.json").symlink_to(secret))
     assert result.status == "error" and result.raw == b""
     assert "symbolic link" in result.stderr and "hunter2" not in result.stderr

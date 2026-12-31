@@ -6,7 +6,7 @@ narrowest scopes").
   checked the way outbound webhooks are (`core.netsafety`): https only, no credentials in the URL,
   and every address the host resolves to must be public -- checked again on every request, not
   only when the connector is saved, because DNS can change. A self-hosted instance on a private
-  network needs `BULWARK_CONNECTOR_ALLOW_PRIVATE=1`, an explicit operator decision (and how the
+  network needs `SEKUROVA_CONNECTOR_ALLOW_PRIVATE=1`, an explicit operator decision (and how the
   local DefectDojo round trip runs).
 - **Bounded.** Timeouts on every request, a response-size cap, no redirects followed (a redirect is
   how an allowed host hands you to a forbidden one), and a page cap enforced by the callers.
@@ -29,7 +29,7 @@ from core.netsafety import Resolver, default_resolver, is_public_ip
 
 MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 TIMEOUT = httpx.Timeout(30.0, connect=10.0)
-USER_AGENT = "bulwark-connector"
+USER_AGENT = "sekurova-connector"
 
 
 class ConnectorError(RuntimeError):
@@ -53,7 +53,7 @@ Transport = Callable[[str, str, dict[str, str], bytes | None], Response]
 
 
 def allow_private() -> bool:
-    return os.environ.get("BULWARK_CONNECTOR_ALLOW_PRIVATE", "").strip().lower() in ("1", "true")
+    return os.environ.get("SEKUROVA_CONNECTOR_ALLOW_PRIVATE", "").strip().lower() in ("1", "true")
 
 
 def check_url(
@@ -84,7 +84,7 @@ def check_url(
     if any(not is_public_ip(a) for a in addresses):
         raise ConnectorError(
             f"{host} resolves to a private or internal address; set "
-            "BULWARK_CONNECTOR_ALLOW_PRIVATE=1 if this instance really is on your private network"
+            "SEKUROVA_CONNECTOR_ALLOW_PRIVATE=1 if this instance really is on your private network"
         )
     return url.strip().rstrip("/")
 

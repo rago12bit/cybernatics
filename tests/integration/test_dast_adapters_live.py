@@ -127,5 +127,5 @@ def test_a_real_nuclei_failure_is_an_error_not_an_empty_scan() -> None:
     as "no findings" -- a targeted retest would take it for the Issue being fixed."""
     with pytest.raises(NucleiError, match="code 1: .*no templates provided for scan"):
         run_nuclei(
-            "https://example.com/", template_ids=("no-such-template-bulwark",), timeout_s=120
+            "https://example.com/", template_ids=("no-such-template-sekurova",), timeout_s=120
         )

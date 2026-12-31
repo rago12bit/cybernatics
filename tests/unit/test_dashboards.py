@@ -130,5 +130,5 @@ def test_nothing_of_another_organization(env: Env) -> None:
                                json={"version": 1, "name": "x"} if method == "put" else None,
                                headers=zed)  # fmt: skip
         assert r.status_code == 404, (method, path, r.status_code)
-    other_operator = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+    other_operator = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
     assert len(env.client.get("/v2/dashboards", headers=other_operator).json()["dashboards"]) == 1

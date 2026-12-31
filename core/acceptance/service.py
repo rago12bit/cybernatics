@@ -3,7 +3,7 @@
 The rules the server enforces, whatever any screen does:
 - A request names one or more open Issues of one project, a decision (accept, mitigate, transfer,
   avoid), a justification and compensating controls (both required), and an expiry no later than
-  the policy maximum (90 days by default, `BULWARK_RISK_ACCEPTANCE_MAX_DAYS`).
+  the policy maximum (90 days by default, `SEKUROVA_RISK_ACCEPTANCE_MAX_DAYS`).
 - The Issues stay open until someone *else* approves: the approver's actor must differ from the
   requester's and be a personal API token -- the shared deployment token is anyone, so it can
   approve nothing. A designated approver, if one was named, is the only one who can.

@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { ProjectsList } from "@/components/ProjectsList";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Projects · Bulwark" };
+export const metadata: Metadata = { title: "Projects · Sekurova" };
 
 export default function Page() {
   return (

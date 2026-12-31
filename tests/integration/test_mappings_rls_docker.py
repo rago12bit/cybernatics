@@ -1,6 +1,6 @@
 """Saved import mappings under REAL Row-Level Security (migration 0030, Week 59, ADR-0043): another
 org can neither list, read, version nor import with a mapping it does not own, and cannot write one
-labelled as another org's. Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head, as
+labelled as another org's. Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head, as
 `bulwark_worker`)."""
 
 from __future__ import annotations

@@ -19,10 +19,10 @@ ever set that; only a person can, through the existing triage action.
 Hosted-only, same posture as remediation and the verified-fix agent:
 
 ```bash
-export BULWARK_LLM_ENABLED=1
-export BULWARK_LLM_API_KEY=...
+export SEKUROVA_LLM_ENABLED=1
+export SEKUROVA_LLM_API_KEY=...
 # optional: route this task to a different backend/model than the default
-export BULWARK_LLM_ROUTE_TRIAGE=hosted
+export SEKUROVA_LLM_ROUTE_TRIAGE=hosted
 ```
 
 ## API

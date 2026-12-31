@@ -216,9 +216,9 @@ async def run_one_attempt_activity(
 
     finding = finding_from_dict(inp.finding)
     # Under scratch_dir(): the rule, the scanners and the opt-in tests run on this checkout in
-    # containers the host's Docker daemon mounts it into, and only BULWARK_WORKDIR is the same path
+    # containers the host's Docker daemon mounts it into, and only SEKUROVA_WORKDIR is the same path
     # in the worker and on the host. In the worker's own /tmp they would see an empty directory.
-    checkout = Path(tempfile.mkdtemp(prefix=f"bulwark-fixagent-{attempt}-", dir=scratch_dir()))
+    checkout = Path(tempfile.mkdtemp(prefix=f"sekurova-fixagent-{attempt}-", dir=scratch_dir()))
     steps: list[dict[str, Any]] = []
     try:
         clone_repo(inp.clone_url, checkout, ref=inp.ref)
@@ -411,7 +411,7 @@ async def open_pr_activity(inp: VerifiedFixInput, patch: dict[str, Any]) -> str:
     if inp.repo_full_name is None or inp.installation_id is None:
         raise RuntimeError("this issue's asset is not linked to a GitHub App installation")
     finding = finding_from_dict(inp.finding)
-    checkout = Path(tempfile.mkdtemp(prefix="bulwark-fixagent-pr-"))
+    checkout = Path(tempfile.mkdtemp(prefix="sekurova-fixagent-pr-"))
     try:
         clone_repo(inp.clone_url, checkout, ref=inp.ref)
         apply_patch(checkout, patch["patch"])
@@ -423,15 +423,15 @@ async def open_pr_activity(inp: VerifiedFixInput, patch: dict[str, Any]) -> str:
     token = installation_token(
         inp.installation_id, settings.github_app_id, settings.github_app_private_key
     )
-    branch = f"bulwark/fix-{inp.issue_id[:8]}-{inp.workflow_id[-8:]}"
+    branch = f"sekurova/fix-{inp.issue_id[:8]}-{inp.workflow_id[-8:]}"
     result = create_pull_request(
         inp.repo_full_name,
         branch,
         finding.location.path,
         new_content,
-        title=f"Bulwark: fix {finding.title}",
+        title=f"Sekurova: fix {finding.title}",
         body=(
-            f"{patch['explanation']}\n\n_Opened by Bulwark's verified-fix agent after human "
+            f"{patch['explanation']}\n\n_Opened by Sekurova's verified-fix agent after human "
             f"approval. Confidence: {patch['confidence']}._"
         ),
         token=token,

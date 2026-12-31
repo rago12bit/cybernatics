@@ -14,8 +14,8 @@ const nextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   // The dev server's floating "N" / "Compiling..." badge comes and goes, so the visual snapshots
   // (tests-e2e/visual.spec.ts) would capture it some runs and not others. Off when Playwright
-  // starts the server (playwright.config.ts sets BULWARK_E2E); kept for everyday development.
-  ...(process.env.BULWARK_E2E === "1" ? { devIndicators: false } : {}),
+  // starts the server (playwright.config.ts sets SEKUROVA_E2E); kept for everyday development.
+  ...(process.env.SEKUROVA_E2E === "1" ? { devIndicators: false } : {}),
   // The product pitch is the home page and the sample scan lives at /sample; keep the old /about
   // and /demo links working with a real HTTP redirect.
   redirects: async () => [

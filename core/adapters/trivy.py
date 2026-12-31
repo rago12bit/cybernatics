@@ -31,7 +31,7 @@ log = logging.getLogger(__name__)
 class TrivyAdapter(ToolAdapter):
     spec = ToolSpec(
         name="trivy",
-        image="bulwark/trivy:0.55.2",
+        image="sekurova/trivy:0.55.2",
         categories=frozenset({"sca", "iac", "container"}),
         languages=frozenset(),
         timeout_seconds=900,

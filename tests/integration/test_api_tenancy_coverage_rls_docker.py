@@ -34,7 +34,7 @@ AUTH = {"Authorization": f"Bearer {TOKEN}"}
 
 
 def _rls_test_db_url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _postgres_ready() -> bool:
@@ -50,7 +50,7 @@ def _postgres_ready() -> bool:
 
 pytestmark = pytest.mark.skipif(
     not _postgres_ready(),
-    reason="BULWARK_RLS_TEST_DATABASE_URL not set or not reachable -- see "
+    reason="SEKUROVA_RLS_TEST_DATABASE_URL not set or not reachable -- see "
     ".github/workflows/ci.yml's tenancy-rls job",
 )
 
@@ -164,7 +164,7 @@ def org_a_fixtures(sessions: sessionmaker[Session], two_orgs: tuple[str, str]) -
 
 
 def _hdr(org: str) -> dict[str, str]:
-    return {**AUTH, "X-Bulwark-Org": org}
+    return {**AUTH, "X-Sekurova-Org": org}
 
 
 # (method, path template, json body or None) -- path templates are filled with org A's real ids,

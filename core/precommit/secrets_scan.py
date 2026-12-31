@@ -1,10 +1,10 @@
 """Fast, native secret detection for the pre-commit hook (Week 51 task 4, plan §23).
 
-`bulwark scan`'s own secret detection is Gitleaks, run in Docker (core/adapters/gitleaks.py) --
+`sekurova scan`'s own secret detection is Gitleaks, run in Docker (core/adapters/gitleaks.py) --
 accurate, but a container start plus a full Gitleaks pass is nowhere near the hook's two-second
 budget (ADR TBD). This module is a deliberately narrower, pure-Python complement: a short list of
 high-confidence, distinctively-prefixed credential formats checked with compiled regexes and no
-subprocess at all. It is NOT a replacement for `bulwark scan --tools gitleaks` in CI -- it exists
+subprocess at all. It is NOT a replacement for `sekurova scan --tools gitleaks` in CI -- it exists
 only to catch the common, obvious case before a commit is even made.
 
 Every pattern here keys off a vendor-specific prefix (`AKIA`, `ghp_`, `sk_live_`, ...) rather than

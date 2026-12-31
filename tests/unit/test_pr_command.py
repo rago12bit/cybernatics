@@ -1,5 +1,5 @@
 """`/fix`'s rules (plan §50): the command, who may give it, what is fixable, the cost, and that
-everything Bulwark echoes back from the pull request is shown as text."""
+everything Sekurova echoes back from the pull request is shown as text."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ OPEN = cmd.PullRequest(7, "open", "a" * 40, "acme/widgets", "acme/widgets")
         (cmd.Commenter("x", "FIRST_TIME_CONTRIBUTOR", False), OPEN, 3, "owner, member"),
         (cmd.Commenter("x", "NONE", False), OPEN, 3, "owner, member"),
         (MEMBER, OPEN, None, "not linked"),
-        (MEMBER, OPEN, 1, "Member role"),  # a viewer in Bulwark
+        (MEMBER, OPEN, 1, "Member role"),  # a viewer in Sekurova
         (MEMBER, OPEN, 0, "Member role"),
         (MEMBER, None, 2, "could not read"),
         (MEMBER, cmd.PullRequest(7, "open", "a" * 40, "eve/widgets", "acme/widgets"), 2, "fork"),
@@ -162,7 +162,7 @@ def test_a_result_lists_what_was_checked_or_why_there_is_no_patch() -> None:
     )
     assert "The rule that flagged it, run again: passed" in ok
     assert "Every scanner on the changed file, run again: passed" in ok
-    assert "Bulwark has not changed this branch" in ok
+    assert "Sekurova has not changed this branch" in ok
 
     none = cmd.result_body(finding(), None, record[:1], ended="max_attempts_exhausted")
     assert "No verified patch after 1 attempt(s): no attempt passed verification." in none

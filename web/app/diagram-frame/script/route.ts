@@ -10,7 +10,7 @@ const SCRIPT = `"use strict";
     if (event.origin !== location.origin || event.source !== parent) return;
     const { source, request } = event.data || {};
     if (typeof source !== "string") return;
-    const reply = (body) => parent.postMessage({ type: "bulwark-diagram", request, ...body }, location.origin);
+    const reply = (body) => parent.postMessage({ type: "sekurova-diagram", request, ...body }, location.origin);
     try {
       const { svg } = await mermaid.render("tm" + ++drawn, source);
       box.innerHTML = svg; // Mermaid's own output, sanitized by it (securityLevel "strict")

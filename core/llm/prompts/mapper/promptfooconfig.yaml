@@ -9,7 +9,7 @@
 #
 #   promptfoo eval -c core/llm/prompts/mapper/promptfooconfig.yaml            # free, local, offline
 
-description: "Bulwark mapping-assistant prompt registry (prompts/mapper/v1.md)"
+description: "Sekurova mapping-assistant prompt registry (prompts/mapper/v1.md)"
 
 prompts:
   - "{{prompt}}"

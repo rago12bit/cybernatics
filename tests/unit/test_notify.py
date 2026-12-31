@@ -27,8 +27,8 @@ from tests.unit.test_risk_acceptance import token
 from tests.unit.test_sla import age, finding, scan
 from tests.unit.test_sla import put as put_sla
 
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
-SMTP = mail.SmtpConfig(host="mail.test", port=1025, sender="bulwark@acme.example", tls="none")
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
+SMTP = mail.SmtpConfig(host="mail.test", port=1025, sender="sekurova@acme.example", tls="none")
 
 
 @pytest.fixture
@@ -151,7 +151,7 @@ def test_preferences_email_now_and_the_daily_digest(
     dispatch(env)
     # The mention went at once; the note was turned off; the assignment waits for the digest.
     assert [(to, subj) for to, subj, _ in mails] == [
-        ("arjun@acme.example", "[Bulwark] Priya N. mentioned you on “Problem 1”")
+        ("arjun@acme.example", "[Sekurova] Priya N. mentioned you on “Problem 1”")
     ]
     assert [n["title"] for n in inbox(env, crew["arjun"])["notifications"]] == [
         "Priya N. assigned “Problem 1” to you",
@@ -166,7 +166,7 @@ def test_preferences_email_now_and_the_daily_digest(
             == 0
         )  # once a day
     to, subject, body = mails[-1]
-    assert subject == "[Bulwark] Your daily digest: 1 update"
+    assert subject == "[Sekurova] Your daily digest: 1 update"
     assert "An issue is assigned to you (1):" in body and "Priya N. assigned" in body
 
 
@@ -297,7 +297,7 @@ def test_team_channels_choose_instant_digest_or_off(
         assert r2.team_messages == 1
     assert [k for k, _ in out] == ["teams", "slack"]
     text = out[1][1]["text"]
-    assert text.startswith("Bulwark daily digest") and "A scan or import completes (2):" in text
+    assert text.startswith("Sekurova daily digest") and "A scan or import completes (2):" in text
     with env.sessions() as s:
         assert (
             notify.run_digests(

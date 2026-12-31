@@ -398,7 +398,7 @@ def test_reading_an_import_needs_the_read_scope(env: Env) -> None:
 
 # --- tenancy at the HTTP layer -----------------------------------------------------------------
 
-ORG_B = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+ORG_B = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 
 
 def test_another_org_cannot_read_act_on_or_import_into_this_orgs_resources(env: Env) -> None:

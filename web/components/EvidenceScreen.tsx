@@ -68,7 +68,7 @@ export function EvidenceScreen() {
     <div className="ds-cmp">
       <header>
         <h1 className="ds-cmp-title">Evidence packs</h1>
-        <p className="ds-cmp-lede">For a period: SLA adherence, every risk acceptance with its approvals, scan coverage, open Issues by priority, VEX, assessments, how each framework&apos;s controls map to that evidence, and an extract of the audit log an auditor can check without trusting Bulwark.</p>
+        <p className="ds-cmp-lede">For a period: SLA adherence, every risk acceptance with its approvals, scan coverage, open Issues by priority, VEX, assessments, how each framework&apos;s controls map to that evidence, and an extract of the audit log an auditor can check without trusting Sekurova.</p>
         <p className="ds-cmp-meta">This shows where evidence supports a control. It is not a certification or an audit opinion.</p>
       </header>
 

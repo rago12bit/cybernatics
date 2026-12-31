@@ -7,7 +7,7 @@ numbering -- renumbered to this repository's real, sequential ADR series).
 
 ADR-006 already established that Semgrep's community/Pro rules (`docker/semgrep/`) are licensed
 under the Semgrep Rules License v1.0: internal business use only, no redistribution, no offering
-them as a service. That was a non-issue for v1/early v2, since Bulwark has never offered hosted
+them as a service. That was a non-issue for v1/early v2, since Sekurova has never offered hosted
 scanning -- the self-host page says so explicitly. Week 53's own pre-Phase-13 gate (§39.5) makes it
 a real one: "ADR-015 is implemented: the hosted deployment no longer runs Semgrep-maintained rules"
 is a precondition for starting v3's multi-tenant, ingest-anything platform work, since that work is
@@ -15,7 +15,7 @@ explicitly heading toward a shape a hosted deployment could someday actually run
 
 ## Decision
 
-A new `Settings.hosted_mode` flag (`BULWARK_HOSTED_MODE`, default off -- nothing about today's
+A new `Settings.hosted_mode` flag (`SEKUROVA_HOSTED_MODE`, default off -- nothing about today's
 self-host deployment changes). When set:
 
 - The default SAST tool becomes **Opengrep** (`HOSTED_DEFAULT_TOOLS` in `core/scan.py`) instead of
@@ -84,7 +84,7 @@ exactly as restrictive as it is for every other tool.
   self-host keeps getting Semgrep by default, unchanged.
 - Severity normalization reuses Semgrep's own `ERROR`/`WARNING`/`INFO` -> `HIGH`/`MEDIUM`/`LOW`
   mapping (`core/scoring/severity.py`): same engine lineage, same vocabulary.
-- `BULWARK_HOSTED_MODE` is the only new operator-facing setting; nothing about an existing self-host
+- `SEKUROVA_HOSTED_MODE` is the only new operator-facing setting; nothing about an existing self-host
   deployment's behavior, defaults, or `.env` changes.
 
 ## What is NOT done
@@ -95,7 +95,7 @@ exactly as restrictive as it is for every other tool.
   gap `docs/evaluation-v2.md` already names for several other v2 features) -- each rule was
   hand-verified against a real true/false-positive pair while building it (`docker/opengrep/rules/`
   commit's own verification record), not measured at corpus scale.
-- `BULWARK_HOSTED_MODE` gates tool *selection* only. Nothing else about running Bulwark as a genuine
+- `SEKUROVA_HOSTED_MODE` gates tool *selection* only. Nothing else about running Sekurova as a genuine
   multi-tenant hosted service (billing, per-tenant resource isolation beyond the existing RLS/
   sandbox boundaries, a terms-of-service/abuse policy) is addressed by this decision -- it closes
   exactly the one gate item the plan named before Phase 13, nothing more.

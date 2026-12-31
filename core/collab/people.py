@@ -2,7 +2,7 @@
 and, from before accounts, its live personal API tokens that belong to no account. A person named
 "Priya N." is mentioned as `@priyan` -- the name lowercased with everything but letters, digits,
 dots, dashes and underscores removed, and no punctuation at either end. Two people with the same
-handle are both mentioned: Bulwark cannot tell them apart, and says so by listing both.
+handle are both mentioned: Sekurova cannot tell them apart, and says so by listing both.
 
 An actor is a person when it is `user:<id>` or `token:<prefix>`; the shared token, rules and
 tickets are not people.

@@ -1,7 +1,7 @@
 import { REPO_URL } from "./site";
 
 // The home page's "Plug it in" snippets. Each is copied from the behaviour it shows, not written for
-// the page: the CLI from `bulwark scan --help` and docs/quickstart.md, the Action from docs/github-action.md,
+// the page: the CLI from `sekurova scan --help` and docs/quickstart.md, the Action from docs/github-action.md,
 // the MCP client config from docs/mcp.md, the API calls from api/schemas.py's ScanRequest.
 // tests/plug-in.test.ts checks them against those sources.
 
@@ -15,7 +15,7 @@ export function githubSlug(url: string | null): string | null {
 
 export function snippets(repoUrl: string | null = REPO_URL): Snippet[] {
   // The Action is used from wherever this deployment's repository is published; never a hard-coded one.
-  const action = githubSlug(repoUrl) ?? "your-org/bulwark";
+  const action = githubSlug(repoUrl) ?? "your-org/sekurova";
   return [
     {
       id: "cli",
@@ -24,22 +24,22 @@ export function snippets(repoUrl: string | null = REPO_URL): Snippet[] {
       file: "terminal",
       when: "On your machine or any CI runner. Needs Docker: every scanner runs in its own locked-down container.",
       code: [
-        "# from a checkout of Bulwark: the CLI, then the scanner images it runs",
+        "# from a checkout of Sekurova: the CLI, then the scanner images it runs",
         "pip install -e .",
         "docker compose --profile scanners build",
         "",
-        "bulwark scan https://github.com/OWASP/NodeGoat     # or a folder, or a .zip",
-        "bulwark scan . --format sarif -o results.sarif      # also html and pdf",
+        "sekurova scan https://github.com/OWASP/NodeGoat     # or a folder, or a .zip",
+        "sekurova scan . --format sarif -o results.sarif      # also html and pdf",
       ].join("\n"),
     },
     {
       id: "action",
       label: "GitHub Action",
       lang: "yaml",
-      file: ".github/workflows/bulwark.yml",
+      file: ".github/workflows/sekurova.yml",
       when: "On every pull request: SARIF to Code Scanning, a comment with only what the change introduces, and a failing check at the severity you pick.",
       code: [
-        "name: Bulwark",
+        "name: Sekurova",
         "on:",
         "  push:",
         "    branches: [main]",
@@ -67,12 +67,12 @@ export function snippets(repoUrl: string | null = REPO_URL): Snippet[] {
       code: [
         "{",
         '  "mcpServers": {',
-        '    "bulwark": {',
-        '      "command": "bulwark",',
+        '    "sekurova": {',
+        '      "command": "sekurova",',
         '      "args": ["mcp"],',
         '      "env": {',
-        '        "BULWARK_API_URL": "https://bulwark.example.com",',
-        '        "BULWARK_MCP_TOKEN": "bulwark_..."',
+        '        "SEKUROVA_API_URL": "https://sekurova.example.com",',
+        '        "SEKUROVA_MCP_TOKEN": "sekurova_..."',
         "      }",
         "    }",
         "  }",
@@ -86,14 +86,14 @@ export function snippets(repoUrl: string | null = REPO_URL): Snippet[] {
       file: "terminal",
       when: "From anything else: start a scan, then read its findings. A WebSocket streams each scanner as it finishes.",
       code: [
-        'curl -X POST "$BULWARK_URL/scans" \\',
-        '  -H "Authorization: Bearer $BULWARK_TOKEN" \\',
+        'curl -X POST "$SEKUROVA_URL/scans" \\',
+        '  -H "Authorization: Bearer $SEKUROVA_TOKEN" \\',
         '  -H "Content-Type: application/json" \\',
         `  -d '{"source": {"type": "git", "url": "https://github.com/OWASP/NodeGoat"}}'`,
         '# {"id": "…", "status": "queued"}',
         "",
-        'curl "$BULWARK_URL/scans/$SCAN_ID/findings" \\',
-        '  -H "Authorization: Bearer $BULWARK_TOKEN"',
+        'curl "$SEKUROVA_URL/scans/$SCAN_ID/findings" \\',
+        '  -H "Authorization: Bearer $SEKUROVA_TOKEN"',
       ].join("\n"),
     },
   ];

@@ -55,7 +55,7 @@ def test_the_cases_that_differ_between_ecosystems() -> None:
 
 def test_semver_is_read_as_leniently_as_osv_scanner_reads_it() -> None:
     """OSV's npm and Go data hold versions that are not strict semver; osv-scanner orders them
-    (osv-scalibr's parser) and so does Bulwark, or the two would disagree on real advisories."""
+    (osv-scalibr's parser) and so does Sekurova, or the two would disagree on real advisories."""
     assert compare("npm", "4.17", "4.17.0") == 0 and compare("npm", "4.17", "4.17.21") < 0
     assert compare("go", "19.03.0", "19.3.0") == 0  # docker/cli's own tags
     assert compare("go", "2.62", "2.62.0") == 0 and compare("go", "2.62", "2.61.9") > 0

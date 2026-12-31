@@ -7,7 +7,7 @@ Target: ghcr.io/stefanprodan/podinfo:6.4.0 -- a well-known public image the Sigs
 itself uses in cosign's own documentation as a keyless-verify demo, specifically because it is
 real, small, stable (pinned to an exact tag, never republished), and will keep carrying this exact
 signature indefinitely. This is the same target core.plugins.signing's own module docstring and
-examples/bulwark-plugin-demo/README.md reference.
+examples/sekurova-plugin-demo/README.md reference.
 
 Skips when Docker isn't available or the network can't reach Sigstore's infrastructure -- the same
 "skip, don't fail, when the environment can't support it" convention as

@@ -10,7 +10,7 @@ from core.scoring.versions import smallest_safe_upgrade
 
 
 class GrypeAdapter(JsonAdapter):
-    spec = ToolSpec("grype", "bulwark/grype:0.119.0", frozenset({"sca"}), frozenset(), 600)
+    spec = ToolSpec("grype", "sekurova/grype:0.119.0", frozenset({"sca"}), frozenset(), 600)
 
     def build_command(
         self, target: Path, output: Path, ctx: RepoContext | None = None

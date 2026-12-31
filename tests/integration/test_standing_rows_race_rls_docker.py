@@ -4,7 +4,7 @@ Postgres as `bulwark_worker` under row-level security (migration 0052).
 Every thread looks the row up, finds nothing, and only then -- once all of them have looked --
 inserts. Before the fix all but one failed with a unique violation (the project, the Test) or made
 a duplicate (the standing engagement). Now every thread gets the same row, and there is one.
-Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head)."""
+Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head)."""
 
 from __future__ import annotations
 

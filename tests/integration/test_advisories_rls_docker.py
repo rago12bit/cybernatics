@@ -2,7 +2,7 @@
 and shared, but what they mean for an organization -- its impacts and what it has done about each
 -- belongs to that organization alone. Matching runs on Postgres as `bulwark_worker`; another org's
 session sees no impact, no state, nothing in the list and no impact view. Needs
-`BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
+`SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
 
 from __future__ import annotations
 

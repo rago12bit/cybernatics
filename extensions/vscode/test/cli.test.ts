@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { buildArgs, runScan } from "../src/cli";
 
 function fakeCli(body: string): string {
-  const p = path.join(mkdtempSync(path.join(tmpdir(), "fakecli-")), "bulwark");
+  const p = path.join(mkdtempSync(path.join(tmpdir(), "fakecli-")), "sekurova");
   writeFileSync(p, `#!/bin/sh\n${body}\n`);
   chmodSync(p, 0o755);
   return p;
@@ -38,7 +38,7 @@ describe("runScan", () => {
     expect(existsSync("/tmp/pwned")).toBe(false);
   });
   it("explains a missing CLI", async () => {
-    await expect(runScan({ ...base, cliPath: "/nonexistent/bulwark" })).rejects.toThrow(/set bulwark.cliPath/);
+    await expect(runScan({ ...base, cliPath: "/nonexistent/sekurova" })).rejects.toThrow(/set sekurova.cliPath/);
   });
   it("reports the exit code and stderr on failure", async () => {
     await expect(runScan({ ...base, cliPath: fakeCli("echo boom >&2; exit 2") })).rejects.toThrow(/could not read the source: boom/);

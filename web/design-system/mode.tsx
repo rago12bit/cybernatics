@@ -10,7 +10,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Mode = "novice" | "expert";
-const KEY = "bulwark.mode";
+const KEY = "sekurova.mode";
 
 function readMode(): Mode {
   try {

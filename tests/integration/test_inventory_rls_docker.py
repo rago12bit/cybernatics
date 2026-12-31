@@ -1,7 +1,7 @@
 """Week 67 under REAL Row-Level Security (migration 0039): libraries and components belong to one
 organization. Recorded on Postgres (the `ON CONFLICT` path for libraries included); another org's
 session finds no library, no component and no search result for the same purl. Needs
-`BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
+`SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
 
 from __future__ import annotations
 

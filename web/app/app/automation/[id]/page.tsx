@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { RuleEditor } from "@/components/RuleEditor";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Rule · Bulwark" };
+export const metadata: Metadata = { title: "Rule · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

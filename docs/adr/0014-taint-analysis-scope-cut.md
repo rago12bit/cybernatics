@@ -8,7 +8,7 @@ slipping schedule makes it tempting to quietly cut it later instead.
 
 The v2 plan calls for a taint analysis engine that propagates function summaries over a call graph, across
 Python, JavaScript, and Go. That is a description of what CodeQL and Semgrep Pro's proprietary engines do, built
-by dedicated teams over multiple years. Bulwark ships in weekly increments with no research team. Committing to
+by dedicated teams over multiple years. Sekurova ships in weekly increments with no research team. Committing to
 the full version as written risks the single most common failure mode of ambitious security tooling projects:
 the taint engine never quite finishes, and it stalls every other v2 feature scheduled after it.
 
@@ -23,17 +23,17 @@ Cut scope on three axes, in order of how much complexity each removes:
    No function summaries, no call graph construction, no cross-function propagation. This is a materially
    different (and dramatically simpler) problem: no summary computation, no recursion/cycle handling in the call
    graph, no whole-program fixpoint analysis.
-2. **One language first: Python.** Bandit already gives Bulwark a mature Python AST pipeline and tree-sitter's
+2. **One language first: Python.** Bandit already gives Sekurova a mature Python AST pipeline and tree-sitter's
    Python grammar is the most battle-tested of the three. JavaScript and Go are deferred to their own,
    separately-scoped weeks rather than built in parallel with Python — building three at once triples the
    surface area for the exact kind of subtle bug (wrong scope resolution, wrong sanitizer recognition) that a
    partially-working taint engine produces silently.
 3. **Build vs. configure: check Semgrep's existing taint mode first.** Semgrep already ships bounded,
    intra-file taint tracking (`mode: taint`, source/sink/sanitizer rules) as a *configuration* surface, not
-   something Bulwark has to implement. Before writing a custom engine, evaluate how much of the intra-procedural,
+   something Sekurova has to implement. Before writing a custom engine, evaluate how much of the intra-procedural,
    single-language scope above is already covered by authoring Semgrep taint rules through the existing adapter.
    Only build custom tree-sitter-based analysis for what Semgrep's taint mode demonstrably cannot express for
-   Bulwark's use cases — and record what that gap actually is, rather than assuming one exists.
+   Sekurova's use cases — and record what that gap actually is, rather than assuming one exists.
 
 Interprocedural analysis and the other two languages remain a real goal — they move to v3 (or a later, explicitly
 re-scoped v2 week) once the intra-procedural, single-language, configure-before-build version has shipped and

@@ -18,7 +18,7 @@ from core.gitfetch import clone_repo
 
 
 def build_graph(source_ref: str, ref: str | None) -> CodeGraph:
-    checkout = Path(tempfile.mkdtemp(prefix="bulwark-attackpath-"))
+    checkout = Path(tempfile.mkdtemp(prefix="sekurova-attackpath-"))
     try:
         clone_repo(source_ref, checkout, ref=ref)
         return analyze(checkout)

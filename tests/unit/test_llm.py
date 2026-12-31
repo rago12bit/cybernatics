@@ -504,9 +504,9 @@ def test_suggest_never_raises_whatever_the_model_does(kb: KnowledgeBase) -> None
 def test_config_reads_the_environment_and_never_reveals_the_key(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("BULWARK_LLM_ENABLED", "1")
-    monkeypatch.setenv("BULWARK_LLM_API_KEY", "sk-ant-TOPSECRETVALUE0123456789")
-    monkeypatch.setenv("BULWARK_LLM_MODEL", "some-model")
+    monkeypatch.setenv("SEKUROVA_LLM_ENABLED", "1")
+    monkeypatch.setenv("SEKUROVA_LLM_API_KEY", "sk-ant-TOPSECRETVALUE0123456789")
+    monkeypatch.setenv("SEKUROVA_LLM_MODEL", "some-model")
     cfg = LLMConfig.from_env()
     assert cfg.enabled and cfg.model == "some-model"
     assert (
@@ -517,7 +517,7 @@ def test_config_reads_the_environment_and_never_reveals_the_key(
 
 
 def test_the_feature_is_off_by_default_and_needs_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    for var in ("BULWARK_LLM_ENABLED", "BULWARK_LLM_API_KEY", "ANTHROPIC_API_KEY"):
+    for var in ("SEKUROVA_LLM_ENABLED", "SEKUROVA_LLM_API_KEY", "ANTHROPIC_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     assert make_client() is None
     assert make_client(LLMConfig(enabled=True, api_key="")) is None  # enabled but no key
@@ -586,9 +586,9 @@ def test_cli_status_prompt_and_suggest_without_a_key(
     from cli.main import app
 
     for var in (
-        "BULWARK_LLM_ENABLED", "BULWARK_LLM_API_KEY", "ANTHROPIC_API_KEY",
-        "BULWARK_LLM_BACKEND", "BULWARK_LLM_PRIVACY_MODE", "BULWARK_LLM_LOCAL_ENABLED",
-        "BULWARK_LLM_ROUTE_FIX",
+        "SEKUROVA_LLM_ENABLED", "SEKUROVA_LLM_API_KEY", "ANTHROPIC_API_KEY",
+        "SEKUROVA_LLM_BACKEND", "SEKUROVA_LLM_PRIVACY_MODE", "SEKUROVA_LLM_LOCAL_ENABLED",
+        "SEKUROVA_LLM_ROUTE_FIX",
     ):  # fmt: skip
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(db, "get_session_factory", lambda: (lambda: kb.s))
@@ -630,9 +630,9 @@ def test_cli_suggest_with_privacy_flag_refuses_loudly_with_no_local_model(
     import core.persistence.db as db
     from cli.main import app
 
-    monkeypatch.setenv("BULWARK_LLM_ENABLED", "1")  # a hosted key IS configured...
-    monkeypatch.setenv("BULWARK_LLM_API_KEY", "sk-ant-x")
-    monkeypatch.delenv("BULWARK_LLM_LOCAL_ENABLED", raising=False)  # ...but no local model is
+    monkeypatch.setenv("SEKUROVA_LLM_ENABLED", "1")  # a hosted key IS configured...
+    monkeypatch.setenv("SEKUROVA_LLM_API_KEY", "sk-ant-x")
+    monkeypatch.delenv("SEKUROVA_LLM_LOCAL_ENABLED", raising=False)  # ...but no local model is
     monkeypatch.setattr(db, "get_session_factory", lambda: (lambda: kb.s))
     doc = tmp_path / "f.json"
     doc.write_text(json.dumps(finding().to_dict()))

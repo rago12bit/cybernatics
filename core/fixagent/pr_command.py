@@ -1,18 +1,18 @@
 """`/fix` on a pull request (plan §50, Week 76, ADR-0059): the command, who may give it, and what
-Bulwark says back. Pure functions; `core.fixagent.pr_fix` does the I/O.
+Sekurova says back. Pure functions; `core.fixagent.pr_fix` does the I/O.
 
-1. Someone comments `/fix` on a pull request. Bulwark checks who they are and what the pull request
+1. Someone comments `/fix` on a pull request. Sekurova checks who they are and what the pull request
    is, then replies with a **preview**: the findings this pull request introduced that it would
    try to fix, and the most it may spend (a token cap, and its price when one is configured).
    Nothing has run and nothing is spent.
-2. Someone allowed to (the same rules) replies `/fix confirm <code>`. Bulwark checks everything
+2. Someone allowed to (the same rules) replies `/fix confirm <code>`. Sekurova checks everything
    again -- including that the pull request has not moved since the preview -- and only then starts
    the verified-fix agent, which stops at the cap.
-3. Each verified patch is posted as a comment for a person to apply. Bulwark writes nothing to the
+3. Each verified patch is posted as a comment for a person to apply. Sekurova writes nothing to the
    repository.
 
 Who may: a GitHub owner, member or collaborator of the repository (GitHub's `author_association`)
-*and* linked by an admin to an active Bulwark person whose role on this project is Member or higher.
+*and* linked by an admin to an active Sekurova person whose role on this project is Member or higher.
 Never for a pull request from a fork -- the lesson of GitHub's own `pull_request_target`: a fork's
 code must not run with the base repository's credentials, and the agent runs that code's tests.
 """
@@ -86,18 +86,18 @@ class PullRequest:
 
 def refusal(commenter: Commenter, pr: PullRequest | None, role_rank: int | None) -> str | None:
     """Why this person may not run /fix on this pull request, or None if they may. `role_rank` is
-    the linked Bulwark person's rank on the project, None when the login is linked to no one."""
+    the linked Sekurova person's rank on the project, None when the login is linked to no one."""
     if commenter.association.upper() not in TRUSTED_ASSOCIATIONS:
         return "only an owner, member or collaborator of this repository can use /fix"
     if role_rank is None:
         return (
-            "your GitHub account is not linked to a Bulwark person in this organization; an admin "
+            "your GitHub account is not linked to a Sekurova person in this organization; an admin "
             "can link it under People and access"
         )
     if role_rank < MIN_ROLE_RANK:
-        return "/fix needs the Member role or higher on this project in Bulwark"
+        return "/fix needs the Member role or higher on this project in Sekurova"
     if pr is None:
-        return "Bulwark could not read this pull request from GitHub"
+        return "Sekurova could not read this pull request from GitHub"
     if pr.from_fork:
         return "/fix never runs for a pull request from a fork"
     if pr.state != "open":
@@ -151,7 +151,7 @@ def _where(f: dict[str, Any]) -> str:
 
 
 def preview_body(code: str, findings: list[dict[str, Any]], left_out: int, est: Estimate) -> str:
-    lines = [MARKER, "### Bulwark /fix: preview", ""]
+    lines = [MARKER, "### Sekurova /fix: preview", ""]
     lines.append(
         f"The verified-fix agent would try {len(findings)} finding(s) this pull request introduced:"
     )
@@ -176,18 +176,18 @@ def preview_body(code: str, findings: list[dict[str, Any]], left_out: int, est: 
         lines.append(
             f"Nothing has run and nothing is spent. A member can start it by replying "
             f"`/fix confirm {code}` within 24 hours. Each verified patch is posted here for a person "
-            "to apply; Bulwark does not push to this branch."
+            "to apply; Sekurova does not push to this branch."
         )
     return "\n".join(lines)
 
 
 def refused_body(reason: str) -> str:
-    return "\n".join([MARKER, f"Bulwark /fix: {md(reason, 300)}."])
+    return "\n".join([MARKER, f"Sekurova /fix: {md(reason, 300)}."])
 
 
 def started_body(n: int, est: Estimate, by: str) -> str:
     return "\n".join(
-        [MARKER, f"Bulwark /fix: started for {n} finding(s), at most {est.cap:,} tokens, confirmed "
+        [MARKER, f"Sekurova /fix: started for {n} finding(s), at most {est.cap:,} tokens, confirmed "
          f"by @{md(by, 60).replace('@​', '')}. Each result is posted here when it is verified."]
     )  # fmt: skip
 
@@ -219,7 +219,7 @@ def result_body(
     pull request's code: both are shown as text, never as markup. `ended`: the workflow's reason
     for stopping, when it stopped without a patch."""
     title = md(finding.get("title", ""), 120)
-    lines = [MARKER, f"### Bulwark /fix: {title} ({_where(finding)})", ""]
+    lines = [MARKER, f"### Sekurova /fix: {title} ({_where(finding)})", ""]
     if patch is None:
         last = record[-1] if record else {}
         stopped = ENDED.get(ended or "", "no attempt passed verification")
@@ -237,5 +237,5 @@ def result_body(
     lines.append("<details><summary>The agent's explanation (written by a model)</summary>")
     lines += ["", md(patch.get("explanation", ""), 2000), "", "</details>"]
     lines.append("")
-    lines.append("Review it before applying. Bulwark has not changed this branch.")
+    lines.append("Review it before applying. Sekurova has not changed this branch.")
     return "\n".join(lines)

@@ -11,8 +11,8 @@ as `bulwark_worker`:
 - times every metric 20 times, with no filter and with a portfolio, a project and a tag, and the
   first page of the Issues behind a number; reports p50 and p95 against the 300 ms budget.
 
-    BULWARK_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \
-    BULWARK_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \
+    SEKUROVA_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \
+    SEKUROVA_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \
     python scripts/bench-metrics.py --projects 200 --issues 1250 [--keep] [--out results.json]
 
 It deletes the organization afterwards (its metric rows cascade) unless --keep.
@@ -143,8 +143,8 @@ def main() -> int:
     ap.add_argument("--org")
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
-    owner = create_engine(os.environ["BULWARK_BENCH_OWNER_URL"])
-    app = sessionmaker(create_engine(os.environ["BULWARK_BENCH_APP_URL"]), expire_on_commit=False)
+    owner = create_engine(os.environ["SEKUROVA_BENCH_OWNER_URL"])
+    app = sessionmaker(create_engine(os.environ["SEKUROVA_BENCH_APP_URL"]), expire_on_commit=False)
     org = args.org or f"bench-m-{uuid.uuid4().hex[:8]}"
     result: dict[str, Any] = {"projects": args.projects, "issues_per_project": args.issues,
                               "date": time.strftime("%Y-%m-%d"), "machine": platform.platform(),

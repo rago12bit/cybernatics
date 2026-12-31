@@ -1,6 +1,6 @@
 """Risk acceptance under REAL Row-Level Security (migration 0034, Week 62): another org cannot see
 a request, approve it, or have the expiry job touch it; the whole lifecycle -- request, approve,
-expire with an SLA restart -- runs as the worker role. Needs `BULWARK_RLS_TEST_DATABASE_URL`."""
+expire with an SLA restart -- runs as the worker role. Needs `SEKUROVA_RLS_TEST_DATABASE_URL`."""
 
 from __future__ import annotations
 

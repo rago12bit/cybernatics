@@ -1,7 +1,7 @@
 # Baseline usability study protocol (Week 31, plan §32)
 
 **Status: ready to run, not yet run.** No sessions have happened; there is no participant data in
-this document. This is the script — run it with five people who have never used Bulwark, a mix of
+this document. This is the script — run it with five people who have never used Sekurova, a mix of
 novice and experienced developers (plan §32), then fill in docs/ux-study-results-baseline.md (a
 template, not written yet — create it from this session's real notes) with what actually happened.
 The follow-up study (Week 35, same tasks, on the redesign) reuses this exact script so the
@@ -10,8 +10,8 @@ before/after comparison in `docs/ux-study.md` is apples to apples, per §32.
 ## Before each session
 
 - Recruit: 5 participants, a mix of novice (per §26.1: doesn't know what CWE/CVSS/EPSS mean) and
-  experienced (security engineer or team-lead persona) developers, none of whom have used Bulwark.
-- Have ready: a running Bulwark instance with a real `BULWARK_API_TOKEN` (or the sample-scan mode,
+  experienced (security engineer or team-lead persona) developers, none of whom have used Sekurova.
+- Have ready: a running Sekurova instance with a real `SEKUROVA_API_TOKEN` (or the sample-scan mode,
   see Task 1's note below), a screen-recorder, and this document's task list printed or on a second
   screen for the moderator only — never shown to the participant.
 - Tell the participant: "Think aloud as you go — say what you're looking at, what you expect to

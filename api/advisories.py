@@ -87,7 +87,7 @@ class VexStatementOut(BaseModel):
 
 
 class VexUse(BaseModel):
-    """What Bulwark can show about whether the project executes the vulnerable code (plan §46.3),
+    """What Sekurova can show about whether the project executes the vulnerable code (plan §46.3),
     and the VEX statement about this use, if any."""
 
     draftable: bool

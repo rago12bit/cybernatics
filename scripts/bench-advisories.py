@@ -6,8 +6,8 @@ from the advisory data at real affected and fixed versions, mixed with packages 
 -- each of which runs matching, and times: ingesting, recording plus matching, a full match of the
 organization, the morning list, and the impact view of the most widespread vulnerability.
 
-    BULWARK_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \
-    BULWARK_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \
+    SEKUROVA_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \
+    SEKUROVA_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \
     python scripts/bench-advisories.py --zips DIR --projects 300 --packages 1000
 
 It deletes the organization it created; the advisories stay (they are shared, public data).
@@ -83,8 +83,8 @@ def main() -> int:
     ap.add_argument("--keep", action="store_true", help="leave the organization in place")
     ap.add_argument("--org", help="only measure an organization a --keep run left")
     args = ap.parse_args()
-    owner = create_engine(os.environ["BULWARK_BENCH_OWNER_URL"])
-    app = sessionmaker(create_engine(os.environ["BULWARK_BENCH_APP_URL"]), expire_on_commit=False)
+    owner = create_engine(os.environ["SEKUROVA_BENCH_OWNER_URL"])
+    app = sessionmaker(create_engine(os.environ["SEKUROVA_BENCH_APP_URL"]), expire_on_commit=False)
 
     if args.org:
         with app() as s:

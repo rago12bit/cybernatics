@@ -2,8 +2,8 @@
 
     python -m core.fixagent.worker
 
-Connects to `BULWARK_TEMPORAL_ADDRESS` (default `localhost:7233`) and polls
-`BULWARK_TEMPORAL_TASK_QUEUE` (default `bulwark-fixagent`) -- the same task queue the API
+Connects to `SEKUROVA_TEMPORAL_ADDRESS` (default `localhost:7233`) and polls
+`SEKUROVA_TEMPORAL_TASK_QUEUE` (default `bulwark-fixagent`) -- the same task queue the API
 (`core/fixagent/client.py`) starts workflows on, so an operator only ever configures one name in
 one place (`docker-compose.yml`'s `fixagent-worker` service sets both env vars explicitly, rather
 than relying on the defaults matching by coincidence).
@@ -34,11 +34,11 @@ DEFAULT_TASK_QUEUE = "bulwark-fixagent"
 
 
 def task_queue() -> str:
-    return os.environ.get("BULWARK_TEMPORAL_TASK_QUEUE", DEFAULT_TASK_QUEUE)
+    return os.environ.get("SEKUROVA_TEMPORAL_TASK_QUEUE", DEFAULT_TASK_QUEUE)
 
 
 async def run_worker() -> None:
-    address = os.environ.get("BULWARK_TEMPORAL_ADDRESS", DEFAULT_ADDRESS)
+    address = os.environ.get("SEKUROVA_TEMPORAL_ADDRESS", DEFAULT_ADDRESS)
     client = await Client.connect(address)
     worker = Worker(
         client,

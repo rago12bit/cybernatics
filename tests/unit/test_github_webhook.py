@@ -219,7 +219,7 @@ def test_unrecognized_event_is_ignored_not_an_error(client: tuple[TestClient, li
     assert r.status_code == 200 and r.json()["status"] == "ignored"
 
 
-# ---- the installation allow-list (BULWARK_GITHUB_APP_ALLOWED_ACCOUNTS) ------------------------
+# ---- the installation allow-list (SEKUROVA_GITHUB_APP_ALLOWED_ACCOUNTS) ------------------------
 
 
 @pytest.fixture

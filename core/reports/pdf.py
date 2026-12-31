@@ -1,11 +1,11 @@
 """Reports to PDF with headless Chromium (plan §48.3), run in a locked-down container: no network,
 read-only, every capability dropped, a non-root user, memory and process limits -- the same shape as
-cosign's (`core.attest.cosign`). The HTML is Bulwark's own, every value escaped, and it carries a
+cosign's (`core.attest.cosign`). The HTML is Sekurova's own, every value escaped, and it carries a
 Content-Security-Policy allowing nothing but its inline styles and data: images; with no network
 as well, a report cannot fetch, post or run anything, whatever an Issue's title says.
 
 The image is Microsoft's Playwright image at the version the web tests pin, by digest; Chromium's
-headless shell is all that is used from it. Set `BULWARK_PDF_IMAGE` to use another image with the
+headless shell is all that is used from it. Set `SEKUROVA_PDF_IMAGE` to use another image with the
 same layout (an air-gapped mirror, say). Chromium's own sandbox is off (`--no-sandbox`): it needs
 privileges the container deliberately lacks, so the container is the sandbox.
 """
@@ -41,7 +41,7 @@ class RenderError(RuntimeError):
 
 
 def image() -> str:
-    return os.environ.get("BULWARK_PDF_IMAGE", "").strip() or PDF_IMAGE
+    return os.environ.get("SEKUROVA_PDF_IMAGE", "").strip() or PDF_IMAGE
 
 
 def to_pdf(html: str) -> bytes:
@@ -49,7 +49,7 @@ def to_pdf(html: str) -> bytes:
     data = html.encode("utf-8")
     if len(data) > MAX_HTML_BYTES:
         raise RenderError("the report is too large to render (over 20 MB of HTML)")
-    work = Path(tempfile.mkdtemp(prefix="bulwark-pdf-", dir=scratch_dir()))
+    work = Path(tempfile.mkdtemp(prefix="sekurova-pdf-", dir=scratch_dir()))
     try:
         work.chmod(0o777)  # the image's own non-root user writes out.pdf here
         (work / "report.html").write_bytes(data)

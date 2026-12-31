@@ -14,7 +14,7 @@ languages with a taint catalog mature enough for `global_sources` to mean someth
 catalog exists but the corpus has no deliberately-vulnerable Go project): NodeGoat and nodejs-goof
 (already measured, Week 52), plus six not measured before -- VAmPI, Vulnerable-Flask-App, pygoat,
 dvpwa, vulpy (Python), and dvna (JavaScript). Ran the real scan pipeline
-(`bulwark scan --tools bandit,semgrep`, no mocks) against each, already-cached at its pinned commit
+(`sekurova scan --tools bandit,semgrep`, no mocks) against each, already-cached at its pinned commit
 from `benchmarks/corpus/corpus.json`, and hand-verified every `reachable: true` confirmation against
 the real source -- the same method Week 52 used, just over more repositories.
 

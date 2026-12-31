@@ -1,4 +1,4 @@
-import type { BulwarkFinding } from "./types";
+import type { SekurovaFinding } from "./types";
 
 /** Untrusted text (from scanned files, rule metadata or a model) must not become markdown syntax. */
 export function escapeMd(text: string): string {
@@ -14,7 +14,7 @@ export function cweUrl(id: string): string | null {
 }
 
 /** Hover text for one finding. Plain markdown only; the caller must leave it untrusted (no commands, no HTML). */
-export function hoverMarkdown(f: BulwarkFinding): string {
+export function hoverMarkdown(f: SekurovaFinding): string {
   const parts: string[] = [];
   const risk = f.riskScore === null ? "" : ` · risk ${f.riskScore}/100`;
   parts.push(`**${escapeMd(f.title)}**\n\n${f.severity}${risk}${f.category ? ` · ${escapeMd(f.category)}` : ""}`);
@@ -43,6 +43,6 @@ export function hoverMarkdown(f: BulwarkFinding): string {
     }
   });
   if (links.length) parts.push(links.join(" · "));
-  parts.push(`Reported by ${f.tools.length ? f.tools.map(escapeMd).join(", ") : "Bulwark"}`);
+  parts.push(`Reported by ${f.tools.length ? f.tools.map(escapeMd).join(", ") : "Sekurova"}`);
   return parts.join("\n\n");
 }

@@ -1,5 +1,5 @@
 """The SARIF import parser (Week 54 task 5, plan §42.2): real tool output against the native path,
-Bulwark's own export as input, a CodeQL-shaped file with the awkward cases, and hostile input."""
+Sekurova's own export as input, a CodeQL-shaped file with the awkward cases, and hostile input."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def parse(doc: bytes | dict[str, Any], **limits: Any):
 
 def test_a_real_semgrep_sarif_imports_the_same_findings_the_native_path_reads() -> None:
     """The golden file is SARIF captured from a real Semgrep run. Imported as an upload it must
-    mean exactly what it means when Bulwark ran Semgrep itself: both go through one mapper."""
+    mean exactly what it means when Sekurova ran Semgrep itself: both go through one mapper."""
     raw = (GOLDEN / "semgrep" / "raw.json").read_bytes()
     native = SemgrepAdapter().parse(raw)
     imported = parse(raw)
@@ -58,10 +58,10 @@ def test_a_real_semgrep_sarif_is_recognised_with_high_confidence() -> None:
     assert detected and detected[0][0].name == "sarif" and detected[0][1] >= 0.9
 
 
-# --- Bulwark's own export as input ----------------------------------------------------------
+# --- Sekurova's own export as input ----------------------------------------------------------
 
 
-def test_bulwark_can_import_its_own_sarif_export() -> None:
+def test_sekurova_can_import_its_own_sarif_export() -> None:
     findings = [f.to_dict() for f in file_of(1, 2, 3)]
     report = ReportData(
         scan_id="s1", source_label="a/b", status="completed", finished_at=None, tool_status={},
@@ -91,8 +91,8 @@ def _native_scan() -> list[Any]:
     return merged
 
 
-def test_reimporting_bulwarks_own_export_lands_on_the_same_issues() -> None:
-    """Every result in Bulwark's SARIF export is one merged finding of a scan. Imported back, each
+def test_reimporting_sekurovas_own_export_lands_on_the_same_issues() -> None:
+    """Every result in Sekurova's SARIF export is one merged finding of a scan. Imported back, each
     must get the fingerprint the scan gave it, so a re-import matches the Issues the scan made: no
     duplicates, and no distinct advisories folded together. Before, a dependency result came back
     as code at the manifest's line 1, and every advisory on that file merged into one Issue (seen
@@ -116,7 +116,7 @@ def test_reimporting_bulwarks_own_export_lands_on_the_same_issues() -> None:
         assert f.package == by_fp[f.fingerprint].package
 
 
-def test_importing_bulwarks_own_export_into_its_scan_finds_nothing_new() -> None:
+def test_importing_sekurovas_own_export_into_its_scan_finds_nothing_new() -> None:
     """What the import screen showed for that file: "88 new, 0 unchanged", against Issues the scan
     had just made. Issues match on (category, fingerprint), so a result read back as code matched
     none of them. Through the import job's own steps (`prepare`, `plan_reimport`), every one of

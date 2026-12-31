@@ -4,7 +4,7 @@ status and links to the evidence.
 A person sets a requirement met, not met or not applicable, with a note and links. Without that,
 the status is what the evidence shows, never more: "not met" when an assessment of the project
 failed it, "Issues open" when the project has open Issues of the requirement's CWE, "tested" when
-an assessment passed it, else "not assessed". Bulwark never marks a requirement met by itself --
+an assessment passed it, else "not assessed". Sekurova never marks a requirement met by itself --
 the absence of findings is not evidence that a control works.
 """
 
@@ -169,7 +169,7 @@ def _links(links: list[str]) -> list[str]:
         if not link:
             continue
         if not (link.startswith(("https://", "http://")) or link.startswith("/app/")):
-            raise ComplianceError("links must be http(s) addresses or Bulwark pages (/app/...)")
+            raise ComplianceError("links must be http(s) addresses or Sekurova pages (/app/...)")
         out.append(link[:1000])
     return out
 

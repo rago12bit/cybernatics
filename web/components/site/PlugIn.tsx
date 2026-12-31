@@ -39,7 +39,7 @@ export function PlugIn({ items }: { items: Snippet[] }) {
 
   return (
     <div className="plug">
-      <div className="plug-tabs" role="tablist" aria-label="Ways to run Bulwark" onKeyDown={onKey}>
+      <div className="plug-tabs" role="tablist" aria-label="Ways to run Sekurova" onKeyDown={onKey}>
         {items.map((s, i) => (
           <button
             key={s.id}

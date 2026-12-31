@@ -1,7 +1,7 @@
 # Public sample site on Fly.io: `cd web && fly launch --no-deploy --copy-config` then `fly deploy`.
 # `app` must be unique on Fly (fly launch errors if it is taken: just pick another). No secrets, no volumes,
 # no database: it only serves the sample report.
-app = "bulwark-scan-demo"
+app = "sekurova-scan-demo"
 primary_region = "fra"
 
 [build]
@@ -12,7 +12,7 @@ primary_region = "fra"
     NEXT_PUBLIC_REPO_URL = "https://github.com/rago12bit/cybernatics"
     NEXT_PUBLIC_CONTACT_URL = "mailto:ragh.gupta22@gmail.com"
     # Absolute links for link previews and the sitemap: this app's own fly.dev address.
-    NEXT_PUBLIC_SITE_URL = "https://bulwark-scan-demo.fly.dev"
+    NEXT_PUBLIC_SITE_URL = "https://sekurova-scan-demo.fly.dev"
 
 [http_service]
   internal_port = 3000

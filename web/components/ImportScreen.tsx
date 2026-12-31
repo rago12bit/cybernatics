@@ -13,7 +13,7 @@ import { Button } from "@/design-system/primitives/Button";
 import { projectName } from "@/lib/format";
 import "./import-screen.css";
 
-/** Importing a report from a tool Bulwark does not run (plan §55.1, §42.1, ADR-0040).
+/** Importing a report from a tool Sekurova does not run (plan §55.1, §42.1, ADR-0040).
  *
  * The point of the screen is the four counts, shown *before* anything is saved -- new, unchanged,
  * reopened, closed -- because reimport is the operation whose mistakes people do not notice
@@ -255,7 +255,7 @@ export function ImportScreen({
     <div className="ds-import">
       <h1 className="ds-import-title">Import a report</h1>
       <p className="small muted ds-import-intro">
-        Bring in findings from a tool Bulwark does not run. Nothing is saved until you press Import:
+        Bring in findings from a tool Sekurova does not run. Nothing is saved until you press Import:
         you see what would change first. Importing the same file twice changes nothing, and the most
         recent import can be undone.
       </p>
@@ -297,7 +297,7 @@ export function ImportScreen({
         <section aria-labelledby="import-format-h">
           <h2 id="import-format-h" className="ds-import-h">Which kind of file is this?</h2>
           <p role="status">
-            Bulwark could not tell what <strong>{file?.name}</strong> is with enough confidence to
+            Sekurova could not tell what <strong>{file?.name}</strong> is with enough confidence to
             go on without asking.
             {candidates.detected.length > 0 && (
               <>

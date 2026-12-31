@@ -171,8 +171,8 @@ def test_two_orgs_have_independent_plugin_allowlists(
 ) -> None:
     monkeypatch.setattr(main_module, "verify_plugin_image", lambda *a, **kw: [])
     client = _client(sessions, tmp_path)
-    hdr_a = {**AUTH, "X-Bulwark-Org": "org-a"}
-    hdr_b = {**AUTH, "X-Bulwark-Org": "org-b"}
+    hdr_a = {**AUTH, "X-Sekurova-Org": "org-a"}
+    hdr_b = {**AUTH, "X-Sekurova-Org": "org-b"}
     client.put("/plugins/demo-plugin/allowlist", headers=hdr_a, json={"enabled": True})
     assert client.get("/plugins", headers=hdr_a).json()[0]["allowed"] is True
     assert client.get("/plugins", headers=hdr_b).json()[0]["allowed"] is False

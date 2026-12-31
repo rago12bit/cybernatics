@@ -1,12 +1,12 @@
-"""Merge accuracy: are the reports Bulwark merges really one defect, and which duplicates does it miss?
+"""Merge accuracy: are the reports Sekurova merges really one defect, and which duplicates does it miss?
 
     python -m benchmarks.merge_study collect --label v1    # scan the pinned corpus and keep every raw report (needs Docker)
     python -m benchmarks.merge_study sample <raw.json.gz>  # draw the pairs to label: an answer key and a labelling page
     python -m benchmarks.merge_study score <key.json> --labels raghav=<labels.csv> [--labels other=<labels.csv>]
 
 The deduplication rate says how much shorter the list gets, not whether the merges are right. This is the
-missing half: a person looks at pairs of raw reports, without being told what Bulwark did with them, and says
-whether they are one defect. Merged pairs give precision; pairs Bulwark left apart, but which look alike, give
+missing half: a person looks at pairs of raw reports, without being told what Sekurova did with them, and says
+whether they are one defect. Merged pairs give precision; pairs Sekurova left apart, but which look alike, give
 the missed-merge rate. Protocol, codebook and results: docs/evaluation-merge-accuracy.md.
 """
 
@@ -38,7 +38,7 @@ RESULTS = Path(__file__).resolve().parent / "results"
 RAW_DIR = CACHE.parent / "merge-study"
 
 SEED = 20261111
-# A pair Bulwark left apart is a look-alike when it shares a weakness family this many lines apart.
+# A pair Sekurova left apart is a look-alike when it shares a weakness family this many lines apart.
 NEAR_LINES = 10
 LABELS = ("same", "different", "unsure")
 MERGED = ("code", "dependency", "same-tool")
@@ -61,7 +61,7 @@ CODEBOOK = [
     "Secrets: a secret scanner and a code scanner pointing at the same hard-coded value are the same.",
     "Infrastructure and containers: the same resource or instruction with the same misconfiguration is the same. Two different misconfigurations of one resource are different.",
     "Open the source link when the reports alone do not settle it. Choose Unsure only if it still does not.",
-    "Judge the reports, not what a tool should have done. You are not told whether Bulwark merged the pair.",
+    "Judge the reports, not what a tool should have done. You are not told whether Sekurova merged the pair.",
 ]
 
 
@@ -146,7 +146,7 @@ def stratum(group: list[Finding]) -> str:
 def near_misses(
     raw: list[Finding], part_of: dict[int, int], parts: list[list[Finding]]
 ) -> Iterator[tuple[str, str, int, int]]:
-    """Pairs from different tools that Bulwark left apart but a reader might call one defect:
+    """Pairs from different tools that Sekurova left apart but a reader might call one defect:
     (stratum, why, i, j), i and j being positions in `raw`.
 
     Code: the same file and either one weakness family within NEAR_LINES (the line window may have
@@ -213,7 +213,7 @@ def draw(
     repos = []
     for row in doc["repos"]:
         raw = [finding_from_dict(d) for d in row["raw"]]
-        # What the rater sees is redacted like any Bulwark output; what is correlated above is not.
+        # What the rater sees is redacted like any Sekurova output; what is correlated above is not.
         shown = redact_secret_findings(
             redact_near_secrets([finding_from_dict(d) for d in row["raw"]])
         )
@@ -363,14 +363,14 @@ def markdown(result: dict[str, Any]) -> str:
         (
             "precision",
             MERGED,
-            "Merged by Bulwark",
+            "Merged by Sekurova",
             "Precision",
             "Merge precision, all merged groups",
         ),
         (
             "missed",
             NEAR,
-            "Left apart by Bulwark",
+            "Left apart by Sekurova",
             "One defect after all",
             "Missed among look-alikes",
         ),
@@ -398,7 +398,7 @@ def markdown(result: dict[str, Any]) -> str:
 
 # ---- the labelling page ------------------------------------------------------------------
 def page(key: dict[str, Any]) -> str:
-    """One self-contained file. It carries the reports and nothing about what Bulwark did with them."""
+    """One self-contained file. It carries the reports and nothing about what Sekurova did with them."""
     data = {
         "study": key["study"],
         "codebook": CODEBOOK,

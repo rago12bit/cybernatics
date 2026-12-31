@@ -1,4 +1,4 @@
-"""Post or update the one Bulwark comment on a pull request. Standard library only, https only."""
+"""Post or update the one Sekurova comment on a pull request. Standard library only, https only."""
 
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def post_comment(
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "bulwark-github-app",
+            "User-Agent": "sekurova-github-app",
             "Content-Type": "application/json",
         },
         json.dumps({"body": body}).encode(),
@@ -116,7 +116,7 @@ def upsert_comment(
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "bulwark-ci",
+        "User-Agent": "sekurova-ci",
         "Content-Type": "application/json",
     }
     payload = json.dumps({"body": body}).encode()

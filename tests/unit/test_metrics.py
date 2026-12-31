@@ -39,7 +39,7 @@ from tests.unit.test_risk_acceptance import token
 from tests.unit.test_sla import finding, scan
 
 NOW = datetime.now(timezone.utc)
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 ORG = DEFAULT_ORG_ID
 
 

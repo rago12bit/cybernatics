@@ -100,14 +100,14 @@ def test_hosted_mode_still_allows_an_explicit_request_for_opengrep(
 
 def test_hosted_mode_setting_defaults_to_off(monkeypatch: pytest.MonkeyPatch) -> None:
     """Reading from the environment, not just the dataclass default -- a deployment that never
-    sets BULWARK_HOSTED_MODE must get the existing self-host behavior, unchanged."""
-    monkeypatch.delenv("BULWARK_HOSTED_MODE", raising=False)
+    sets SEKUROVA_HOSTED_MODE must get the existing self-host behavior, unchanged."""
+    monkeypatch.delenv("SEKUROVA_HOSTED_MODE", raising=False)
     assert Settings.from_env().hosted_mode is False
 
 
 def test_hosted_mode_setting_reads_common_truthy_spellings(monkeypatch: pytest.MonkeyPatch) -> None:
     for value in ("1", "true", "True", "YES"):
-        monkeypatch.setenv("BULWARK_HOSTED_MODE", value)
+        monkeypatch.setenv("SEKUROVA_HOSTED_MODE", value)
         assert Settings.from_env().hosted_mode is True, value
-    monkeypatch.setenv("BULWARK_HOSTED_MODE", "0")
+    monkeypatch.setenv("SEKUROVA_HOSTED_MODE", "0")
     assert Settings.from_env().hosted_mode is False

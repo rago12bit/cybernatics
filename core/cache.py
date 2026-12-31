@@ -5,7 +5,7 @@ hasn't changed since it was last scanned by the same tool version and ruleset. R
 (Trivy, OSV-Scanner) reuse a cached result for the whole tool run when the files that actually
 drive their output (lockfiles, plus Dockerfile/IaC files for Trivy) are unchanged.
 
-Disk-backed, not a database table: `bulwark scan`'s CLI and the GitHub Action run with no database
+Disk-backed, not a database table: `sekurova scan`'s CLI and the GitHub Action run with no database
 available, and that standalone path is exactly where the plan's speed target ("under 60 seconds
 for a typical 50-file pull request") applies. A cache directory persisted across CI runs (e.g. via
 actions/cache) is what turns a PR scan's *unchanged* files free on every run after the first.

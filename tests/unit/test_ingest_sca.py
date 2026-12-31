@@ -1,5 +1,5 @@
 """The Grype, Trivy and Snyk import parsers (Week 58 §42.2): an uploaded report reads the same as a
-scan Bulwark ran itself, edge-case layouts, and what a vulnerability scanner's report may close.
+scan Sekurova ran itself, edge-case layouts, and what a vulnerability scanner's report may close.
 Complements tests/unit/test_ingest_defectdojo.py, which compares them with DefectDojo's results."""
 
 from __future__ import annotations

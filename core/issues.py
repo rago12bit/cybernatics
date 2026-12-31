@@ -78,7 +78,7 @@ class MatchKeys:
 
 def match_keys(f: Finding) -> MatchKeys:
     # A key a project chose for its source (`core.dedup`, ADR-0042) is the whole identity: the
-    # location-independent fallback would match findings the person told Bulwark are different.
+    # location-independent fallback would match findings the person told Sekurova are different.
     chosen = f.fingerprint.startswith("dd1:")
     return MatchKeys(
         category=f.taxonomy.category.value,

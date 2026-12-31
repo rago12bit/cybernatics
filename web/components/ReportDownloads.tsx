@@ -18,7 +18,7 @@ export function ReportDownloads({ scanId }: { scanId: string }) {
     setBusy(format);
     setError(null);
     try {
-      saveBlob(await fetchReport(scanId, format), `bulwark-${scanId.slice(0, 8)}.${format}`);
+      saveBlob(await fetchReport(scanId, format), `sekurova-${scanId.slice(0, 8)}.${format}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Download failed");
     } finally {

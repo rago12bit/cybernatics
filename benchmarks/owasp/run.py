@@ -25,7 +25,7 @@ from typing import Any
 from benchmarks.owasp.score import MATCHERS, RELATED, load_truth, score
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = Path.home() / ".cache" / "bulwark-benchmarks"
+CACHE = Path.home() / ".cache" / "sekurova-benchmarks"
 REPO = "https://github.com/OWASP-Benchmark/BenchmarkJava"
 TAG = "1.2beta"
 TRUTH_NAME = "expectedresults-1.2beta.csv"

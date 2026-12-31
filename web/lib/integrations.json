@@ -168,7 +168,7 @@
    "languages": [],
    "version": "2.17.0",
    "mode": "passive",
-   "how": "Spiders and passively checks a verified web target. Egress only to the target, through Bulwark's proxy."
+   "how": "Spiders and passively checks a verified web target. Egress only to the target, through Sekurova's proxy."
   },
   {
    "id": "scanner:nuclei",
@@ -180,7 +180,7 @@
    "languages": [],
    "version": "3.11.1",
    "mode": "active",
-   "how": "Template checks against a verified target; active campaigns only. Egress only to the target, through Bulwark's proxy."
+   "how": "Template checks against a verified target; active campaigns only. Egress only to the target, through Sekurova's proxy."
   },
   {
    "id": "import:sarif",
@@ -418,7 +418,7 @@
    "kind": "connector",
    "direction": "pull",
    "credential": false,
-   "permissions": "The Bulwark GitHub App, installed on the repository, with Code scanning alerts: read.",
+   "permissions": "The Sekurova GitHub App, installed on the repository, with Code scanning alerts read.",
    "how": "Pulls on a schedule into a project."
   },
   {
@@ -427,7 +427,7 @@
    "kind": "connector",
    "direction": "pull",
    "credential": false,
-   "permissions": "The Bulwark GitHub App, installed on the repository, with Dependabot alerts: read.",
+   "permissions": "The Sekurova GitHub App, installed on the repository, with Dependabot alerts: read.",
    "how": "Pulls on a schedule into a project."
   },
   {
@@ -461,13 +461,13 @@
    "id": "tickets:jira",
    "name": "Jira",
    "kind": "tickets",
-   "how": "Tickets both ways: severity from Bulwark, status from the ticket."
+   "how": "Tickets both ways: severity from Sekurova, status from the ticket."
   },
   {
    "id": "tickets:github",
    "name": "GitHub Issues",
    "kind": "tickets",
-   "how": "Tickets both ways: severity from Bulwark, status from the issue."
+   "how": "Tickets both ways: severity from Sekurova, status from the issue."
   },
   {
    "id": "notify:in_app",
@@ -507,16 +507,16 @@
   },
   {
    "id": "agent:mcp",
-   "name": "MCP server (bulwark mcp)",
+   "name": "MCP server (sekurova mcp)",
    "kind": "agents",
-   "how": "Your own agent asks Bulwark as you: list_issues, get_issue, get_verified_fix, search_components; run_scan only with --allow-scans. Scanned text comes back labelled untrusted.",
+   "how": "Your own agent asks Sekurova as you: list_issues, get_issue, get_verified_fix, search_components; run_scan only with --allow-scans. Scanned text comes back labelled untrusted.",
    "permissions": "A personal API token; the shared token is refused"
   },
   {
    "id": "agent:github-fix",
    "name": "/fix on GitHub pull requests",
    "kind": "agents",
-   "how": "A member comments /fix: Bulwark previews up to 5 new findings and the most it may spend; once confirmed, each verified patch is posted as a comment. Never for a fork.",
+   "how": "A member comments /fix: Sekurova previews up to 5 new findings and the most it may spend; once confirmed, each verified patch is posted as a comment. Never for a fork.",
    "permissions": "The GitHub App: pull requests (read and write), the issue comment event"
   }
  ]

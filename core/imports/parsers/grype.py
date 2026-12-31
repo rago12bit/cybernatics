@@ -1,7 +1,7 @@
 """Grype JSON import (plan §42.2 order of work #5, ported from DefectDojo's Anchore Grype parser).
 
 Streams `matches[]`. Each match is read by `GrypeAdapter.to_finding`, the function a native scan
-uses, so a Grype report uploaded and a Grype scan Bulwark ran cannot disagree about a match. Grype
+uses, so a Grype report uploaded and a Grype scan Sekurova ran cannot disagree about a match. Grype
 reports one match per package location; the Issue's identity is package, version and vulnerability
 (ADR-0004), so the same vulnerability in the same package found at two paths is one Issue, which is
 also how DefectDojo folds them.

@@ -28,7 +28,7 @@ from cvss import CVSS3, CVSS4, CVSSError
 from core.inventory.identity import library_key
 from core.versions import VersionError, key
 
-# OSV's ecosystem names -> Bulwark's (core.models.Package.normalize_ecosystem).
+# OSV's ecosystem names -> Sekurova's (core.models.Package.normalize_ecosystem).
 ECOSYSTEMS = {"PyPI": "pypi", "npm": "npm", "Go": "go", "Maven": "maven"}
 MAX_TEXT = 4000
 
@@ -41,7 +41,7 @@ class Range:
 
 @dataclass(frozen=True)
 class Affected:
-    ecosystem: str  # Bulwark's name: pypi | npm | go | maven
+    ecosystem: str  # Sekurova's name: pypi | npm | go | maven
     name: str  # as OSV writes it (Maven group:artifact)
     ranges: tuple[Range, ...] = ()
     versions: tuple[str, ...] = ()

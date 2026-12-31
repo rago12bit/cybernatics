@@ -6,7 +6,7 @@ first, and a result needs its rule's tags, default level and help link. Uploads 
 second pass costs time, not memory.
 
 Normalisation is `core.sarif.result_to_finding`, the same function native scans use: an uploaded
-Semgrep SARIF and a Semgrep scan Bulwark ran itself cannot disagree about what a result means.
+Semgrep SARIF and a Semgrep scan Sekurova ran itself cannot disagree about what a result means.
 """
 
 from __future__ import annotations
@@ -151,7 +151,7 @@ def _identify(f: Finding, result: dict[str, Any], rule: dict[str, Any], tool: st
     it natively, so an import matches the Issues a scan made. Read as code at the manifest's line,
     distinct advisories sharing a CWE merged into one Issue and none matched a scan's.
 
-    Bulwark's own export says it outright (`core.export.sarif._identity`); for other tools a rule
+    Sekurova's own export says it outright (`core.export.sarif._identity`); for other tools a rule
     id that is an advisory id (CVE, GHSA, ...) marks it, and Trivy's message names the package."""
     props = result.get("properties")
     props = props if isinstance(props, dict) else {}

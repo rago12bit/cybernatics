@@ -6,7 +6,7 @@ Checkov, gosec, Dockle), and to the import-format side of ingestion.
 
 ## Context
 
-Bulwark wraps the output of a growing number of upstream open-source scanners. None of them publish a formal,
+Sekurova wraps the output of a growing number of upstream open-source scanners. None of them publish a formal,
 versioned output schema to validate against — their "schema" is whatever the currently-installed version happens
 to emit. When an upstream tool changes its output shape (a renamed field, a new severity string, a restructured
 JSON envelope) between releases, the adapter that parses it can silently misparse or drop findings without
@@ -52,7 +52,7 @@ re-checking versions that haven't changed.
 - The version-bump job runs against a branch, never main directly — a version bump is only fast-forwarded once
   its own fixtures pass, keeping this consistent with how dependency bumps are handled elsewhere in the project.
 - This does not cover drift in *imported* formats (SARIF, other scanners' native JSON ingested rather than
-  executed by Bulwark itself) — that surface has no pinned version to bump in the first place, since Bulwark
+  executed by Sekurova itself) — that surface has no pinned version to bump in the first place, since Sekurova
   doesn't control when an external CI pipeline upgrades the tool producing that import. Import-format drift stays
   a runtime validation concern (reject/flag unrecognized shapes on ingest) rather than something a scheduled job
   can pre-empt.

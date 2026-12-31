@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 // Installable and themed: the browser's own UI takes the site's near-black, and a saved shortcut opens the app.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Bulwark: security scanning without the noise",
-    short_name: "Bulwark",
+    name: "Sekurova: security scanning without the noise",
+    short_name: "Sekurova",
     description: "Sandboxed open-source scanners, merged into one report that shows which scanners agree.",
     start_url: "/app",
     display: "standalone",

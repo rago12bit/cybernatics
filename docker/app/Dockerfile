@@ -21,7 +21,7 @@ digest = hashlib.sha256(data).hexdigest(); \
 open('/usr/local/bin/opa', 'wb').write(data) if digest == sums[arch] \
   else sys.exit('opa checksum mismatch: ' + digest)" \
  && chmod 0755 /usr/local/bin/opa && opa version
-RUN useradd -m -u 10002 bulwark
+RUN useradd -m -u 10002 sekurova
 WORKDIR /app
 # Dependencies first, from the hash-pinned lock (scripts/lock-app-deps.sh): pip refuses any file whose
 # hash differs and any dependency the lock does not pin, so a rebuild installs exactly what was
@@ -37,4 +37,4 @@ COPY migrations migrations
 # The project itself, against what is already installed: no index, no new packages, then every
 # requirement checked as met.
 RUN pip install --no-cache-dir --no-deps --no-build-isolation --no-index . && pip check
-USER bulwark
+USER sekurova

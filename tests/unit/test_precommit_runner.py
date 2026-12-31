@@ -1,5 +1,5 @@
 """core.precommit.runner.scan_files: composes the secrets + SAST checks over a batch of files,
-applies .bulwarkignore, and reports the severity-ranked blocking set (Week 51 task 4, plan §23).
+applies .sekurovaignore, and reports the severity-ranked blocking set (Week 51 task 4, plan §23).
 Source-agnostic on purpose -- the CLI feeds it both git-staged content and `pre-commit`
 framework-supplied file paths through the same (path, content) shape."""
 

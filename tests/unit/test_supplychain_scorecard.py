@@ -45,7 +45,7 @@ def _fetch(deps_dev: bytes = DEPS_DEV_RESPONSE, scorecard: bytes = SCORECARD_RES
 
 
 def _isolated_workdir():
-    return patch.dict("os.environ", {"BULWARK_WORKDIR": tempfile.mkdtemp()})
+    return patch.dict("os.environ", {"SEKUROVA_WORKDIR": tempfile.mkdtemp()})
 
 
 def test_resolve_source_repo_reads_the_source_repo_link() -> None:

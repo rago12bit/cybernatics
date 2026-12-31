@@ -4,7 +4,7 @@ Status: Implemented (2026-10-01), Week 50 (plan §23).
 
 ## Context
 
-Everything Bulwark has run on through Week 49 is a single Docker Compose stack on one machine.
+Everything Sekurova has run on through Week 49 is a single Docker Compose stack on one machine.
 Week 50 is the plan's own "Scale" week: package the product for Kubernetes with autoscaling on real
 demand, measure its actual capacity under load rather than assuming it, and give an operator
 visibility into what a scan costs. All three turned up real, fixable problems that only existed
@@ -14,21 +14,21 @@ because nobody had ever generated real concurrent load or a real Kubernetes depl
 
 ### A Helm chart, built from scratch, with two deliberate simplifications and one real architectural split
 
-`helm/bulwark/` packages Postgres, Redis, S3-compatible object storage, OpenBao, a migrate Job, the
+`helm/sekurova/` packages Postgres, Redis, S3-compatible object storage, OpenBao, a migrate Job, the
 API, the Celery worker, a new single-replica Celery beat, and the web app. Live-verified end to end
 against a real `kind` cluster: every pod reaches Ready, and a real KEDA installation scales the worker
 Deployment from 1 to 5 replicas on a real 3,000-task Redis backlog, draining it in under 30 seconds,
 then scaling back to 1 once idle.
 
 Two things docker-compose.yml's dev stack has were deliberately not reproduced, both disclosed in
-`helm/bulwark/README.md`:
-- **Postgres has no mTLS.** The custom `bulwark/postgres:16-pgvector` image needs client certificates
+`helm/sekurova/README.md`:
+- **Postgres has no mTLS.** The custom `sekurova/postgres:16-pgvector` image needs client certificates
   a chart would have to generate and distribute itself (cert-manager or an equivalent CA Job); the
   default here is the plain upstream `pgvector/pgvector:pg16` image with password auth, matching the
   substitution this repo's own CI already makes for its RLS tests. RLS enforcement itself
   (`FORCE ROW LEVEL SECURITY`, ADR-0013) is unaffected either way.
 - **The shared upload workdir is a `hostPath` volume.** The API writes an uploaded archive and the
-  worker reads it by the same path (`core/config.py`'s `BULWARK_WORKDIR`); a `hostPath` PersistentVolume
+  worker reads it by the same path (`core/config.py`'s `SEKUROVA_WORKDIR`); a `hostPath` PersistentVolume
   only works when both pods land on the same node, true by construction on a single-node cluster like
   `kind`, false on a real multi-node one. `workdir.existingClaim` lets an operator supply a real
   ReadWriteMany-backed PVC (NFS, EFS, Longhorn) instead.
@@ -51,13 +51,13 @@ Two real bugs surfaced only by actually deploying and driving the chart, not by 
 - **A Helm pre-install hook Job ran before the chart's own Secret existed.** `templates/migrate-job.
   yaml`'s first version was a `pre-install,pre-upgrade` hook; Helm creates hook resources before its
   normal resource-ordering pass (which is what creates the Secret), so the very first `helm install`
-  failed with `secret "bulwark-secrets" not found`. Fixed by making it a plain Job with its own
+  failed with `secret "sekurova-secrets" not found`. Fixed by making it a plain Job with its own
   `wait-for-postgres` init container instead of relying on hook ordering at all -- Secrets and PVCs are
   created before Jobs/Deployments in Helm's normal ordering, which is what the chart actually needed.
-- **KEDA's Redis trigger needs a fully-qualified address, not the short Service name.** `bulwark-redis`
+- **KEDA's Redis trigger needs a fully-qualified address, not the short Service name.** `sekurova-redis`
   alone resolved from the `keda-operator` Pod's own namespace (`keda`), not this release's namespace --
-  confirmed live as `dial tcp: lookup bulwark-redis: no such host` in the `ScaledObject`'s own events.
-  Fixed by qualifying it as `bulwark-redis.<release-namespace>.svc.cluster.local`.
+  confirmed live as `dial tcp: lookup sekurova-redis: no such host` in the `ScaledObject`'s own events.
+  Fixed by qualifying it as `sekurova-redis.<release-namespace>.svc.cluster.local`.
 - **Celery beat's first implementation was still a worker, not a scheduler.** Splitting `-B` out
   (above) first ran `celery worker -B -P solo -c 1` for beat, reasoning in its own comment that "this
   process runs no task workers of its own" -- which was false: `worker -B` is still a worker. This was
@@ -95,8 +95,8 @@ real concurrent load on this API before:
   total) traded back the other way -- requests queued for a connection and hit the pool's own 30s
   checkout timeout again. The real fix needed both halves: Postgres's own `max_connections` raised to
   300 (`docker-compose.yml`'s `postgres` service), and a `core/persistence/db.py` default
-  (`pool_size=15, max_overflow=10`, both env-overridable via `BULWARK_DB_POOL_SIZE`/
-  `BULWARK_DB_MAX_OVERFLOW`) sized to add up sensibly against that raised ceiling across 4 API
+  (`pool_size=15, max_overflow=10`, both env-overridable via `SEKUROVA_DB_POOL_SIZE`/
+  `SEKUROVA_DB_MAX_OVERFLOW`) sized to add up sensibly against that raised ceiling across 4 API
   processes, the worker, and beat together.
 
 Two more real bugs were found and fixed along the way, both pre-existing and unrelated to this week's
@@ -120,8 +120,8 @@ actually exercising paths nothing had exercised in a while:
 duration_seconds` (every scanner's own wall-clock time, summed per scan) and `Scan.llm_tokens_used`
 (every real LLM call's token count) -- into an estimated USD figure, using a small, explicitly
 placeholder pricing table (`MODEL_PRICING_USD_PER_1K_TOKENS`, `DEFAULT_COMPUTE_USD_PER_SECOND`), both
-overridable per deployment via `BULWARK_LLM_COST_PER_1K_TOKENS_USD`/
-`BULWARK_COMPUTE_COST_PER_SECOND_USD`. The cost is computed fresh on every call (`GET /scans/{id}/
+overridable per deployment via `SEKUROVA_LLM_COST_PER_1K_TOKENS_USD`/
+`SEKUROVA_COMPUTE_COST_PER_SECOND_USD`. The cost is computed fresh on every call (`GET /scans/{id}/
 cost`, `GET /costs/summary?days=N`) rather than written once at scan-completion time, because a scan's
 LLM spend keeps growing after the scan job itself finishes -- remediation suggestions, hypotheses, and
 copilot messages are all requested later, independently of the scan pipeline.
@@ -130,12 +130,12 @@ Disclosed, not hidden, imprecision: `Scan.llm_tokens_used` is a combined input+o
 llm.client.Completion.tokens` sums them before this project ever sees the split), so pricing is one
 blended $/token figure per model, not real provider pricing's separate and usually very different
 input/output rates; a token count carries no record of which model it was spent against if
-`BULWARK_LLM_MODEL` changes mid-month, so every token is always priced at whatever model is configured
+`SEKUROVA_LLM_MODEL` changes mid-month, so every token is always priced at whatever model is configured
 *now*; and the whole figure is explicitly an internal visibility estimate, not a reconcilable bill.
 
 Surfaced in three places: a new web page (`/app/costs`, linked from the app shell's own nav bar) with
 per-window totals and a per-scan breakdown table; two new Prometheus panels on the existing Grafana
-dashboard (`bulwark_estimated_cost_usd{component="compute"|"llm"}`, read from Postgres at scrape time
+dashboard (`sekurova_estimated_cost_usd{component="compute"|"llm"}`, read from Postgres at scrape time
 the same way `QueueDepth` already reads Redis); and the same two API endpoints the web page itself
 calls. The Prometheus metric is scoped to the bootstrap default org only, consistent with every other
 metric in `core/observability/metrics.py` (none of them carry an org label) and with this project's own
@@ -147,7 +147,7 @@ from a session with no org context set.
 
 - The Helm chart doesn't reproduce Postgres mTLS, OpenBao's production (non-dev) mode, the
   verified-fix agent (Temporal + `fixagent-worker`), or the observability stack (Prometheus/Jaeger/
-  Grafana) -- all disclosed cuts, not oversights, in `helm/bulwark/README.md`.
+  Grafana) -- all disclosed cuts, not oversights, in `helm/sekurova/README.md`.
 - The worker's DinD sidecar needs a privileged container, a broader security surface than
   socket-proxy's narrow allowlist; `worker.dind.enabled: false` turns it off (and scanning off with
   it) for a cluster policy that forbids privileged Pods.

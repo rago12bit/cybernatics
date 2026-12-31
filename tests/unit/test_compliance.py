@@ -40,7 +40,7 @@ from tests.unit.test_api_ingest import (
 from tests.unit.test_risk_acceptance import token
 from tests.unit.test_sla import finding, put, scan
 
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 NOW = datetime.now(timezone.utc)
 
 

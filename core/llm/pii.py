@@ -8,7 +8,7 @@ happen to carry (a hardcoded test email, a real name in a comment). Always run A
 material at all.
 
 Optional and lazy, the same shape as `AnthropicClient` in `client.py`: `pip install
-'bulwark-scan[pii]'` pulls in `presidio-analyzer`/`presidio-anonymizer`, but the actual spaCy
+'sekurova-scan[pii]'` pulls in `presidio-analyzer`/`presidio-anonymizer`, but the actual spaCy
 language model (`en_core_web_sm`) is a separate download no pip extra can express (`python -m spacy
 download en_core_web_sm`) -- so this degrades to a no-op, not a crash, whenever either piece is
 missing. `scrub_secrets` alone still ran either way.
@@ -80,7 +80,7 @@ def redact_pii(text: str) -> tuple[str, int]:
             return text, 0
         from presidio_anonymizer import AnonymizerEngine
 
-        threshold = float(os.environ.get("BULWARK_LLM_PII_THRESHOLD", str(DEFAULT_THRESHOLD)))
+        threshold = float(os.environ.get("SEKUROVA_LLM_PII_THRESHOLD", str(DEFAULT_THRESHOLD)))
         results = analyzer.analyze(text=text, language="en", score_threshold=threshold)
         if not results:
             return text, 0

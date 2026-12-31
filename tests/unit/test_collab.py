@@ -24,7 +24,7 @@ from tests.unit.test_api_ingest import (
 from tests.unit.test_risk_acceptance import token
 from tests.unit.test_sla import finding, scan
 
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 
 
 @pytest.fixture
@@ -144,7 +144,7 @@ def test_a_file_on_a_note_downloads_only_from_the_attachments_origin(
                            headers=AUTH).status_code == 404  # fmt: skip
 
     # A separate, cookieless origin for files: the app built with one configured.
-    st = env.client.app.state.bulwark  # type: ignore[attr-defined]
+    st = env.client.app.state.sekurova  # type: ignore[attr-defined]
     files_app = create_app(AppState(
         settings=st.settings.__class__(**{**st.settings.__dict__,
                                           "attachments_origin": "http://files.localhost:8000"}),

@@ -1,21 +1,21 @@
 # Compliance mappings, the ASVS checklist and evidence packs
 
-Bulwark shows where the evidence it holds supports a framework's controls. **It is not a
+Sekurova shows where the evidence it holds supports a framework's controls. **It is not a
 certification, an audit opinion or a statement of compliance**, and no screen or file says it is.
 The design is [ADR-0053](adr/0053-vex-compliance-evidence.md).
 
 ## Mappings
 
 One versioned file per framework in `core/compliance/frameworks/`, each citing its source, version
-and terms, and mapping each control to the kinds of evidence Bulwark holds:
+and terms, and mapping each control to the kinds of evidence Sekurova holds:
 
 | Framework | Controls | Source and terms |
 |---|---|---|
 | OWASP Top 10:2021 | 10 categories, each with OWASP's own CWE list | OWASP, CC BY-SA 4.0 |
 | OWASP ASVS 4.0.3 | 278 requirements with level and CWE | OWASP, CC BY-SA 4.0, not reworded |
-| PCI DSS v4.0, Requirement 6 | 6.1.1 to 6.5.1 | PCI SSC; numbers and Bulwark's paraphrases only |
+| PCI DSS v4.0, Requirement 6 | 6.1.1 to 6.5.1 | PCI SSC; numbers and Sekurova's paraphrases only |
 | ISO/IEC 27001:2022, Annex A 8.8 | "Management of technical vulnerabilities" | ISO/IEC; the control's name only |
-| SOC 2 TSC (2017, rev. 2022), CC7.1 | Detection and monitoring of vulnerabilities | AICPA; Bulwark's paraphrase only |
+| SOC 2 TSC (2017, rev. 2022), CC7.1 | Detection and monitoring of vulnerabilities | AICPA; Sekurova's paraphrase only |
 
 The kinds of evidence: scan coverage, web (DAST) scans, SLA adherence, risk acceptances, open
 Issues, open Issues of a control's CWEs, the audit-log extract, the component inventory, advisory
@@ -37,7 +37,7 @@ monitoring, VEX statements, assessments, and the policies in force. Some control
 | Passed a test | An assessment that passed it | Evidence for it, not "met" |
 | Not assessed | Nothing | No evidence either way |
 
-Bulwark never marks a requirement met: no findings is not evidence that a control works. A person's
+Sekurova never marks a requirement met: no findings is not evidence that a control works. A person's
 "met" that open Issues or a failed test contradict is flagged.
 
     GET /v2/projects/{id}/asvs?level=2
@@ -54,7 +54,7 @@ generate. The pack is a zip:
 | `evidence.json` | The same, machine-readable |
 | `audit-extract.json` | The audit log for the period: your entries in full, others' as hashes |
 | `checkpoints/` | Each Rekor checkpoint's Sigstore bundle |
-| `verify.py` | Checks it all without trusting Bulwark (Python 3, standard library only) |
+| `verify.py` | Checks it all without trusting Sekurova (Python 3, standard library only) |
 | `manifest.json`, `manifest.json.sig` | Every file's SHA-256, and cosign's signature over it |
 | `audit.pub`, `trusted-root.json` | When the deployment provides them: the checkpoint key and a private Rekor's trust root |
 
@@ -84,15 +84,15 @@ each checkpoint's signature and Rekor entry.
 
 ### Signing and Rekor
 
-- `BULWARK_EVIDENCE_SIGNING_KEY` (a cosign private key; its password in `COSIGN_PASSWORD`) signs
+- `SEKUROVA_EVIDENCE_SIGNING_KEY` (a cosign private key; its password in `COSIGN_PASSWORD`) signs
   packs. Without it, packs are generated and marked **unsigned**; with it, a signing failure
   produces no pack.
-- `bulwark audit checkpoint --key cosign.key [--rekor-url URL]` publishes the chain's head to
+- `sekurova audit checkpoint --key cosign.key [--rekor-url URL]` publishes the chain's head to
   Rekor: Sigstore's public instance (permanent and public) by default, or a private one.
-- `bulwark audit verify --pub cosign.pub [--trusted-root trusted-root.json]` checks the whole chain
+- `sekurova audit verify --pub cosign.pub [--trusted-root trusted-root.json]` checks the whole chain
   and every checkpoint's signature and Rekor entry; with a trusted root (`cosign trusted-root create`
   for a private Rekor) it needs no network.
-- `BULWARK_AUDIT_CHECKPOINT_PUB` and `BULWARK_REKOR_TRUSTED_ROOT` add the checkpoint key and trust
+- `SEKUROVA_AUDIT_CHECKPOINT_PUB` and `SEKUROVA_REKOR_TRUSTED_ROOT` add the checkpoint key and trust
   root to packs.
 
 ### Why another organization's entries are hashes

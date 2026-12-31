@@ -7,8 +7,8 @@ import { Button } from "@/design-system/primitives/Button";
 import "./automation.css";
 
 /** Plan §49: where this project's tickets go, and for each field which side is the source of
- * truth. Status comes from the ticket (mapped here) unless the project hands it to Bulwark; the
- * summary and severity always come from Bulwark; the ticket's assignee is shown, never written. */
+ * truth. Status comes from the ticket (mapped here) unless the project hands it to Sekurova; the
+ * summary and severity always come from Sekurova; the ticket's assignee is shown, never written. */
 
 const EFFECT_WORD: Record<string, string> = { none: "Nothing", ready_for_retest: "Mark ready for retest" };
 
@@ -78,11 +78,11 @@ export function TicketSettingsScreen({ assetId }: { assetId: string }) {
         <legend>Who owns the status</legend>
         <label className="ds-ed-check">
           <input type="radio" name={`${fid}-src`} checked={form.status_source === "ticket"} onChange={() => setForm({ ...form, status_source: "ticket" })} />
-          The ticket. Bulwark comments when it no longer detects the issue, and never closes it.
+          The ticket. Sekurova comments when it no longer detects the issue, and never closes it.
         </label>
         <label className="ds-ed-check">
           <input type="radio" name={`${fid}-src`} checked={form.status_source === "platform"} onChange={() => setForm({ ...form, status_source: "platform" })} />
-          Bulwark. It closes the ticket when every issue on it is fixed and reopens it when one comes back.
+          Sekurova. It closes the ticket when every issue on it is fixed and reopens it when one comes back.
         </label>
       </fieldset>
       {form.status_source === "ticket" && (
@@ -90,14 +90,14 @@ export function TicketSettingsScreen({ assetId }: { assetId: string }) {
           <legend>When the ticket moves to…</legend>
           <p className="ds-au-meta">
             Without a match: {Object.entries(view.effective_map).filter(([k]) => !rows.some((r) => r.status.toLowerCase() === k)).map(([k, v]) => `“${k}” → ${EFFECT_WORD[v] ?? v}`).join("; ") || "nothing"}.
-            Bulwark never marks an issue fixed because a ticket closed: a scan or a tester decides.
+            Sekurova never marks an issue fixed because a ticket closed: a scan or a tester decides.
           </p>
           <ul className="ds-ed-conds">
             {rows.map((r, i) => (
               <li key={i} className="ds-ed-cond">
                 <input aria-label={`Status ${i + 1}`} value={r.status} placeholder={jira ? "In Review" : "closed"}
                        onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, status: e.target.value } : x)))} />
-                <select aria-label={`Status ${i + 1}: what Bulwark does`} value={r.effect}
+                <select aria-label={`Status ${i + 1}: what Sekurova does`} value={r.effect}
                         onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, effect: e.target.value } : x)))}>
                   {Object.entries(EFFECT_WORD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>

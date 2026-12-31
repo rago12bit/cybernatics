@@ -34,10 +34,10 @@ class OllamaConfig:
     def from_env() -> OllamaConfig:
         env = os.environ
         return OllamaConfig(
-            enabled=env.get("BULWARK_LLM_LOCAL_ENABLED") == "1",
-            base_url=env.get("BULWARK_LLM_LOCAL_URL", DEFAULT_BASE_URL),
-            model=env.get("BULWARK_LLM_LOCAL_MODEL", DEFAULT_MODEL),
-            timeout=float(env.get("BULWARK_LLM_LOCAL_TIMEOUT", "120")),
+            enabled=env.get("SEKUROVA_LLM_LOCAL_ENABLED") == "1",
+            base_url=env.get("SEKUROVA_LLM_LOCAL_URL", DEFAULT_BASE_URL),
+            model=env.get("SEKUROVA_LLM_LOCAL_MODEL", DEFAULT_MODEL),
+            timeout=float(env.get("SEKUROVA_LLM_LOCAL_TIMEOUT", "120")),
         )
 
     def status(self) -> dict[str, object]:

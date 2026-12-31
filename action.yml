@@ -1,8 +1,8 @@
-name: Bulwark security scan
+name: Sekurova security scan
 description: >
-  Runs Bulwark (Bandit, Semgrep, Gitleaks, Trivy, OSV-Scanner) on your repository, uploads SARIF to GitHub
+  Runs Sekurova (Bandit, Semgrep, Gitleaks, Trivy, OSV-Scanner) on your repository, uploads SARIF to GitHub
   Code Scanning, comments the findings a pull request introduces, and can fail the check by severity.
-author: Bulwark
+author: Sekurova
 branding:
   icon: shield
   color: blue
@@ -52,7 +52,7 @@ inputs:
     description: Token used for the pull-request comment.
     default: ${{ github.token }}
   python-version:
-    description: Python used to run Bulwark.
+    description: Python used to run Sekurova.
     default: "3.12"
 
 outputs:
@@ -79,7 +79,7 @@ runs:
       with:
         python-version: ${{ inputs.python-version }}
 
-    - name: Install Bulwark
+    - name: Install Sekurova
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -88,7 +88,7 @@ runs:
       # a second copy of the code that the PR's base scan did not have, all of it "new".
       run: |
         set -euo pipefail
-        src="${RUNNER_TEMP:?}/bulwark-src"
+        src="${RUNNER_TEMP:?}/sekurova-src"
         mkdir "$src"
         tar -C "$ACTION_PATH" --exclude=./.git -cf - . | tar -C "$src" -xf -
         pip install --quiet "$src"
@@ -116,9 +116,9 @@ runs:
       if: ${{ inputs.cache == 'true' }}
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.bulwark-result-cache
-        key: bulwark-result-cache-${{ runner.os }}-${{ github.run_id }}
-        restore-keys: bulwark-result-cache-${{ runner.os }}-
+        path: ~/.sekurova-result-cache
+        key: sekurova-result-cache-${{ runner.os }}-${{ github.run_id }}
+        restore-keys: sekurova-result-cache-${{ runner.os }}-
 
     - name: Scan
       id: scan
@@ -135,25 +135,28 @@ runs:
         cd "$GITHUB_WORKSPACE"
         ignore_args=()
         cache_args=()
-        # Same path as the restore/save steps' `path: ~/.bulwark-result-cache` -- $HOME, not a
+        # Same path as the restore/save steps' `path: ~/.sekurova-result-cache` -- $HOME, not a
         # literal `~`, since bash only expands `~` when it appears directly in a word it parses,
         # not inside an already-set environment variable's value.
-        [ "$CACHE" = "true" ] && cache_args=(--cache-dir "$HOME/.bulwark-result-cache")
+        [ "$CACHE" = "true" ] && cache_args=(--cache-dir "$HOME/.sekurova-result-cache")
         pr=false
         if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
           pr=true
           # The ignore file comes from the BASE commit: a change must not be able to hide its own
-          # findings by adding a .bulwarkignore. If the base cannot be fetched, nothing is ignored.
+          # findings by adding a .sekurovaignore. If the base cannot be fetched, nothing is ignored.
           : > "$RUNNER_TEMP/ignore"
           if git fetch --quiet --depth=1 origin "$BASE_SHA"; then
-            git show "$BASE_SHA:${SCAN_PATH%/}/.bulwarkignore" > "$RUNNER_TEMP/ignore" 2>/dev/null || : > "$RUNNER_TEMP/ignore"
+            # .bulwarkignore: the file's name before the rename in 3.2.0.
+            git show "$BASE_SHA:${SCAN_PATH%/}/.sekurovaignore" > "$RUNNER_TEMP/ignore" 2>/dev/null \
+              || git show "$BASE_SHA:${SCAN_PATH%/}/.bulwarkignore" > "$RUNNER_TEMP/ignore" 2>/dev/null \
+              || : > "$RUNNER_TEMP/ignore"
           else
             echo "::warning::Could not fetch the base commit; ignore rules and the baseline are unavailable."
             pr=false
           fi
           ignore_args=(--ignore-file "$RUNNER_TEMP/ignore")
         fi
-        bulwark scan "$SCAN_PATH" --tools "$TOOLS" --format json ${ignore_args[@]+"${ignore_args[@]}"} ${cache_args[@]+"${cache_args[@]}"} --output "$RUNNER_TEMP/head.json"
+        sekurova scan "$SCAN_PATH" --tools "$TOOLS" --format json ${ignore_args[@]+"${ignore_args[@]}"} ${cache_args[@]+"${cache_args[@]}"} --output "$RUNNER_TEMP/head.json"
         if [ "$pr" = true ] && [ "$COMPARE_BASE" = "true" ]; then
           # A failed baseline is not fatal: the comment then says every finding is listed. The
           # result cache (when enabled) is what keeps this second, otherwise-redundant full scan of
@@ -161,7 +164,7 @@ runs:
           # likely already scanned (as some prior run's HEAD), so this becomes almost entirely
           # cache hits rather than a second real scan.
           if git worktree add --quiet --detach "$RUNNER_TEMP/base" "$BASE_SHA" \
-             && bulwark scan "$RUNNER_TEMP/base/$SCAN_PATH" --tools "$TOOLS" --format json ${ignore_args[@]+"${ignore_args[@]}"} ${cache_args[@]+"${cache_args[@]}"} --output "$RUNNER_TEMP/base.json"; then
+             && sekurova scan "$RUNNER_TEMP/base/$SCAN_PATH" --tools "$TOOLS" --format json ${ignore_args[@]+"${ignore_args[@]}"} ${cache_args[@]+"${cache_args[@]}"} --output "$RUNNER_TEMP/base.json"; then
             echo "baseline scan done"
           else
             echo "::warning::Could not scan the base commit; reporting all findings instead of only new ones."
@@ -176,7 +179,7 @@ runs:
       env:
         SCAN_PATH: ${{ inputs.path }}
       run: |
-        bulwark sbom "$SCAN_PATH" --output "$RUNNER_TEMP/sbom.cdx.json"
+        sekurova sbom "$SCAN_PATH" --output "$RUNNER_TEMP/sbom.cdx.json"
         echo "sbom-file=$RUNNER_TEMP/sbom.cdx.json" >> "$GITHUB_OUTPUT"
 
     - name: Compare and gate
@@ -191,7 +194,7 @@ runs:
         set -uo pipefail
         args=(ci compare --head "$RUNNER_TEMP/head.json" --fail-on "$FAIL_ON"
               --label "$GITHUB_REPOSITORY" --run-url "$RUN_URL"
-              --sarif-out "$RUNNER_TEMP/bulwark.sarif" --comment-out "$RUNNER_TEMP/comment.md"
+              --sarif-out "$RUNNER_TEMP/sekurova.sarif" --comment-out "$RUNNER_TEMP/comment.md"
               --summary-out "$GITHUB_STEP_SUMMARY" --github-output "$GITHUB_OUTPUT")
         [ -f "$RUNNER_TEMP/base.json" ] && args+=(--base "$RUNNER_TEMP/base.json")
         [ -n "$POLICY_FILE" ] && args+=(--policy "$GITHUB_WORKSPACE/$POLICY_FILE")
@@ -201,11 +204,11 @@ runs:
         # The step's shell is `bash -e`, so a bare call returning 1 (threshold breached) would end
         # the script here, before the gate-exit below that the later steps act on.
         rc=0
-        bulwark "${args[@]}" || rc=$?
+        sekurova "${args[@]}" || rc=$?
         echo "gate-exit=$rc" >> "$GITHUB_OUTPUT"
-        echo "sarif-file=$RUNNER_TEMP/bulwark.sarif" >> "$GITHUB_OUTPUT"
+        echo "sarif-file=$RUNNER_TEMP/sekurova.sarif" >> "$GITHUB_OUTPUT"
         # 1 means "threshold or policy breached" (both are folded into the same exit code by
-        # `bulwark ci compare`): reported after the upload and comment steps. 2 is a real error
+        # `sekurova ci compare`): reported after the upload and comment steps. 2 is a real error
         # (including a syntactically invalid policy file).
         [ "$rc" -le 1 ] || exit "$rc"
 
@@ -215,7 +218,7 @@ runs:
       uses: github/codeql-action/upload-sarif@24c54180a607b1449ed407dd24f251e4e9147c8d # v4.38.3
       with:
         sarif_file: ${{ steps.compare.outputs.sarif-file }}
-        category: bulwark
+        category: sekurova
 
     - name: Comment on the pull request
       if: ${{ always() && github.event_name == 'pull_request' && inputs.comment == 'true' && steps.compare.outputs.sarif-file != '' }}
@@ -227,19 +230,19 @@ runs:
         PR_NUMBER: ${{ github.event.pull_request.number }}
         API_URL: ${{ github.api_url }}
       run: |
-        bulwark ci comment --body "$RUNNER_TEMP/comment.md" --repo "$GITHUB_REPOSITORY" \
+        sekurova ci comment --body "$RUNNER_TEMP/comment.md" --repo "$GITHUB_REPOSITORY" \
           --pr "$PR_NUMBER" --api-url "$API_URL"
 
     - name: Save the result cache
       if: ${{ always() && inputs.cache == 'true' }}
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.bulwark-result-cache
-        key: bulwark-result-cache-${{ runner.os }}-${{ github.run_id }}
+        path: ~/.sekurova-result-cache
+        key: sekurova-result-cache-${{ runner.os }}-${{ github.run_id }}
 
     - name: Enforce the gate
       if: ${{ steps.compare.outputs.gate-exit == '1' }}
       shell: bash
       run: |
-        echo "::error::Bulwark found findings at or above the configured severity threshold, or a policy violation (plan §20.4). See the pull-request comment or job summary for details."
+        echo "::error::Sekurova found findings at or above the configured severity threshold, or a policy violation (plan §20.4). See the pull-request comment or job summary for details."
         exit 1

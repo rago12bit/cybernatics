@@ -38,7 +38,7 @@ def _rule_files(ctx: RepoContext | None) -> list[str]:
 class OpengrepAdapter(JsonAdapter):
     spec = ToolSpec(
         name="opengrep",
-        image="bulwark/opengrep:1.30.0",
+        image="sekurova/opengrep:1.30.0",
         categories=frozenset({"sast"}),
         languages=frozenset({"python", "javascript", "typescript"}),
         timeout_seconds=900,

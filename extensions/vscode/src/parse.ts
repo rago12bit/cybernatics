@@ -1,4 +1,4 @@
-import type { BulwarkFinding, ScanOutput, Severity } from "./types";
+import type { SekurovaFinding, ScanOutput, Severity } from "./types";
 
 const SEVERITIES: readonly string[] = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"];
 
@@ -19,7 +19,7 @@ function obj(v: unknown): Record<string, unknown> {
 }
 
 /** A finding whose shape we do not trust is dropped (and counted), never guessed at. */
-export function parseFinding(raw: unknown): BulwarkFinding | null {
+export function parseFinding(raw: unknown): SekurovaFinding | null {
   const f = obj(raw);
   const loc = obj(f.location);
   const scoring = obj(f.scoring);
@@ -59,11 +59,11 @@ export function parseScanOutput(text: string): ScanOutput {
   try {
     doc = JSON.parse(text);
   } catch {
-    throw new Error("The Bulwark CLI did not return valid JSON.");
+    throw new Error("The Sekurova CLI did not return valid JSON.");
   }
   const d = obj(doc);
-  if (!Array.isArray(d.findings)) throw new Error("The Bulwark CLI output has no findings list.");
-  const findings: BulwarkFinding[] = [];
+  if (!Array.isArray(d.findings)) throw new Error("The Sekurova CLI output has no findings list.");
+  const findings: SekurovaFinding[] = [];
   let skipped = 0;
   for (const raw of d.findings) {
     const f = parseFinding(raw);

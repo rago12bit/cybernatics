@@ -15,7 +15,7 @@ lifecycle, policy gates, supply-chain risk), tagged `v1.3.0`.
 
 ### Malicious packages needed a severity fix, not a new pipeline
 
-Before this week, running `osv-scanner --offline-vulnerabilities` (already Bulwark's default SCA
+Before this week, running `osv-scanner --offline-vulnerabilities` (already Sekurova's default SCA
 tool) against a package with a reported `MAL-` id already produced a `Finding` — OSV's database
 includes OSSF's malicious-packages reports as ordinary records, confirmed live against
 `api.osv.dev` (`reuests`, a real typosquat of `requests`, returns `MAL-2022-7441`). The bug: such a
@@ -35,14 +35,14 @@ parses each CycloneDX component's own `licenses[]` (both the `expression` and `l
 forms) into a new `SbomPackage`, and `core/sbom/enrich.py::apply_licenses` joins that onto a
 finding's `package` by (ecosystem, name, version) — enrichment only, the same discipline
 `core.taint.reachability` established: a package the SBOM has no license for is left unchanged, not
-given a fabricated `"unknown"`. `bulwark ci compare` gained `--sbom PATH`; the GitHub Action reuses
+given a fabricated `"unknown"`. `sekurova ci compare` gained `--sbom PATH`; the GitHub Action reuses
 its existing `sbom: true` input rather than adding a second one, and the "Generate SBOM" step moved
 earlier (before "Compare and gate", not after) since gating is now something the SBOM can feed, not
 only an artifact produced alongside it.
 
 ### Typosquat detection is genuinely new, not an enrichment
 
-Nothing else in Bulwark looks at a package's *name* on its own, so `core/supplychain/typosquat.py`
+Nothing else in Sekurova looks at a package's *name* on its own, so `core/supplychain/typosquat.py`
 produces new Findings directly from an SBOM's packages: a name within Levenshtein distance 1–2 of a
 popular package in the same ecosystem, and not itself that name. The reference set
 (`popular_packages.json`) is a small, hand-curated seed per ecosystem — there is no single canonical
@@ -60,7 +60,7 @@ them, the same discipline ADR-0023 used for OPA. Two deliberate scope limits:
 - **Direct dependencies only** (the plan's own wording): both because that is what an organization
   can act on directly, and because it bounds a scan to one request pair per direct dependency, not
   one per transitive package, which can number in the hundreds.
-- **A separate command (`bulwark supply-chain analyze`), not folded into `ci compare`**: a
+- **A separate command (`sekurova supply-chain analyze`), not folded into `ci compare`**: a
   typosquat or a Scorecard score is not a deny/allow policy decision the way a severity threshold or
   a Rego rule is — it is a report. Forcing it through the pass/fail gate would mean inventing a
   policy for data that is not itself a violation. It runs over an SBOM directly and writes a JSON
@@ -76,7 +76,7 @@ never a failed scan.
 
 `core/sbom/syft.py::summarize` now also derives `direct_purls`/`transitive_purls`/`graph`/`roots`
 from CycloneDX's own `dependencies[].dependsOn` array — real only when the lockfile format Syft read
-already recorded the tree (validated against a real `bulwark/syft:1.52.0` run: a component's
+already recorded the tree (validated against a real `sekurova/syft:1.52.0` run: a component's
 bom-ref is its purl plus a `?package-id=...` qualifier, not the bare purl, which the summarizer
 translates before building the graph). `core/supplychain/dependency_view.py::path_to` walks that
 graph to answer "which path pulls in this package." Separately, `core/scoring/versions.py`'s
@@ -100,8 +100,8 @@ would sit on top of.
 - A malicious package now fails a default-severity gate the same way a leaked credential does,
   regardless of what severity label (if any) the underlying OSV record carries.
 - License policy, typosquat detection, and Scorecard enrichment are all real and usable today from
-  the CLI/Action without any UI — an organization runs `bulwark sbom`, then `bulwark ci compare
-  --sbom` and/or `bulwark supply-chain analyze`, the same "mechanism before UI" shape ADR-0023 used
+  the CLI/Action without any UI — an organization runs `sekurova sbom`, then `sekurova ci compare
+  --sbom` and/or `sekurova supply-chain analyze`, the same "mechanism before UI" shape ADR-0023 used
   for policy-as-code.
 - The next real gaps are the Dependencies screen UI and, separately, wiring Syft into the hosted
   pipeline's own scan flow so license data exists there without a separate manual step — neither is

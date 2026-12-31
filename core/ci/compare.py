@@ -40,7 +40,7 @@ class Comparison:
 
 
 def load_scan(path: Path) -> Scan:
-    """Read `bulwark scan --format json` output. Raises ValueError with a readable message."""
+    """Read `sekurova scan --format json` output. Raises ValueError with a readable message."""
     if path.stat().st_size > MAX_SCAN_BYTES:
         raise ValueError(f"{path.name} is too large")
     try:
@@ -58,7 +58,7 @@ def load_scan(path: Path) -> Scan:
             ignored=int(stats.get("ignored_findings", 0)),
         )
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        raise ValueError(f"{path.name} is not valid Bulwark scan output: {exc}") from exc
+        raise ValueError(f"{path.name} is not valid Sekurova scan output: {exc}") from exc
 
 
 def _key(f: dict[str, Any]) -> str:

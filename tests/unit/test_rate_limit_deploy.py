@@ -10,8 +10,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = [
-    "BULWARK_RATE_LIMIT_PER_MINUTE",
-    "BULWARK_RATE_LIMIT_AUTH_FAILURES",
+    "SEKUROVA_RATE_LIMIT_PER_MINUTE",
+    "SEKUROVA_RATE_LIMIT_AUTH_FAILURES",
     "FORWARDED_ALLOW_IPS",
 ]
 
@@ -24,10 +24,10 @@ def test_compose_passes_the_setting_to_the_api(name: str) -> None:
 
 @pytest.mark.parametrize("name", SETTINGS)
 def test_helm_passes_the_setting_to_the_api(name: str) -> None:
-    template = (ROOT / "helm/bulwark/templates/api.yaml").read_text()
+    template = (ROOT / "helm/sekurova/templates/api.yaml").read_text()
     found = re.search(rf"- name: {name}\n\s+value: {{{{ \.Values\.api\.([\w.]+) ", template)
     assert found, f"{name} is not in the API's environment"
-    value = yaml.safe_load((ROOT / "helm/bulwark/values.yaml").read_text())["api"]
+    value = yaml.safe_load((ROOT / "helm/sekurova/values.yaml").read_text())["api"]
     for key in found[1].split("."):
         value = value[key]
     assert str(value) != ""

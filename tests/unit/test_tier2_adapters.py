@@ -38,7 +38,7 @@ def test_every_image_is_pinned_and_has_a_dockerfile() -> None:
         if name in ("gitleaks",):
             continue  # upstream image, pinned by tag in its spec
         image = adapter.spec.image
-        assert re.fullmatch(r"bulwark/[a-z-]+:\d+\.\d+\.\d+", image), image
+        assert re.fullmatch(r"sekurova/[a-z-]+:\d+\.\d+\.\d+", image), image
         assert (ROOT / "docker" / name).is_dir() or name == "osv-scanner", name
 
 

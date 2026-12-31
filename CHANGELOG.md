@@ -7,17 +7,25 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 
 ## [3.2.0] - 2026-12-31
 
-The fixes from two code audits (October and November 2026) and from running Bulwark end to end, most of
+The fixes from two code audits (October and November 2026) and from running Sekurova end to end, most of
 them security: roles checked per project, bounded requests, request-rate limits, integration secrets
-encrypted at rest, and every image pinned by digest and never pulled under Bulwark's own name. Notes,
+encrypted at rest, and every image pinned by digest and never pulled under Sekurova's own name. Notes,
 with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-notes-v3.2.0.md).
+
+### Changed
+- **Bulwark is now called Sekurova.** The command is `sekurova`, settings are `SEKUROVA_*`, the package is
+  `sekurova-scan`, and images, the Helm chart, the VS Code extension, metrics and HTTP headers follow. Old
+  tokens, settings, plugins, ignore files, domain checks and the `bulwark` command keep working.
+  `scripts/init-env.sh` renames the settings in an existing `.env`; a Helm install made before this must
+  set `nameOverride: bulwark`. The database, its roles and volumes keep their internal names
+  ([ADR-0060](docs/adr/0060-renamed-to-sekurova.md)).
 
 ### Security
 - **The API limits request rates.** Nothing limited how often the API could be called, so a token
   could be guessed at online and one caller could flood it. Each token or session may now make 600
-  requests a minute (`BULWARK_RATE_LIMIT_PER_MINUTE`), and a request with neither counts against its
+  requests a minute (`SEKUROVA_RATE_LIMIT_PER_MINUTE`), and a request with neither counts against its
   address; over that the API answers 429 with `Retry-After`. An address that sends 30 bad credentials
-  in ten minutes (`BULWARK_RATE_LIMIT_AUTH_FAILURES`) may then only use credentials the API has
+  in ten minutes (`SEKUROVA_RATE_LIMIT_AUTH_FAILURES`) may then only use credentials the API has
   already accepted, so people signed in behind the same proxy are not locked out. The counts live in
   Redis, shared by every API process, and the limits fail open if Redis is down. Compose and Helm
   pass both settings to the API, and `FORWARDED_ALLOW_IPS`, the reverse proxy it should trust.
@@ -27,7 +35,7 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   Mermaid (from 3.4.17, a SAFE_FOR_TEMPLATES bypass). CI's dependency audit failed on both lock files.
   es-toolkit 1.53.1 (from 1.52.0, code injection through template options; also via Mermaid) and semver
   7.8.6 (from 7.8.5, a slow regular expression) follow. Pillow 13.0.0 has an advisory with no fixed
-  release (CVE-2026-137940, a crash in `ImageMath`, which Bulwark does not use): CI's audit skips that one.
+  release (CVE-2026-137940, a crash in `ImageMath`, which Sekurova does not use): CI's audit skips that one.
   The build and test tools of the web app and the VS Code extension, which do not ship, move past critical
   and high advisories too (Vite 8.4.6, Storybook 10.6.11, ws, undici, parse5, `@azure/msal-node`).
 - **A role on one project no longer reaches another project's Issues.** The routes under
@@ -78,7 +86,7 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   of any size. The same now holds for ZAP's report and the PDF renderer's output.
 - **ZAP and Nuclei run without capabilities and can be cleaned up.** The DAST containers were started
   with Docker's defaults. They now drop all capabilities, cannot gain privileges, and carry the
-  `bulwark.managed` label, without which the housekeeping job never removed one whose worker had
+  `sekurova.managed` label, without which the housekeeping job never removed one whose worker had
   died. ZAP's working directory moved under the scratch directory, the only path the host and a
   containerized worker share. Nuclei was run live with the new flags; the ZAP baseline times out on
   the development machine with or without them, so CI's `dast-live` job is its check.
@@ -90,9 +98,9 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   agent's) reads the first 40 KB of a file instead of the whole file.
 - **Integration secrets are encrypted in the database.** The Slack, Discord, Teams and outbound webhook
   URLs, the GitHub and Jira tokens and the webhook secrets were plain-text columns. With
-  `BULWARK_SECRETS_KEY` set (new `.env` files get one), each is stored AES-256-GCM encrypted and bound
+  `SEKUROVA_SECRETS_KEY` set (new `.env` files get one), each is stored AES-256-GCM encrypted and bound
   to its column; nothing that reads them changed. Values saved earlier still read, and
-  `bulwark secrets encrypt-stored` encrypts them; a value that does not decrypt reads as unset. Without
+  `sekurova secrets encrypt-stored` encrypts them; a value that does not decrypt reads as unset. Without
   a key, nothing changes.
 - **Live scan updates work for signed-in people and their own tokens.** The scan WebSocket took the shared
   token only, so a person signed in with SSO, or using a token of their own, was refused, and the scan
@@ -103,7 +111,7 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   another one.
 - **The GitHub App serves only the accounts you list.** Any account that installed the App had its pull
   requests scanned on the server, each installation becoming a new organization. With
-  `BULWARK_GITHUB_APP_ALLOWED_ACCOUNTS` set (comma-separated logins, any case), an installation by another
+  `SEKUROVA_GITHUB_APP_ALLOWED_ACCOUNTS` set (comma-separated logins, any case), an installation by another
   account creates nothing and is logged as `installation.refused`, and pull requests and `/fix` comments
   from accounts not on the list are not acted on. Empty keeps the old behaviour, right for a private App.
 - **The app image installs a hash-pinned dependency set.** `docker/app/Dockerfile` ran
@@ -115,7 +123,7 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
 - **Every scanner is now built here; T10 closed with an accepted residual.** Gitleaks, Nuclei and Dockle,
   whose publishers sign nothing, are built from Go source that `go install` checks against
   sum.golang.org (the public log of every module version's hash) instead of run from their authors'
-  unsigned images -- Gitleaks was pulled before, now it is built like the rest (`bulwark/gitleaks`,
+  unsigned images -- Gitleaks was pulled before, now it is built like the rest (`sekurova/gitleaks`,
   never pulled; the Action and compose build it). Nuclei 3.11.1 needs Go 1.26, pinned by digest for its
   build. The 23 remaining unsigned images (Docker Official Images, whose Content Trust signing Docker
   retired in August 2025; Semgrep; ZAP; the PDF renderer; Keycloak; pgvector; the compose services) are
@@ -131,13 +139,13 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   on a pinned image in neither list. The Helm chart's images, still by tag (one `:latest`), are pinned
   by digest. Trade-off: Dependabot no longer proposes Grype, Syft and OSV-Scanner updates (they are no
   longer images it can follow); their versions are build arguments, bumped by hand.
-- **Images Bulwark builds are never pulled.** Every `bulwark/*` image (the scanners, the import parser,
+- **Images Sekurova builds are never pulled.** Every `sekurova/*` image (the scanners, the import parser,
   Nuclei, the egress sidecar) was run with Docker's default pull policy, so one not built locally was
-  fetched as `docker.io/bulwark/<tool>` -- a Docker Hub namespace Bulwark does not own, where anyone could
+  fetched as `docker.io/sekurova/<tool>` -- a Docker Hub namespace Sekurova does not own, where anyone could
   publish an image to be run as a scanner. They now run with `--pull=never` (a missing image is the tool's
   "No such image" error) and compose builds them with `pull_policy: build`, so `docker compose pull`
   cannot fetch them either.
-- **Every image is pinned by digest.** The base images of every image Bulwark builds (22 `FROM` lines), the
+- **Every image is pinned by digest.** The base images of every image Sekurova builds (22 `FROM` lines), the
   images compose pulls (the two `:latest` as the versions they were: `rustfs/rustfs:1.0.1`,
   `tecnativa/docker-socket-proxy:v0.5.0`), ZAP (`2.17.0`, from `:stable`) and CI's Postgres now name the
   exact image, so a moved tag cannot change what is built or run. Pinned to what each tag pointed to on
@@ -192,9 +200,9 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   a verified fix" action calls the same, now synchronous, code.
 - **The quickstart works as written.** It left out `./scripts/gen-mtls-certs.sh`, without which
   Postgres and every service that connects to it fail to start; it said to open localhost:3000, but
-  Compose publishes the web app on 3010; and it made the first admin with a bare `bulwark users add`,
+  Compose publishes the web app on 3010; and it made the first admin with a bare `sekurova users add`,
   which on a Compose install has no database to reach. The README, the quickstart and the identity
-  guide now have the certificate step, port 3010 and `docker compose exec api bulwark users add`.
+  guide now have the certificate step, port 3010 and `docker compose exec api sekurova users add`.
 - **The docs site is published.** The README links to it, but nothing built and deployed it, so every
   link returned 404. A new workflow (`.github/workflows/docs.yml`) builds `docs/` with
   `mkdocs build --strict` and deploys it to GitHub Pages from the public repository whenever the docs
@@ -209,7 +217,7 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   A SARIF result that was a dependency advisory came back as code at line 1 of the lockfile. There,
   every advisory sharing a CWE merged into one finding, and none matched the Issues a scan had made,
   because Issues match on category and fingerprint. Seen live: importing NodeGoat's own export
-  showed "88 new, 0 unchanged", with about 150 CVEs in one Issue. Bulwark's export now records each
+  showed "88 new, 0 unchanged", with about 150 CVEs in one Issue. Sekurova's export now records each
   result's category, rules, package and advisory ids, and the importer reads them back. In other
   tools' SARIF, a rule id that is an advisory (CVE, GHSA, PYSEC, GO, RUSTSEC, OSV) marks a
   dependency finding, and Trivy's message gives its package. Correlation also never merges two
@@ -225,7 +233,7 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   the retest copied the Issue's file into the worker's own `/tmp`. The host's Docker daemon, which
   starts the scanner, mounted that path as an empty directory, so the rule "no longer fired" and
   the Issue was closed as fixed. Seen live: NodeGoat's y18n advisory was marked fixed while the
-  vulnerable version was still in `package-lock.json`. The copy is now made under `BULWARK_WORKDIR`,
+  vulnerable version was still in `package-lock.json`. The copy is now made under `SEKUROVA_WORKDIR`,
   the one path the worker and the host share. The fix agent's per-attempt checkout had the same
   flaw: its rule rerun, scanner rerun and test run would have checked an empty directory.
 - **A running scan's page updates live again on Postgres.** The progress WebSocket read the scan
@@ -274,7 +282,7 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
 - **The compare table and the fact cards no longer run off the page.** The DefectDojo comparison
   ran edge to edge with its topic column flush against the window, and the cards on the community,
   security and compare pages left empty cells and hairlines to the window's edge. The table now sits
-  in the page's margins with fixed columns (long paths wrap in their cell), marks Bulwark's column,
+  in the page's margins with fixed columns (long paths wrap in their cell), marks Sekurova's column,
   and becomes one card per row on a phone; the cards are one to three columns with no empty slot.
 - **The advisories filter bar is readable.** Its label, radio buttons, checkbox and search ran
   together on one line; they are now labelled controls in one framed row ("Show" as a segmented
@@ -285,7 +293,7 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   (Docker's 125), a crash -- returned no findings. A campaign then completed "with no findings", and
   a targeted DAST retest decided the Issue was fixed. It now raises with Nuclei's own reason: the
   campaign records Nuclei as an error and is partial, and the retest fails instead of passing.
-  CI's `test` job now builds `bulwark/nuclei`, which its live Nuclei test had been passing without.
+  CI's `test` job now builds `sekurova/nuclei`, which its live Nuclei test had been passing without.
 - **A DAST campaign or retest against a target that is down no longer closes its Issues.** When
   the target did not answer, the egress proxy answered each request with a 502, ZAP reported
   findings about that page, and the campaign "completed" -- closing every Issue it did not see
@@ -320,8 +328,8 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
 - **A study of merge accuracy, ready to label.** The deduplication rate says how much shorter the
   list gets, not whether the merges are right. `python -m benchmarks.merge_study` scans the pinned
   25-repository corpus keeping every raw report, draws pairs to label (every cross-tool code merge,
-  samples of dependency and same-tool merges, and look-alike pairs Bulwark left apart), and writes
-  one labelling page that shows two reports side by side without saying what Bulwark did with them.
+  samples of dependency and same-tool merges, and look-alike pairs Sekurova left apart), and writes
+  one labelling page that shows two reports side by side without saying what Sekurova did with them.
   Scoring gives merge precision and the missed-merge rate among look-alikes with 95% intervals, and
   Cohen's kappa for two raters. `core.correlation.partition` returns the raw reports behind each
   finding. No labels have been collected yet: docs/evaluation-merge-accuracy.md has the protocol and
@@ -345,7 +353,7 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   any link into a repository, sends you to sign in if you are not (keeping what you typed, and
   bringing you back to it), then starts a scan with the five default scanners and opens it. Other
   hosts, bare user names and malformed paths are explained in place rather than sent to the API. On
-  the sample site, which has no API, it points to running Bulwark yourself.
+  the sample site, which has no API, it points to running Sekurova yourself.
 - **Public pages reveal as you scroll.** Section headings, fact cards, comparison rows, steps and
   integration cards rise into view one after another as they are scrolled to, on every public page
   and the recorded scan; each page's heading rises in on load. Nothing on screen at load is hidden,
@@ -354,7 +362,7 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   instead of `ubuntu-latest`, which GitHub moves to Ubuntu 26 from 2026-10-19 -- a change to apt
   packages, Docker and Python under an unchanged commit. A test fails on any `-latest` runner.
 - **CI signs in through a real Keycloak** (`keycloak-live`): OIDC with PKCE and SAML with signed
-  assertions end with a Bulwark session, and a wrong password signs nobody in, against Keycloak 26.3
+  assertions end with a Sekurova session, and a wrong password signs nobody in, against Keycloak 26.3
   (pinned by digest) started on the runner. These ran only by hand since Week 75. A skipped test
   fails the job.
 - **CI runs the two DAST live tests** (`dast-live`): SAST findings confirmed at runtime with a real

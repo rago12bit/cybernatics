@@ -1,10 +1,10 @@
 # GitHub Action
 
-Runs Bulwark on every push and pull request. It uploads SARIF to **Code Scanning**, comments the findings a pull
+Runs Sekurova on every push and pull request. It uploads SARIF to **Code Scanning**, comments the findings a pull
 request **introduces**, and fails the check at a severity you choose.
 
 ```yaml
-name: Bulwark
+name: Sekurova
 on:
   push:
     branches: [main]
@@ -44,11 +44,11 @@ Outputs: `new-findings`, `total-findings`, `sarif-file`, `sbom-file` (empty unle
 ## How "new" is decided
 
 The action scans the pull request and the base commit (a second checkout of the base SHA) and compares the two by
-Bulwark's **fingerprint**, the stable defect identity from correlation. A finding that only moved lines or was
+Sekurova's **fingerprint**, the stable defect identity from correlation. A finding that only moved lines or was
 reported by a different set of scanners is not new. The comment also says how many findings already existed and how
 many the change fixed.
 
-If the base cannot be scanned, or a scanner failed on the base (which would make its findings look new), Bulwark
+If the base cannot be scanned, or a scanner failed on the base (which would make its findings look new), Sekurova
 does not guess: it lists and gates on **all** findings and says so in the comment.
 
 On a push there is no baseline; the threshold applies to every finding.
@@ -59,15 +59,15 @@ Upload and comment run **before** the check fails, so a red run still shows the 
 to fail (forks, missing permissions) without hiding the gate result; the comment is skipped with a warning when
 the token cannot write. The run summary always contains the same table.
 
-## Ignoring paths: `.bulwarkignore`
+## Ignoring paths: `.sekurovaignore`
 
-Put a `.bulwarkignore` at the scan root (see this repository's own for an example): one glob per line, `#` for
+Put a `.sekurovaignore` at the scan root (see this repository's own for an example): one glob per line, `#` for
 comments. `tests/fixtures/` (anchored at the root), `fixtures/` (any directory of that name), `*.lock`, `docs/**/*.md`.
 Ignored findings are dropped from the report **but counted**, and the count appears in the comment and JSON
 (`stats.ignored_findings`), so ignoring is never silent.
 
 **A change cannot hide its own findings.** On pull requests the action reads the ignore file from the **base**
-commit and passes it to both scans; a `.bulwarkignore` added or edited by the pull request has no effect until it is
+commit and passes it to both scans; a `.sekurovaignore` added or edited by the pull request has no effect until it is
 merged (checked by running the action's scan step against a real repository whose head tried to ignore its own new
 file). If the base commit cannot be fetched, nothing is ignored. On pushes the file in the checkout applies.
 
@@ -79,7 +79,7 @@ file). If the base commit cannot be fetched, nothing is ignored. On pushes the f
   skipped.
 - Inputs reach shell steps only through `env:`, never interpolated into the script, so a branch name or input
   value cannot become code (checked by a test). Third-party actions are pinned to commit SHAs.
-- Only the one comment authored by `github-actions[bot]` that carries the Bulwark marker is ever updated; a user
+- Only the one comment authored by `github-actions[bot]` that carries the Sekurova marker is ever updated; a user
   quoting the marker cannot redirect the update. Every scan-derived string in the comment is escaped: no links,
   images, HTML or `@mentions`.
 - The scanners run in sandboxed containers (see the threat model). The action builds their images on the runner

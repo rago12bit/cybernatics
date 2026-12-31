@@ -121,7 +121,7 @@ export function SiteHeader() {
   return (
     <header className="top">
       <div className="top-inner">
-        <Link href="/" className="brand" aria-label="Bulwark home"><BrandMark />Bulwark</Link>
+        <Link href="/" className="brand" aria-label="Sekurova home"><BrandMark />Sekurova</Link>
         {appMode ? (
           <nav aria-label="App" className="nav-desktop nav-app">{appDesktop}<MoreMenu path={path} /></nav>
         ) : (

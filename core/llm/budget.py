@@ -36,8 +36,8 @@ class BudgetConfig:
     def from_env() -> BudgetConfig:
         env = os.environ
         return BudgetConfig(
-            per_scan=int(env.get("BULWARK_LLM_MAX_TOKENS_PER_SCAN", "200000")),
-            per_org_month=int(env.get("BULWARK_LLM_MAX_TOKENS_PER_ORG_MONTH", "2000000")),
+            per_scan=int(env.get("SEKUROVA_LLM_MAX_TOKENS_PER_SCAN", "200000")),
+            per_org_month=int(env.get("SEKUROVA_LLM_MAX_TOKENS_PER_ORG_MONTH", "2000000")),
         )
 
 

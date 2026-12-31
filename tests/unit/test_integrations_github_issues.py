@@ -45,9 +45,9 @@ def test_create_issue_posts_to_the_repos_issues_endpoint_with_a_bearer_token() -
 
 def test_create_issue_includes_labels_when_given() -> None:
     t = _transport(201, {"number": 1, "html_url": "https://x"})
-    create_issue("acme/app", "t", "b", TOKEN, labels=("security", "bulwark"), transport=t)
+    create_issue("acme/app", "t", "b", TOKEN, labels=("security", "sekurova"), transport=t)
     _, _, _, data = t.calls[0]  # type: ignore[attr-defined]
-    assert json.loads(data)["labels"] == ["security", "bulwark"]  # type: ignore[arg-type]
+    assert json.loads(data)["labels"] == ["security", "sekurova"]  # type: ignore[arg-type]
 
 
 def test_create_issue_rejects_an_invalid_repo_name_before_any_network_call() -> None:

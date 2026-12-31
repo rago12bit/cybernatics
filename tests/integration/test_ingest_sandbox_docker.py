@@ -117,7 +117,7 @@ def test_a_container_that_cannot_start_is_an_error_not_an_empty_report(
     monkeypatch.setattr(
         IngestParseAdapter,
         "spec",
-        replace(IngestParseAdapter.spec, image="bulwark/does-not-exist:0"),
+        replace(IngestParseAdapter.spec, image="sekurova/does-not-exist:0"),
     )
     result = parse_in_sandbox(report, "sarif")
     assert not result.complete and "did not finish" in (result.error or "")

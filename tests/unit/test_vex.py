@@ -225,8 +225,8 @@ def test_confirming_dismisses_the_issue_and_reopening_it_withdraws_the_claim(env
     assert v["analysis"]["justification"] == "code_not_reachable"
     assert v["affects"] == [{"ref": X_NET, "versions": [{"version": "v0.0.0-20210428140749-89ef3d95e781", "status": "unaffected"}]}]  # fmt: skip
     props = {p["name"]: p["value"] for p in v["properties"]}
-    assert props["bulwark:openvex:justification"] == "vulnerable_code_not_in_execute_path"
-    assert json.loads(props["bulwark:evidence"])["kind"] == "symbols"
+    assert props["sekurova:openvex:justification"] == "vulnerable_code_not_in_execute_path"
+    assert json.loads(props["sekurova:evidence"])["kind"] == "symbols"
     assert cdx["components"][0]["purl"] == X_NET
 
     # The project that calls Parse exports "affected", with the fix.

@@ -1,7 +1,7 @@
 """Priority policies under REAL Row-Level Security (migration 0035, Week 63): another org cannot
 read a project's policy, its recomputation re-ranks only its own project's Issues (run as the
 worker role, the way the background job runs), the preview never sees another org's Issues, and the
-issues-table band filter runs in Postgres. Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head,
+issues-table band filter runs in Postgres. Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head,
 as `bulwark_worker`)."""
 
 from __future__ import annotations

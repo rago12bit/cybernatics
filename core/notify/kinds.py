@@ -1,4 +1,4 @@
-"""What Bulwark tells people about, and through which channels (plan §49).
+"""What Sekurova tells people about, and through which channels (plan §49).
 
 A person's channels are the in-app inbox and email. The team's channels are the organization's
 Slack, Discord, Microsoft Teams and outbound webhook. Each kind of event has a mode per channel:

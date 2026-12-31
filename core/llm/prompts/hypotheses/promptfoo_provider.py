@@ -41,7 +41,7 @@ def call_api(prompt: str, options: dict[str, Any], context: dict[str, Any]) -> d
         return {
             "error": (
                 "no model routed: for backend 'local' pull an Ollama model and set it in this "
-                "provider's config; for 'hosted' set config.api_key or export BULWARK_LLM_API_KEY"
+                "provider's config; for 'hosted' set config.api_key or export SEKUROVA_LLM_API_KEY"
             )
         }
     try:

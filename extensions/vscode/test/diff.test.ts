@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { newSince } from "../src/diff";
-import type { BulwarkFinding } from "../src/types";
+import type { SekurovaFinding } from "../src/types";
 
-function f(id: string, fingerprint = ""): BulwarkFinding {
+function f(id: string, fingerprint = ""): SekurovaFinding {
   return {
     id,
     fingerprint,

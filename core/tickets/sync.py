@@ -5,11 +5,11 @@
 stored credentials. An Issue in a group is filed as the group: one ticket, a link row for every
 member, and an Issue that joins later is added to it. Filing again updates rather than duplicates.
 
-**Push (platform to ticket).** The summary and Bulwark's own labels (`bulwark`,
-`bulwark-severity-<worst>`), written only when they changed (a digest of what was last pushed). When
-every Issue on the ticket is fixed, or one comes back: with the ticket owning status, a comment says
-so; with the platform owning it, the ticket is closed or reopened (Jira by status category, so no
-per-workflow transition ids). Labels someone added by hand are kept.
+**Push (platform to ticket).** The summary and Sekurova's own labels (`sekurova`,
+`sekurova-severity-<worst>`), written only when they changed (a digest of what was last pushed).
+When every Issue on the ticket is fixed, or one comes back: with the ticket owning status, a comment
+says so; with the platform owning it, the ticket is closed or reopened (Jira by status category, so
+no per-workflow transition ids). Labels someone added by hand are kept.
 
 **Pull (ticket to platform).** The ticket's status and assignee, from a webhook or the poll.
 With the ticket owning status, a change maps through the project's status map: "ready for retest"
@@ -128,7 +128,9 @@ class Provider:
 
     def update(self, external_id: str, summary: str, labels: list[str]) -> None:
         if self.kind == "jira":
-            stale = [f"bulwark-severity-{s.lower()}" for s in RANK]
+            # "bulwark" labels: put there before the rename in 3.2.0
+            stale = ["bulwark"]
+            stale += [f"{p}-severity-{s.lower()}" for p in ("sekurova", "bulwark") for s in RANK]
             jira.update_ticket(
                 self.base,
                 self.email,
@@ -142,7 +144,7 @@ class Provider:
             return
         repo_name, number = external_id.rsplit("#", 1)[0], self._number(external_id)
         current = github_issues.get_issue(repo_name, number, self.token, transport=TRANSPORT)
-        keep = [x for x in current.labels if not x.startswith("bulwark")]
+        keep = [x for x in current.labels if not x.startswith(("sekurova", "bulwark"))]
         github_issues.update_issue(
             repo_name, number, self.token, title=summary, labels=keep + labels, transport=TRANSPORT
         )
@@ -188,7 +190,7 @@ def _provider(s: Session, org_id: str, cfg: TicketConfig) -> Provider:
     return Provider(cfg, settings)
 
 
-# --- what Bulwark says on the ticket --------------------------------------------------------------
+# --- what Sekurova says on the ticket -------------------------------------------------------------
 
 
 def _members(s: Session, issue: IssueRow) -> tuple[IssueGroup | None, list[IssueRow]]:
@@ -210,17 +212,17 @@ def fields_for(group: IssueGroup | None, members: Sequence[IssueRow]) -> tuple[s
     worst = max((m.severity.upper() for m in open_), key=lambda x: RANK.get(x, -1), default="INFO")
     if group is not None:
         n = len(members)
-        summary = f"[Bulwark] {group.name} ({n} issue{'s' if n != 1 else ''})"
+        summary = f"[Sekurova] {group.name} ({n} issue{'s' if n != 1 else ''})"
     else:
-        summary = f"[Bulwark] {members[0].title}"
-    return summary[:255], ["bulwark", f"bulwark-severity-{worst.lower()}"]
+        summary = f"[Sekurova] {members[0].title}"
+    return summary[:255], ["sekurova", f"sekurova-severity-{worst.lower()}"]
 
 
 def description_for(group: IssueGroup | None, members: Sequence[IssueRow]) -> str:
-    base = os.environ.get("BULWARK_PUBLIC_URL", "").rstrip("/")
+    base = os.environ.get("SEKUROVA_PUBLIC_URL", "").rstrip("/")
     lines = [
-        f"Filed by Bulwark for {'the group ' + group.name if group else 'this issue'}."
-        " Bulwark owns the summary and its bulwark-* labels; the status is yours.",
+        f"Filed by Sekurova for {'the group ' + group.name if group else 'this issue'}."
+        " Sekurova owns the summary and its sekurova-* labels; the status is yours.",
         "",
     ]
     for m in members:
@@ -340,7 +342,7 @@ def file(s: Session, org_id: str, issue: IssueRow, *, actor: str) -> list[Extern
     if existing is not None and added:
         provider.comment(
             external_id,
-            f"Bulwark added {len(added)} issue"
+            f"Sekurova added {len(added)} issue"
             f"{'s' if len(added) != 1 else ''} to this ticket: "
             + "; ".join(m.title[:120] for m in added),
         )
@@ -367,7 +369,7 @@ def push(
     *,
     provider: Provider | None = None,
 ) -> bool:
-    """Write what Bulwark owns, if it changed. True when it wrote something."""
+    """Write what Sekurova owns, if it changed. True when it wrote something."""
     links = links_for_ticket(s, org_id, provider_kind, external_id)
     issues = _ticket_issues(s, links)
     if not issues:
@@ -394,10 +396,10 @@ def push(
             provider.comment(
                 external_id,
                 (
-                    "Bulwark no longer detects "
+                    "Sekurova no longer detects "
                     + ("this issue." if len(issues) == 1 else "any of these issues.")
                     if fixed
-                    else "Bulwark detects this again: it is not fixed."
+                    else "Sekurova detects this again: it is not fixed."
                 ),
             )
     for ln in links:
@@ -459,7 +461,7 @@ def apply_remote(
                 "ticket": external_id,
                 "status": remote.status,
                 "previous": previous,
-                "effect": None if said == "none" else f"Bulwark {said}.",
+                "effect": None if said == "none" else f"Sekurova {said}.",
             },
         )
         done.append(said)

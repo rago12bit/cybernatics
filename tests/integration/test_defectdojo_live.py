@@ -1,14 +1,14 @@
 """The DefectDojo round trip against a REAL DefectDojo (M13, ADR-0045): findings DefectDojo's own
-parsers produced are pulled into Bulwark over several pages and closed when DefectDojo closes them;
-Bulwark's open Issues are exported as SARIF, imported by DefectDojo, reimported into the same Test
-with what Bulwark closed closed there too; and the export pulled back into Bulwark lands on the same
+parsers produced are pulled into Sekurova over several pages and closed when DefectDojo closes them;
+Sekurova's open Issues are exported as SARIF, imported by DefectDojo, reimported into the same Test
+with what Sekurova closed closed there too; and the export pulled back into Sekurova lands on the same
 files and lines it left from.
 
 Needs a running DefectDojo and an API v2 key for a user who can create products:
 
-    BULWARK_DD_URL=http://localhost:8180 BULWARK_DD_TOKEN=... pytest tests/integration/test_defectdojo_live.py
+    SEKUROVA_DD_URL=http://localhost:8180 SEKUROVA_DD_TOKEN=... pytest tests/integration/test_defectdojo_live.py
 
-Every run makes its own products (named `bulwark-rt-<random>`), so it can run against the same
+Every run makes its own products (named `sekurova-rt-<random>`), so it can run against the same
 instance repeatedly. Run on 2026-10-05 against DefectDojo 3.3.300 (docs/v2-week59-60-verification.md).
 """
 
@@ -34,12 +34,12 @@ from tests.unit.test_api_ingest import (
     sarif_without_last_result,
 )
 
-DD_URL = os.environ.get("BULWARK_DD_URL", "").rstrip("/")
-DD_TOKEN = os.environ.get("BULWARK_DD_TOKEN", "")
+DD_URL = os.environ.get("SEKUROVA_DD_URL", "").rstrip("/")
+DD_TOKEN = os.environ.get("SEKUROVA_DD_TOKEN", "")
 SAMPLES = Path("tests/golden/ingest/defectdojo")
 
 pytestmark = pytest.mark.skipif(
-    not (DD_URL and DD_TOKEN), reason="BULWARK_DD_URL and BULWARK_DD_TOKEN are not set"
+    not (DD_URL and DD_TOKEN), reason="SEKUROVA_DD_URL and SEKUROVA_DD_TOKEN are not set"
 )
 
 # DefectDojo's own sample reports, read by DefectDojo's own parsers: code, packages and a web scan.
@@ -95,18 +95,18 @@ def open_findings(env: Env, asset_id: str) -> list[dict[str, Any]]:
 
 @pytest.fixture
 def live(env: Env, monkeypatch: pytest.MonkeyPatch) -> Env:  # noqa: F811
-    monkeypatch.setenv("BULWARK_CONNECTOR_ALLOW_PRIVATE", "1")
+    monkeypatch.setenv("SEKUROVA_CONNECTOR_ALLOW_PRIVATE", "1")
     # Small pages, so a handful of findings is several pages of DefectDojo's own `next` links.
     monkeypatch.setattr(defectdojo, "PER_PAGE", 3)
     return env
 
 
 def test_pull_from_defectdojo_pages_maps_and_closes(live: Env) -> None:
-    env, tag = live, f"bulwark-rt-{uuid.uuid4().hex[:8]}"
+    env, tag = live, f"sekurova-rt-{uuid.uuid4().hex[:8]}"
     product_id = None
     for scan_type, path in REPORTS:
         res = dd("POST", "import-scan/", data={
-            "scan_type": scan_type, "product_type_name": "Bulwark round trip",
+            "scan_type": scan_type, "product_type_name": "Sekurova round trip",
             "product_name": tag, "engagement_name": "From scanners", "auto_create_context": "true",
             "active": "true", "verified": "false", "minimum_severity": "Info",
         }, files={"file": (path.name, path.read_bytes())})  # fmt: skip
@@ -143,7 +143,7 @@ def test_pull_from_defectdojo_pages_maps_and_closes(live: Env) -> None:
         assert f["scoring"]["native_severity"]["defectdojo"] == d["severity"].upper()
 
     # Pulled again, nothing changed (the same pull is not applied twice); DefectDojo closes one,
-    # and Bulwark closes it on the next pull.
+    # and Sekurova closes it on the next pull.
     again = run(env, c["id"])["runs"][0]
     assert again["counts"]["duplicate"] is True and again["items"] == len(listed)
     gone = next(d for d in listed if d["static_finding"] and d.get("file_path"))
@@ -165,14 +165,14 @@ def test_a_product_that_is_not_there_is_not_found(live: Env) -> None:
 
 
 def test_export_to_defectdojo_reimports_and_comes_back_on_the_same_lines(live: Env) -> None:
-    env, tag = live, f"bulwark-rt-{uuid.uuid4().hex[:8]}"
+    env, tag = live, f"sekurova-rt-{uuid.uuid4().hex[:8]}"
     assert env.import_and_get(SARIF)["status"] == "applied"
     sent = open_findings(env, env.asset_id)
     assert len(sent) >= 2
 
     out = add(env, "defectdojo_export", "To Dojo",
-              {"base_url": DD_URL, "product_type_name": "Bulwark round trip",
-               "product_name": tag, "engagement_name": "From Bulwark"}, env.asset_id)  # fmt: skip
+              {"base_url": DD_URL, "product_type_name": "Sekurova round trip",
+               "product_name": tag, "engagement_name": "From Sekurova"}, env.asset_id)  # fmt: skip
     pushed = run(env, out["id"])["runs"][0]
     test_id = pushed["counts"]["defectdojo_test_id"]
     assert pushed["counts"]["exported"] == len(sent)
@@ -182,7 +182,7 @@ def test_export_to_defectdojo_reimports_and_comes_back_on_the_same_lines(live: E
         (f["location"]["path"], f["location"]["start_line"]) for f in sent
     }
 
-    # Bulwark closes one; the next export reimports into the same Test, and DefectDojo closes it.
+    # Sekurova closes one; the next export reimports into the same Test, and DefectDojo closes it.
     assert env.import_and_get(sarif_without_last_result())["status"] == "applied"
     remaining = open_findings(env, env.asset_id)
     assert len(remaining) == len(sent) - 1
@@ -211,5 +211,5 @@ def test_export_to_defectdojo_reimports_and_comes_back_on_the_same_lines(live: E
     # ...and are not exported to DefectDojo again from there (no echo).
     with env.sessions() as s:
         assert service.open_issue_findings(s, back_asset, [defectdojo.SOURCE]) == []
-    print(f"\nexported {len(sent)} to DefectDojo test {test_id}; after Bulwark closed one,"
+    print(f"\nexported {len(sent)} to DefectDojo test {test_id}; after Sekurova closed one,"
           f" {len(remaining)} active there; {len(returned)} pulled back onto the same lines")  # fmt: skip

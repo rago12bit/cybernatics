@@ -47,9 +47,9 @@ def test_egress_barrier_argv_is_detached_without_rm_and_waits_before_running_the
     argv = _argv_with_egress_barrier(spec, tmp_path, "container-1", tmp_path)
     assert argv[0:3] == ["docker", "run", "-d"]  # detached
     assert "--rm" not in argv  # caller reads `docker logs` after exit; --rm would race it
-    assert f"{tmp_path.resolve()}:/bulwark-egress:ro" in argv
+    assert f"{tmp_path.resolve()}:/sekurova-egress:ro" in argv
     command = argv[-1]
-    assert "while [ ! -e /bulwark-egress/ready ]" in command
+    assert "while [ ! -e /sekurova-egress/ready ]" in command
     assert command.endswith("pytest -q")
 
 

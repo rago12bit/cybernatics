@@ -139,7 +139,7 @@ describe("the public site's pages (Week 77)", () => {
 
 describe("the 404 page", () => {
   it("has its own tab title, not the home page's", () => {
-    expect(notFoundMeta.title).toBe("Page not found · Bulwark");
+    expect(notFoundMeta.title).toBe("Page not found · Sekurova");
   });
 });
 

@@ -28,7 +28,7 @@ from core.cache import ResultCache  # noqa: E402
 from core.gitfetch import clone_repo  # noqa: E402
 from core.scan import DEFAULT_TOOLS, scan  # noqa: E402
 
-CLONE_CACHE = Path.home() / ".cache" / "bulwark-benchmarks" / "incremental"
+CLONE_CACHE = Path.home() / ".cache" / "sekurova-benchmarks" / "incremental"
 CORPUS = json.loads((ROOT / "benchmarks" / "corpus" / "corpus.json").read_text())
 
 

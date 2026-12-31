@@ -15,7 +15,7 @@ from core.tokens import (
 def test_generated_token_has_the_right_shape() -> None:
     t = generate_token()
     assert t.raw.startswith(PREFIX)
-    assert t.raw.count("_") == 2  # "bulwark" _ <secret> _ <checksum>
+    assert t.raw.count("_") == 2  # "sekurova" _ <secret> _ <checksum>
     assert t.token_hash == hash_token(t.raw)
     assert t.display_prefix == t.raw[: len(PREFIX) + 6]
 
@@ -32,7 +32,7 @@ def test_checksum_catches_a_typo() -> None:
 
 
 def test_checksum_rejects_anything_not_shaped_like_our_token() -> None:
-    for bad in ["", "ghp_abcdef", "bulwark_", "bulwark_nounderscorechecksum", "not-even-close"]:
+    for bad in ["", "ghp_abcdef", "sekurova_", "sekurova_nounderscorechecksum", "not-even-close"]:
         assert verify_checksum(bad) is False
 
 

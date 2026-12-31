@@ -1,6 +1,6 @@
 """Week 70 under REAL Row-Level Security (migration 0042): the metric summary tables belong to one
 organization. Marking on flush, refreshing and every metric run as `bulwark_worker`; another org's
-session sees no row and no number. Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head)."""
+session sees no row and no number. Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head)."""
 
 from __future__ import annotations
 

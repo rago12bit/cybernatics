@@ -9,11 +9,11 @@ the first release where the tag, the CHANGELOG and the package versions agree; k
 
 ## 0. Before tagging
 
-- CI is green on `main`, including the **Bulwark self-scan** workflow.
+- CI is green on `main`, including the **Sekurova self-scan** workflow.
 - `CHANGELOG.md`: move "Unreleased" under the new version, and bump `pyproject.toml`, `web/package.json` and
   `extensions/vscode/package.json` to match.
-- Decide the names: the action's `name` in `action.yml` ("Bulwark security scan") and the extension's `publisher`
-  (`bulwark-scan` in `extensions/vscode/package.json` is a placeholder). Marketplace names must be unique; neither has
+- Decide the names: the action's `name` in `action.yml` ("Sekurova security scan") and the extension's `publisher`
+  (`sekurova-scan` in `extensions/vscode/package.json` is a placeholder). Marketplace names must be unique; neither has
   been checked.
 
 ```bash
@@ -32,16 +32,16 @@ git push --tags
 ```bash
 cd extensions/vscode
 npm ci && npm run typecheck && npm test && npm run build
-npm run package            # writes bulwark-vscode.vsix (about 21 KB, 15 files)
+npm run package            # writes sekurova-vscode.vsix (about 21 KB, 15 files)
 npx vsce ls --no-dependencies   # review exactly what ships
 ```
 
 4. Try it before publishing: in VS Code, **Extensions: Install from VSIX...**, open a folder, run
-   **Bulwark: Scan Workspace**. This is the first time it runs in a real VS Code: check the Problems panel, the
+   **Sekurova: Scan Workspace**. This is the first time it runs in a real VS Code: check the Problems panel, the
    hover, the Quick Fix and the status bar by eye.
 5. Publish: `npx vsce login <publisher>` then `npx vsce publish --no-dependencies`.
 
-The extension needs the `bulwark` CLI and Docker on the user's machine; say so on the listing page (the README does).
+The extension needs the `sekurova` CLI and Docker on the user's machine; say so on the listing page (the README does).
 
 ## 2. GitHub Marketplace (the Action)
 
@@ -66,5 +66,5 @@ rebuilds the scanner images on every run (2 to 4 minutes); fork pull requests ca
 
 - Watch the first real pull request's run: expect surprises around Docker and permissions, and fix them in a patch
   release.
-- Turn on **branch protection** requiring the Bulwark self-scan check, so "blocks on new HIGH findings" is enforced
+- Turn on **branch protection** requiring the Sekurova self-scan check, so "blocks on new HIGH findings" is enforced
   and not just displayed.

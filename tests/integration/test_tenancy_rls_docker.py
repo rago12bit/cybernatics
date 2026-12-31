@@ -3,7 +3,7 @@
 application-level test in `tests/unit/test_tenancy.py` (which is what protects the fast suite, but
 proves nothing about RLS itself -- SQLite has no equivalent).
 
-Needs `BULWARK_DATABASE_URL` pointed at a real Postgres already migrated to head, connected as the
+Needs `SEKUROVA_DATABASE_URL` pointed at a real Postgres already migrated to head, connected as the
 non-superuser `bulwark_app` role (ADR-0013) -- exactly the connection the real API uses. Skips
 everywhere else, the same way the Docker-dependent scanner integration tests do.
 """
@@ -31,7 +31,7 @@ AUTH = {"Authorization": f"Bearer {TOKEN}"}
 
 
 def _rls_test_db_url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _postgres_ready() -> bool:
@@ -47,7 +47,7 @@ def _postgres_ready() -> bool:
 
 pytestmark = pytest.mark.skipif(
     not _postgres_ready(),
-    reason="BULWARK_RLS_TEST_DATABASE_URL not set or not reachable (needs a migrated Postgres, "
+    reason="SEKUROVA_RLS_TEST_DATABASE_URL not set or not reachable (needs a migrated Postgres, "
     "connected as bulwark_app) -- set up by .github/workflows/ci.yml's tenancy-rls job",
 )
 
@@ -103,8 +103,8 @@ def test_a_scan_created_in_one_org_returns_404_for_every_endpoint_under_another_
     client: TestClient, two_orgs: tuple[str, str]
 ) -> None:
     org_a, org_b = two_orgs
-    hdr_a = {**AUTH, "X-Bulwark-Org": org_a}
-    hdr_b = {**AUTH, "X-Bulwark-Org": org_b}
+    hdr_a = {**AUTH, "X-Sekurova-Org": org_a}
+    hdr_b = {**AUTH, "X-Sekurova-Org": org_b}
 
     sid = client.post(
         "/scans", headers=hdr_a, json={"source": {"type": "git", "url": "https://github.com/a/b"}}

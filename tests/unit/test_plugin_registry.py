@@ -3,7 +3,7 @@
 Entry-point discovery is faked here via monkeypatch (fast, deterministic, no real package install
 needed) -- the real, installed-package discovery path is proven in
 tests/unit/test_plugin_conformance.py and the live integration tests, which both use the actual
-installed examples/bulwark-plugin-demo package.
+installed examples/sekurova-plugin-demo package.
 """
 
 from __future__ import annotations

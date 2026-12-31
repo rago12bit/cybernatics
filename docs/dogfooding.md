@@ -1,6 +1,6 @@
-# Dogfooding: Bulwark scanning Bulwark
+# Dogfooding: Sekurova scanning Sekurova
 
-The **Bulwark self-scan** workflow (`.github/workflows/bulwark.yml`) runs the action on this repository. On pull
+The **Sekurova self-scan** workflow (`.github/workflows/sekurova.yml`) runs the action on this repository. On pull
 requests it fails on **new** findings of severity HIGH or critical; findings already on `main` do not count. On pushes it
 reports and uploads SARIF only. It has not yet run on GitHub; everything below is from running the same CLI locally.
 
@@ -9,15 +9,15 @@ reports and uploads SARIF only. It has not yet run on GitHub; everything below i
 | | Findings |
 |---|---|
 | First scan, no ignore file | 1,191 unique (4 critical, 81 high, 52 medium, 1,054 low) |
-| After `.bulwarkignore` (183 hidden, counted) | 1,010 (0 critical, 31 high, 27 medium, 952 low) |
+| After `.sekurovaignore` (183 hidden, counted) | 1,010 (0 critical, 31 high, 27 medium, 952 low) |
 
 The 183 hidden findings are the deliberately vulnerable scanner test fixtures, saved raw scanner outputs, one
 old lockfile kept to seed the OSV database, the OWASP/CWE corpus text, and three test files that need realistic-looking
-fake secrets. Each entry in `.bulwarkignore` says why.
+fake secrets. Each entry in `.sekurovaignore` says why.
 
 ## What it found and what was done
 
-- **Real bug in Bulwark itself:** scanning an ordinary working directory that contains `node_modules` or a
+- **Real bug in Sekurova itself:** scanning an ordinary working directory that contains `node_modules` or a
   virtualenv failed with "target exceeds max total size". The workspace copy now skips installed dependencies,
   tool caches and virtualenvs (lockfiles are still scanned). This affected the VS Code extension too.
 - **Real dependency advisories:** the extension's dev tooling (vitest 2.1.9 with vite 5.4 and esbuild 0.21) carried
@@ -27,7 +27,7 @@ fake secrets. Each entry in `.bulwarkignore` says why.
   written as `\uXXXX` escapes, so the source is clean and behaviour is unchanged.
 - **SHA-1 used for a sampling id** (`core/llm/evaluation.py`): not a security use; marked `usedforsecurity=False`.
 - **Missing feature:** there was no way to say "these paths are test inputs", which the self-scan needed, so
-  `.bulwarkignore` was added (with the rule that pull requests cannot ignore their own findings).
+  `.sekurovaignore` was added (with the rule that pull requests cannot ignore their own findings).
 
 ## What remains (31 HIGH), and why it is not "fixed"
 

@@ -2,8 +2,8 @@
 
 The unit tests (tests/unit/test_rate_limit.py) run the limiter on in-memory counters; this runs the
 same counters against Redis, as two API processes would, sharing one count. Needs
-BULWARK_TEST_REDIS_URL -- set by .github/workflows/ci.yml's tenancy-rls job, or locally with
-`docker compose up -d redis` and `BULWARK_TEST_REDIS_URL=redis://localhost:6379/15`.
+SEKUROVA_TEST_REDIS_URL -- set by .github/workflows/ci.yml's tenancy-rls job, or locally with
+`docker compose up -d redis` and `SEKUROVA_TEST_REDIS_URL=redis://localhost:6379/15`.
 """
 
 from __future__ import annotations
@@ -16,9 +16,9 @@ import pytest
 
 from api.rate_limit import FAILURE_WINDOW, KNOWN_GOOD_TTL, REQUEST_WINDOW, RedisCounters
 
-URL = os.environ.get("BULWARK_TEST_REDIS_URL", "")
+URL = os.environ.get("SEKUROVA_TEST_REDIS_URL", "")
 
-pytestmark = pytest.mark.skipif(not URL, reason="BULWARK_TEST_REDIS_URL not set")
+pytestmark = pytest.mark.skipif(not URL, reason="SEKUROVA_TEST_REDIS_URL not set")
 
 
 def test_two_processes_share_one_count_and_the_keys_expire() -> None:
@@ -46,10 +46,10 @@ def test_two_processes_share_one_count_and_the_keys_expire() -> None:
 
         r = one._redis()
         minute = int(now // REQUEST_WINDOW)
-        assert 0 < await r.ttl(f"bulwark:rl:req:{caller}:{minute}") <= REQUEST_WINDOW * 2
+        assert 0 < await r.ttl(f"sekurova:rl:req:{caller}:{minute}") <= REQUEST_WINDOW * 2
         ten = int(now // FAILURE_WINDOW)
-        assert 0 < await r.ttl(f"bulwark:rl:fail:{address}:{ten}") <= FAILURE_WINDOW * 2
-        assert 0 < await r.ttl(f"bulwark:rl:ok:{cred}") <= KNOWN_GOOD_TTL
+        assert 0 < await r.ttl(f"sekurova:rl:fail:{address}:{ten}") <= FAILURE_WINDOW * 2
+        assert 0 < await r.ttl(f"sekurova:rl:ok:{cred}") <= KNOWN_GOOD_TTL
         await one._redis().aclose()
         await two._redis().aclose()
 

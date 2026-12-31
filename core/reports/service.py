@@ -5,7 +5,7 @@ Rules:
 - A report whose summary is an AI draft nobody has reviewed is not generated, by hand or on a
   schedule: "the draft is labelled as AI-written and edited before sending".
 - Each generated PDF is kept as it was, with its SHA-256; it is signed with the deployment's cosign
-  key when one is set up (`BULWARK_EVIDENCE_SIGNING_KEY`, as for evidence packs).
+  key when one is set up (`SEKUROVA_EVIDENCE_SIGNING_KEY`, as for evidence packs).
 - A link is shown once; only its token's SHA-256 is stored. It works until it expires (at most 90
   days) or is revoked. Opening it is counted and audit-logged.
 - A scheduled report emails each recipient a link, never the PDF itself.
@@ -84,7 +84,7 @@ TEMPLATES: dict[str, dict[str, Any]] = {
     },
     "compliance": {
         "name": "Compliance summary",
-        "description": "For an audit: one framework's controls with the evidence Bulwark holds, "
+        "description": "For an audit: one framework's controls with the evidence Sekurova holds, "
         "SLA adherence and scan coverage over the quarter, and the risks accepted.",
         "period_days": 90,
         "blocks": [
@@ -402,7 +402,7 @@ def _sign(data: bytes) -> bytes | None:
     from core.attest.cosign import AttestError, sign_blob
     from core.config import scratch_dir
 
-    with tempfile.TemporaryDirectory(prefix="bulwark-report-", dir=scratch_dir()) as tmp:
+    with tempfile.TemporaryDirectory(prefix="sekurova-report-", dir=scratch_dir()) as tmp:
         work = Path(tmp)
         (work / "report.pdf").write_bytes(data)
         try:
@@ -636,7 +636,7 @@ def opened(s: Session, link: ReportLink) -> None:
 
 
 def link_url(token: str) -> str | None:
-    base = os.environ.get("BULWARK_API_PUBLIC_URL", "").strip().rstrip("/")
+    base = os.environ.get("SEKUROVA_API_PUBLIC_URL", "").strip().rstrip("/")
     return f"{base}/r/{token}" if base else None
 
 
@@ -695,7 +695,7 @@ def run_due(s: Session, org_id: str, now: datetime | None = None, send: Any = No
                 continue
             if url is None:
                 delivery.append(
-                    {"to": to, "status": "not sent", "reason": "BULWARK_API_PUBLIC_URL is not set"}
+                    {"to": to, "status": "not sent", "reason": "SEKUROVA_API_PUBLIC_URL is not set"}
                 )
                 continue
             body = (
@@ -704,7 +704,7 @@ def run_due(s: Session, org_id: str, now: datetime | None = None, send: Any = No
                 + f"Read it: {url}\nThe link works until {link.expires_at:%Y-%m-%d}.\n\n"
                 f"SHA-256 of the PDF: {run.sha256}"
                 + ("\nSigned with the deployment's cosign key." if run.signed else "")
-                + "\n\nSent by Bulwark on a schedule."
+                + "\n\nSent by Sekurova on a schedule."
             )
             try:
                 send(to, f"{r.name}: {run.period_end}", body)

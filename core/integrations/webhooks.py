@@ -2,7 +2,7 @@
 HMAC-SHA256 over the body and a timestamp to prevent replay."
 
 Two delivery modes, because the two kinds of destination have different trust models:
-- `deliver_signed` -- for a destination Bulwark expects to verify the signature (a custom receiver
+- `deliver_signed` -- for a destination Sekurova expects to verify the signature (a custom receiver
   the operator wrote themselves). Signs `{timestamp}.{body}`, Stripe/Slack-style, so a captured
   request can't be replayed indefinitely; `verify_signature` is what that receiver's own code would
   call (also used by this project's own inbound webhook receivers where one is needed).
@@ -27,8 +27,11 @@ from core.ci.github import Transport, http_transport
 from core.integrations.ssrf import validate_webhook_url
 from core.netsafety import Resolver, default_resolver
 
-HEADER_TIMESTAMP = "X-Bulwark-Timestamp"
-HEADER_SIGNATURE = "X-Bulwark-Signature"
+HEADER_TIMESTAMP = "X-Sekurova-Timestamp"
+HEADER_SIGNATURE = "X-Sekurova-Signature"
+# Their names before the rename in 3.2.0, sent as well: a receiver written then checks these.
+LEGACY_HEADER_TIMESTAMP = "X-Bulwark-Timestamp"
+LEGACY_HEADER_SIGNATURE = "X-Bulwark-Signature"
 DEFAULT_MAX_AGE_SECONDS = 300
 
 
@@ -53,7 +56,7 @@ def verify_signature(
     max_age_seconds: int = DEFAULT_MAX_AGE_SECONDS,
     now: float | None = None,
 ) -> bool:
-    """For a receiver of a Bulwark-signed webhook. Rejects a timestamp too far from now (either
+    """For a receiver of a Sekurova-signed webhook. Rejects a timestamp too far from now (either
     direction) before even computing the HMAC -- replay prevention is the timestamp *bound*, not the
     signature alone, since a captured request's signature stays valid forever otherwise."""
     current = now if now is not None else time.time()
@@ -82,11 +85,14 @@ def deliver_signed(
 ) -> None:
     body = json.dumps(payload, sort_keys=True).encode()
     ts = int(now if now is not None else time.time())
+    signature = sign(secret, ts, body)
     headers = {
         "Content-Type": "application/json",
-        "User-Agent": "bulwark-webhooks",
+        "User-Agent": "sekurova-webhooks",
         HEADER_TIMESTAMP: str(ts),
-        HEADER_SIGNATURE: sign(secret, ts, body),
+        HEADER_SIGNATURE: signature,
+        LEGACY_HEADER_TIMESTAMP: str(ts),
+        LEGACY_HEADER_SIGNATURE: signature,
     }
     _post(url, body, headers, resolver, transport)
 
@@ -99,5 +105,5 @@ def deliver_plain(
     transport: Transport = http_transport,
 ) -> None:
     body = json.dumps(payload).encode()
-    headers = {"Content-Type": "application/json", "User-Agent": "bulwark-webhooks"}
+    headers = {"Content-Type": "application/json", "User-Agent": "sekurova-webhooks"}
     _post(url, body, headers, resolver, transport)

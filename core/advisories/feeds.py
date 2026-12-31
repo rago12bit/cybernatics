@@ -62,7 +62,7 @@ def _open(url: str, timeout: float = 120.0) -> IO[bytes]:
     parts = urllib.parse.urlsplit(url)
     if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS:
         raise ValueError(f"advisory feeds are fetched from known HTTPS hosts only, not {url!r}")
-    req = urllib.request.Request(url, headers={"User-Agent": "bulwark-advisories"})
+    req = urllib.request.Request(url, headers={"User-Agent": "sekurova-advisories"})
     return urllib.request.urlopen(req, timeout=timeout, context=_tls())  # type: ignore[no-any-return]  # noqa: S310
 
 

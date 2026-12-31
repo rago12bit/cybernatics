@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sekurova-plugin-demo"
+version = "0.1.0"
+description = "Reference third-party scanner-adapter plugin for Sekurova's Plugin SDK (plan §23)."
+requires-python = ">=3.10"
+dependencies = ["sekurova"]
+
+# The one thing a plugin package must declare: an entry point in Sekurova's own group, pointing at a
+# module-level PluginManifest. core.plugins.registry.discover_plugins() finds this the moment the
+# package is installed (e.g. `pip install -e examples/sekurova-plugin-demo`) alongside Sekurova --
+# no other registration step, no Sekurova-specific build step, no code change in this repo.
+[project.entry-points."sekurova.scanner_adapters"]
+sekurova-plugin-demo = "sekurova_plugin_demo.plugin:manifest"
+
+[tool.setuptools.packages.find]
+where = ["src"]

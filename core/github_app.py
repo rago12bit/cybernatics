@@ -91,7 +91,7 @@ def installation_token(
             "Authorization": f"Bearer {app_jwt(app_id, private_key, now=t)}",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "bulwark-github-app",
+            "User-Agent": "sekurova-github-app",
         },
         None,
     )
@@ -169,7 +169,7 @@ def pr_comment_body(
     """
     from core.ci.report import COMMENT_MARKER, MAX_LISTED, SEV_ORDER
 
-    lines = [COMMENT_MARKER, "## Bulwark security scan", ""]
+    lines = [COMMENT_MARKER, "## Sekurova security scan", ""]
     if status != "completed":
         lines.append(f"Scan did not complete cleanly (status: `{md(status)}`).")
         return "\n".join(lines)

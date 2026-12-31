@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the local remediation corpus (Week 11): CWE descriptions + OWASP cheat-sheet sections.
 
-Needs the network (curl); the RESULT is committed under core/rag/corpus/, so nothing else in Bulwark does.
+Needs the network (curl); the RESULT is committed under core/rag/corpus/, so nothing else in Sekurova does.
 Sources are pinned in SOURCES.json (CWE catalog version, cheat-sheet commit) so a rebuild is auditable.
 
     python scripts/build-corpus.py            # rebuild core/rag/corpus/*.jsonl
@@ -105,7 +105,7 @@ MIN_CHUNK = 120
 
 
 def curl(url: str, dest: Path | None = None) -> bytes:
-    cmd = ["curl", "-sSL", "--fail", "-m", "60", "-A", "bulwark-corpus-builder", url]
+    cmd = ["curl", "-sSL", "--fail", "-m", "60", "-A", "sekurova-corpus-builder", url]
     out = subprocess.run(cmd, capture_output=True, check=True).stdout
     if dest:
         dest.write_bytes(out)

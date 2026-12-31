@@ -176,7 +176,7 @@ def test_hypothesis_from_another_org_is_not_visible(
         "core.hypotheses.service.generate_for_checkout", lambda checkout, client: _fake_surfaced()
     )
     client.post(f"/assets/{asset_id}/hypotheses/generate", headers=AUTH)
-    org_b = {**AUTH, "X-Bulwark-Org": "org-b"}
+    org_b = {**AUTH, "X-Sekurova-Org": "org-b"}
     assert client.get(f"/assets/{asset_id}/hypotheses", headers=org_b).status_code == 404
 
 

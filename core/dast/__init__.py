@@ -1,4 +1,4 @@
-"""DAST: scanning web targets Bulwark does not control the source of (plan §22.4).
+"""DAST: scanning web targets Sekurova does not control the source of (plan §22.4).
 
 Everything SAST/SCA assumes -- "the thing being scanned is a workspace we were handed" -- is false
 here: a web target is someone's live, internet-reachable site, and scanning it without permission is

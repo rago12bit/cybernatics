@@ -11,7 +11,7 @@ summary tables (ADR-0054), Issues, risk acceptances, engagements and the complia
                  (core.search.views), as it shows them when the report is generated
     issue        one Issue in detail
     acceptances  risk acceptances: in force, awaiting a decision, or expiring soon
-    compliance   one framework's controls with the evidence Bulwark holds for each
+    compliance   one framework's controls with the evidence Sekurova holds for each
     engagement   a pen test or audit's scope, people and dates
     appendix     every metric's definition used above, and how to check the signature
 """
@@ -151,7 +151,7 @@ def clean_block(raw: Any, n: int, previous: dict[str, Any] | None = None) -> dic
         out = {"state": _choice(cfg.get("state"), f"{at}.state", states, "approved")}
     elif kind == "compliance":
         if compliance.get(str(cfg.get("framework") or "")) is None:
-            raise ReportError(f"{at}.framework", "Not a framework Bulwark maps.")
+            raise ReportError(f"{at}.framework", "Not a framework Sekurova maps.")
         out = {"framework": cfg["framework"]}
     elif kind == "engagement":
         out = {"engagement_id": _uuid(cfg.get("engagement_id"), f"{at}.engagement_id")}

@@ -1,4 +1,4 @@
-"""`bulwark precommit run/install/uninstall` (Week 51 task 4, plan §23): the CLI surface over
+"""`sekurova precommit run/install/uninstall` (Week 51 task 4, plan §23): the CLI surface over
 core.precommit, exercised against real temporary git repositories and real `git commit`s -- this
 is the one Week 51 task that needs no Docker, database or third-party account to verify end to end.
 """
@@ -20,7 +20,7 @@ runner = CliRunner()
 
 
 def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
-    # The hook runs `bulwark` from PATH: put this interpreter's own scripts first, so the test does
+    # The hook runs `sekurova` from PATH: put this interpreter's own scripts first, so the test does
     # not depend on whether the shell that started pytest had the virtualenv activated.
     bin_dir = str(Path(sys.executable).parent)
     env = {**os.environ, "PATH": bin_dir + os.pathsep + os.environ.get("PATH", "")}
@@ -88,8 +88,8 @@ def test_fail_on_medium_blocks_a_medium_severity_finding(repo: Path) -> None:
     assert r.exit_code == 1
 
 
-def test_bulwarkignore_suppresses_a_matched_finding(repo: Path) -> None:
-    (repo / ".bulwarkignore").write_text("vendor/\n")
+def test_sekurovaignore_suppresses_a_matched_finding(repo: Path) -> None:
+    (repo / ".sekurovaignore").write_text("vendor/\n")
     (repo / "vendor").mkdir()
     (repo / "vendor" / "lib.py").write_text("aws_key = 'AKIAABCDEFGHIJKLMNOP'\n")
     _git(repo, "add", "-A")
@@ -137,7 +137,7 @@ def test_install_on_a_non_git_directory_fails(tmp_path: Path) -> None:
     assert r.exit_code == 1
 
 
-def test_uninstall_removes_a_bulwark_installed_hook(repo: Path) -> None:
+def test_uninstall_removes_a_sekurova_installed_hook(repo: Path) -> None:
     runner.invoke(app, ["precommit", "install", "--repo", str(repo)])
     r = runner.invoke(app, ["precommit", "uninstall", "--repo", str(repo)])
     assert r.exit_code == 0
