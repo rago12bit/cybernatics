@@ -10,7 +10,7 @@ duplicates merged and the evidence kept.**
 [Documentation](https://rago12bit.github.io/cybernatics/) ·
 [Quickstart](docs/quickstart.md) ·
 [API reference](docs/api.md) ·
-[Release 3.1.0](docs/release-notes-v3.1.0.md) ·
+[Release 3.2.0](docs/release-notes-v3.2.0.md) ·
 [Changelog](CHANGELOG.md)
 
 ---
@@ -118,9 +118,11 @@ Temporal. Every design decision is written down as an [ADR](docs/adr/).
 - **Untrusted input stays sandboxed.** Scanner output and uploaded reports are parsed in a locked-down
   container; XML entity tricks and oversized or truncated files are refused. The parsers are fuzzed
   nightly.
-- **Requests and outbound calls are bounded.** Every request body has a size limit applied before
-  sign-in is checked. Addresses a person supplies (Git URLs, webhooks, connectors, a site's ownership
-  check) are fetched over https from public addresses only.
+- **Requests and outbound calls are bounded.** Each token or session may make 600 requests a minute,
+  an address that keeps sending bad credentials is stopped, and every request body has a size limit
+  applied before sign-in is checked ([rate limits](docs/identity.md#rate-limits)). Addresses a
+  person supplies (Git URLs, webhooks, connectors, a site's ownership check) are fetched over https
+  from public addresses only.
 - **The supply chain is pinned.** Every image is built here or pinned by digest; scanners are built
   from signature-checked releases or from Go source checked against Go's checksum database; plugins
   run only the image whose Sigstore signature was verified; GitHub Actions are pinned by SHA.
@@ -128,9 +130,11 @@ Temporal. Every design decision is written down as an [ADR](docs/adr/).
   crypto-shredded; integration credentials are encrypted when `BULWARK_SECRETS_KEY` is set; the
   services connect to Postgres with client certificates.
 
-> **Before you put it on the internet:** the API does not limit request rates itself, so put a reverse
-> proxy that does in front of it. Keep `BULWARK_API_TOKEN`, which can do everything, for automation
-> you control, and give people accounts or scoped tokens.
+> **Before you put it on the internet:** serve it over https through a reverse proxy, and set
+> `FORWARDED_ALLOW_IPS` to that proxy's address so the rate limits count each client and not the proxy.
+> The limits are not applied while Redis is down. Keep `BULWARK_API_TOKEN`, which can do everything, for
+> automation you control, and give people accounts or scoped tokens. Read the
+> [known limits](SECURITY.md#known-limits-please-read-before-deploying) first.
 
 More: the [threat model](docs/THREAT-MODEL.md) (including what is still open), the
 [OWASP ASVS Level 2 self-assessment](docs/ASVS-SELF-ASSESSMENT.md), and [SECURITY.md](SECURITY.md)
@@ -165,12 +169,10 @@ that don't flatter the project, is [docs/evaluation-v3.md](docs/evaluation-v3.md
 
 ## Status
 
-Version **3.1.0**. Every planned feature is built and tested, and CI runs it against real scanners,
-Postgres, ZAP, Nuclei, Sigstore and Keycloak. The GitHub App and the commercial identity providers
-(Google, Entra ID, Okta) have only been tested against stand-ins.
-
-`main` is ahead of 3.1.0 with the fixes from a November 2026 code audit, listed under *Unreleased*
-in the [changelog](CHANGELOG.md).
+Version **3.2.0** ([what changed](docs/release-notes-v3.2.0.md)). Every planned feature is built and
+tested, and CI runs it against real scanners, Postgres, ZAP, Nuclei, Sigstore and Keycloak. The
+GitHub App and the commercial identity providers (Google, Entra ID, Okta) have only been tested
+against stand-ins.
 
 ## Repository
 
