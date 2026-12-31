@@ -166,6 +166,11 @@ runs:
           if git worktree add --quiet --detach "$RUNNER_TEMP/base" "$BASE_SHA" \
              && sekurova scan "$RUNNER_TEMP/base/$SCAN_PATH" --tools "$TOOLS" --format json ${ignore_args[@]+"${ignore_args[@]}"} ${cache_args[@]+"${cache_args[@]}"} --output "$RUNNER_TEMP/base.json"; then
             echo "baseline scan done"
+            # Files the change renamed: their old findings are not new. 40% rather than Git's 50%,
+            # because a rename that also edits short files drops below that; the finding itself must
+            # still match. Without this list a moved file's findings all count as new.
+            git -C "$SCAN_PATH" diff --relative --name-status --diff-filter=R -M40% -z "$BASE_SHA" HEAD \
+              > "$RUNNER_TEMP/renames" || rm -f "$RUNNER_TEMP/renames"
           else
             echo "::warning::Could not scan the base commit; reporting all findings instead of only new ones."
             rm -f "$RUNNER_TEMP/base.json"
@@ -197,6 +202,7 @@ runs:
               --sarif-out "$RUNNER_TEMP/sekurova.sarif" --comment-out "$RUNNER_TEMP/comment.md"
               --summary-out "$GITHUB_STEP_SUMMARY" --github-output "$GITHUB_OUTPUT")
         [ -f "$RUNNER_TEMP/base.json" ] && args+=(--base "$RUNNER_TEMP/base.json")
+        [ -f "$RUNNER_TEMP/renames" ] && args+=(--renames "$RUNNER_TEMP/renames")
         [ -n "$POLICY_FILE" ] && args+=(--policy "$GITHUB_WORKSPACE/$POLICY_FILE")
         # SBOM_FILE (plan §20.5) is only set when `sbom: true` -- it joins each finding's real
         # package license onto it, so a --policy checking issue.license works with no extra input.

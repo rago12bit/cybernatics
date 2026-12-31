@@ -158,6 +158,11 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   ones, or a digest other than the one the manifest names, stop the plugin from running.
 
 ### Fixed
+- **Renaming a file no longer makes its old findings new.** A finding's identity includes its file's
+  path, so a pull request that moved a file was failed for everything already in it. The Action now asks
+  Git which files were renamed, and a finding the base scan had at the old path counts as existing.
+  A different rule or different code in the moved file is still new, and so is a redacted secret, which
+  cannot be compared. `sekurova ci compare --renames` does the same outside the Action.
 - **Advisories with a GIT range are matched by their version ranges too.** An OSV entry that
   listed a GIT range was matched by its explicit list of versions alone, copying osv-scanner, so a
   version inside the entry's ECOSYSTEM range but missing from the list was reported as not

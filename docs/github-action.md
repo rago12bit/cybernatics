@@ -35,7 +35,7 @@ jobs:
 | `upload-sarif` | `true` | Needs `security-events: write`. |
 | `comment` | `true` | Needs `pull-requests: write`. |
 | `sbom` | `false` | Also write a CycloneDX 1.6 SBOM (output `sbom-file`); upload it with `actions/upload-artifact` if you want to keep it. |
-| `compare-base` | `true` | On pull requests, also scan the base commit so only new findings are reported and gated. |
+| `compare-base` | `true` | On pull requests, also scan the base commit so only new findings are reported and gated. A finding that was already there does not become new because its file was renamed. |
 | `github-token` | `github.token` | Used only for the comment. |
 | `python-version` | `3.12` | |
 

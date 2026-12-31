@@ -318,6 +318,13 @@ def ci_compare(
     base: Path | None = typer.Option(
         None, help="The same for the base branch (for new-findings-only)."
     ),
+    renames: Path | None = typer.Option(
+        None,
+        help=(
+            "`git diff --name-status --diff-filter=R -z` output, base to head. A finding the base "
+            "scan already had in a file's old place is then not new in its new one."
+        ),
+    ),
     fail_on: str = typer.Option("none", help="none, low, medium, high or critical."),
     label: str = typer.Option("repository", help="Name shown in reports."),
     sarif_out: Path | None = typer.Option(None, help="Write the head scan as SARIF 2.1.0."),
@@ -343,7 +350,14 @@ def ci_compare(
     ),
 ) -> None:
     """Exit 0 if the change passes the threshold and policy, 1 if it does not, 2 on unusable input."""
-    from core.ci import breaches, compare, load_scan, markdown_comment, report_data
+    from core.ci import (
+        breaches,
+        compare,
+        load_renames,
+        load_scan,
+        markdown_comment,
+        report_data,
+    )
     from core.export import render
     from core.policy import evaluate_gate
     from core.sbom import SbomError, summarize
@@ -351,7 +365,7 @@ def ci_compare(
     try:
         head_scan = load_scan(head)
         base_scan = load_scan(base) if base and base.exists() else None
-        cmp = compare(head_scan, base_scan)
+        cmp = compare(head_scan, base_scan, load_renames(renames) if renames else None)
         bad = breaches(cmp.gate_set(), fail_on)
     except (ValueError, OSError) as exc:
         typer.echo(f"error: {exc}", err=True)

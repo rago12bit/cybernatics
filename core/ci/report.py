@@ -73,8 +73,10 @@ def markdown_comment(
         tail = " introduced by this change" if cmp.baseline_available else ""
         lines.append(f"**{n} {noun}{tail}** ({_counts(shown)})")
     if cmp.baseline_available:
+        moved = f" ({cmp.moved} of them in renamed files)" if cmp.moved else ""
         lines.append(
-            f"{cmp.existing} existing finding(s) were already present and {cmp.fixed} were fixed."
+            f"{cmp.existing} existing finding(s) were already present{moved} "
+            f"and {cmp.fixed} were fixed."
         )
     elif cmp.baseline_incomplete:
         lines.append(

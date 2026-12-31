@@ -155,6 +155,16 @@ def test_pull_requests_take_ignore_rules_from_the_base_commit_not_the_change() -
     assert scan.index("--ignore-file") < scan.index("sekurova scan")  # set up before the first scan
 
 
+def test_a_moved_files_old_findings_are_matched_through_gits_own_rename_list() -> None:
+    scan = next(s for s in STEPS if s.get("id") == "scan")["run"]
+    compare = next(s for s in STEPS if s.get("id") == "compare")["run"]
+    assert '--diff-filter=R -M40% -z "$BASE_SHA" HEAD' in scan
+    # Only next to a baseline, and a failed diff leaves no half-written list behind.
+    assert scan.index("baseline scan done") < scan.index("--diff-filter=R")
+    assert '|| rm -f "$RUNNER_TEMP/renames"' in scan
+    assert '[ -f "$RUNNER_TEMP/renames" ] && args+=(--renames' in compare
+
+
 def test_the_self_scan_workflow_uses_this_action_and_gates_only_pull_requests() -> None:
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "sekurova.yml").read_text())
     trigger = wf.get("on") or wf[True]  # PyYAML parses a bare `on` key as boolean True
