@@ -33,7 +33,7 @@ def test_the_vm_has_the_kernel_two_disks_and_no_network(tmp_path: Path) -> None:
     doc = fc.vm_config(cfg, tmp_path / "r.ext4", tmp_path / "w.ext4", vcpus=2, mem_mib=1024)
     assert doc["network-interfaces"] == []
     boot = doc["boot-source"]
-    assert isinstance(boot, dict) and "init=/bulwark-init" in boot["boot_args"]
+    assert isinstance(boot, dict) and "init=/sekurova-init" in boot["boot_args"]
     assert "root=/dev/vda" in boot["boot_args"] and "reboot=k" in boot["boot_args"]
     drives = doc["drives"]
     assert isinstance(drives, list)
@@ -44,10 +44,10 @@ def test_the_vm_has_the_kernel_two_disks_and_no_network(tmp_path: Path) -> None:
 
 def test_the_result_is_the_last_marker_init_printed() -> None:
     # The test suite printed a marker of its own; init's comes after, once everything else is dead.
-    console = "boot...\nBULWARK-EXIT 0\nFAILED test_x\nBULWARK-EXIT 1\n[ reboot ]\n"
+    console = "boot...\nSEKUROVA-EXIT 0\nFAILED test_x\nSEKUROVA-EXIT 1\n[ reboot ]\n"
     assert fc.exit_code(console) == 1
     assert fc.exit_code("Kernel panic - not syncing: VFS: Unable to mount root fs\n") is None
-    assert fc.exit_code("say BULWARK-EXIT 0 inline\n") is None  # only a whole line counts
+    assert fc.exit_code("say SEKUROVA-EXIT 0 inline\n") is None  # only a whole line counts
 
 
 def test_init_is_valid_sh_and_ends_the_vm_with_a_reboot() -> None:
@@ -56,14 +56,14 @@ def test_init_is_valid_sh_and_ends_the_vm_with_a_reboot() -> None:
     lines = fc.INIT_SCRIPT.splitlines()
     assert lines[0] == "#!/bin/sh"
     # Everything else killed before the marker; reboot (not power-off: Firecracker x86 can't).
-    assert lines.index("kill -9 -1 2>/dev/null") < lines.index('echo "BULWARK-EXIT $code"')
+    assert lines.index("kill -9 -1 2>/dev/null") < lines.index('echo "SEKUROVA-EXIT $code"')
     assert lines[-1] == "echo b > /proc/sysrq-trigger"
 
 
 def test_the_host_check_names_what_is_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("BULWARK_FIRECRACKER_KERNEL", raising=False)
+    monkeypatch.delenv("SEKUROVA_FIRECRACKER_KERNEL", raising=False)
     kernel = tmp_path / "vmlinux"
     with pytest.raises(fc.FirecrackerError, match="no KVM"):
         fc.check_host(fc.FirecrackerConfig(kernel=kernel, kvm=tmp_path / "kvm"))
@@ -71,7 +71,7 @@ def test_the_host_check_names_what_is_missing(
     kvm.write_text("")
     with pytest.raises(fc.FirecrackerError, match="not installed"):
         fc.check_host(fc.FirecrackerConfig(kernel=kernel, kvm=kvm, firecracker="no-such-fc"))
-    with pytest.raises(fc.FirecrackerError, match="BULWARK_FIRECRACKER_KERNEL"):
+    with pytest.raises(fc.FirecrackerError, match="SEKUROVA_FIRECRACKER_KERNEL"):
         fc.FirecrackerConfig.from_env()
 
 
@@ -152,7 +152,7 @@ def _run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fake: _Fake) -> fc.Mic
 def test_a_run_builds_both_disks_boots_without_the_api_and_cleans_up(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    fake = _Fake("...\nBULWARK-EXIT 0\n")
+    fake = _Fake("...\nSEKUROVA-EXIT 0\n")
     result = _run(monkeypatch, tmp_path, fake)
     assert (result.exit_code, result.timed_out) == (0, False)
     tools = [c[0] if c[0] != "docker" else " ".join(c[:2]) for c in fake.calls]
@@ -177,10 +177,10 @@ def test_the_fix_agent_uses_a_microvm_only_when_asked_and_never_falls_back(
 
     def fake_vm(cfg: Any, checkout: Path, image: str, command: str, **kw: Any) -> Any:
         seen.update(kw, image=image, command=command)
-        return fc.MicroVMResult(1, "E   assert 1 == 2\nBULWARK-EXIT 1\n")
+        return fc.MicroVMResult(1, "E   assert 1 == 2\nSEKUROVA-EXIT 1\n")
 
-    monkeypatch.setenv("BULWARK_TEST_SANDBOX", "firecracker")
-    monkeypatch.setenv("BULWARK_FIRECRACKER_KERNEL", str(tmp_path / "vmlinux"))
+    monkeypatch.setenv("SEKUROVA_TEST_SANDBOX", "firecracker")
+    monkeypatch.setenv("SEKUROVA_FIRECRACKER_KERNEL", str(tmp_path / "vmlinux"))
     monkeypatch.setattr(fc, "run_in_microvm", fake_vm)
     step = sandbox.run_tests(tmp_path, spec)
     assert not step.passed and step.detail.startswith("exit code 1:")

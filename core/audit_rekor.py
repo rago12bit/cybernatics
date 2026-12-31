@@ -6,7 +6,7 @@ signs SBOM/scan artifacts completely offline (`--network=none`, `--tlog-upload=f
 a scan artifact's signature only needs to prove *who* signed it, and the sandboxed runner's
 no-network invariant matters more there than a timestamp does. A checkpoint's entire purpose is the
 opposite: being independently, publicly, verifiably timestamped, so that truncating or rewriting the
-local chain *before* a checkpoint becomes detectable against a log neither Bulwark nor an attacker
+local chain *before* a checkpoint becomes detectable against a log neither Sekurova nor an attacker
 controls. That needs a real network call to Rekor, so it gets its own narrowly-scoped container
 invocation rather than loosening the shared one's guarantee for every other caller.
 
@@ -32,7 +32,7 @@ from core.config import scratch_dir
 
 
 def _workdir() -> Path:
-    d = Path(tempfile.mkdtemp(prefix="bulwark-rekor-", dir=scratch_dir()))
+    d = Path(tempfile.mkdtemp(prefix="sekurova-rekor-", dir=scratch_dir()))
     d.chmod(0o755)
     return d
 
@@ -67,7 +67,7 @@ def _run_networked(args: list[str], key: Path, work: Path, key_name: str = "cosi
         raise AttestError(f"cosign failed: {str(reason)[:300]}")
 
 
-REKOR_URL_ENV = "BULWARK_REKOR_URL"
+REKOR_URL_ENV = "SEKUROVA_REKOR_URL"
 
 
 def sign_checkpoint(
@@ -102,7 +102,7 @@ def _extract_log_index(bundle_text: str) -> int | None:
     (`"1234"`) and an index of 0 is left out altogether -- read both as cosign 3 writes them
     (found in Week 69 against a local Rekor: the integer-only reading recorded no index for any
     checkpoint). Any other shape returns `None` rather than raising: the checkpoint's signature
-    is still valid, and `bulwark audit verify` reports a missing index as unverified-in-Rekor."""
+    is still valid, and `sekurova audit verify` reports a missing index as unverified-in-Rekor."""
     try:
         bundle = json.loads(bundle_text)
         entries = bundle.get("verificationMaterial", {}).get("tlogEntries", [])

@@ -26,31 +26,31 @@ REGISTRY = CollectorRegistry(auto_describe=True)
 SCAN_BUCKETS = (5, 15, 30, 60, 120, 300, 600, 1200, 1800)
 TOOL_BUCKETS = (1, 5, 15, 30, 60, 120, 300, 600, 900)
 
-SCANS = Counter("bulwark_scans_total", "Finished scans.", ["status"], registry=REGISTRY)
+SCANS = Counter("sekurova_scans_total", "Finished scans.", ["status"], registry=REGISTRY)
 SCAN_SECONDS = Histogram(
-    "bulwark_scan_duration_seconds",
+    "sekurova_scan_duration_seconds",
     "Wall-clock time of a whole scan job.",
     buckets=SCAN_BUCKETS,
     registry=REGISTRY,
 )
 SCANS_RUNNING = Gauge(
-    "bulwark_scans_in_progress", "Scans being processed right now.", registry=REGISTRY
+    "sekurova_scans_in_progress", "Scans being processed right now.", registry=REGISTRY
 )
 TOOL_RUNS = Counter(
-    "bulwark_tool_runs_total",
+    "sekurova_tool_runs_total",
     "Scanner runs by outcome (ok, error, timeout, skipped).",
     ["tool", "status"],
     registry=REGISTRY,
 )
 TOOL_SECONDS = Histogram(
-    "bulwark_tool_duration_seconds",
+    "sekurova_tool_duration_seconds",
     "Wall-clock time of one scanner run.",
     ["tool"],
     buckets=TOOL_BUCKETS,
     registry=REGISTRY,
 )
 FINDINGS = Counter(
-    "bulwark_findings_total",
+    "sekurova_findings_total",
     "Unique findings produced, by normalized severity.",
     ["severity"],
     registry=REGISTRY,
@@ -98,7 +98,7 @@ class QueueDepth:
         self.redis_url, self.queue = redis_url, queue
 
     def collect(self) -> Any:
-        g = GaugeMetricFamily("bulwark_queue_depth", "Scan jobs waiting for a worker.")
+        g = GaugeMetricFamily("sekurova_queue_depth", "Scan jobs waiting for a worker.")
         try:
             import redis
 
@@ -135,7 +135,7 @@ class CostSummary:
 
     def collect(self) -> Any:
         g = GaugeMetricFamily(
-            "bulwark_estimated_cost_usd",
+            "sekurova_estimated_cost_usd",
             "Estimated cost over the last 24h for the default org, by component.",
             labels=["component"],
         )
@@ -181,8 +181,8 @@ def init_series() -> None:
 
 
 def start_metrics_server(port: int | None = None, redis_url: str | None = None) -> int | None:
-    """Serve /metrics (BULWARK_METRICS_PORT, 0 disables; BULWARK_METRICS_ADDR, default loopback)."""
-    raw = os.environ.get("BULWARK_METRICS_PORT", "9101") if port is None else str(port)
+    """Serve /metrics (SEKUROVA_METRICS_PORT, 0 disables; SEKUROVA_METRICS_ADDR, default loopback)."""
+    raw = os.environ.get("SEKUROVA_METRICS_PORT", "9101") if port is None else str(port)
     if not raw or raw == "0":
         return None
     p = int(raw)
@@ -197,7 +197,7 @@ def start_metrics_server(port: int | None = None, redis_url: str | None = None) 
         log.warning("cost summary metric not registered (no database available)")
     try:
         start_http_server(
-            p, addr=os.environ.get("BULWARK_METRICS_ADDR", "127.0.0.1"), registry=REGISTRY
+            p, addr=os.environ.get("SEKUROVA_METRICS_ADDR", "127.0.0.1"), registry=REGISTRY
         )
     except OSError:
         log.warning("metrics port %d is unavailable; metrics are not served", p)

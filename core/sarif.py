@@ -68,7 +68,7 @@ def result_to_finding(
     (`core.imports.parsers.sarif`) both go through it, so they cannot drift apart.
 
     `severity_tool` selects the severity-matrix row when it differs from `tool` (an uploaded report
-    from a tool Bulwark has no row for); `use_security_severity` prefers the numeric
+    from a tool Sekurova has no row for); `use_security_severity` prefers the numeric
     `security-severity` rule property (GitHub's convention, used by CodeQL and Trivy) over the
     coarse SARIF level. Both are off for native scans, whose output is unchanged."""
     try:

@@ -16,8 +16,8 @@ def _isolated_workdir(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Keep every test's scratch/upload files out of the real temp dir."""
-    monkeypatch.setenv("BULWARK_WORKDIR", str(tmp_path_factory.mktemp("work")))
-    monkeypatch.setenv("BULWARK_OFFLINE", "1")  # tests never touch the network for EPSS/KEV
+    monkeypatch.setenv("SEKUROVA_WORKDIR", str(tmp_path_factory.mktemp("work")))
+    monkeypatch.setenv("SEKUROVA_OFFLINE", "1")  # tests never touch the network for EPSS/KEV
 
 
 @pytest.fixture

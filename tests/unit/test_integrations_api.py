@@ -97,8 +97,8 @@ def test_two_orgs_have_independent_integration_settings(
     sessions: sessionmaker[Session], tmp_path: Any
 ) -> None:
     client = _client(sessions, tmp_path)
-    hdr_a = {**AUTH, "X-Bulwark-Org": "org-a"}
-    hdr_b = {**AUTH, "X-Bulwark-Org": "org-b"}
+    hdr_a = {**AUTH, "X-Sekurova-Org": "org-a"}
+    hdr_b = {**AUTH, "X-Sekurova-Org": "org-b"}
     client.put(
         "/settings/integrations", headers=hdr_a,
         json={"slack_webhook_url": "https://hooks.slack.com/x"},

@@ -57,7 +57,7 @@ split a project's standing CI history across two competing "ci" engagements.
   A null `engagement_id` is a historical/edge-case state (a scan with no asset -- `create_scan`
   always resolves one in practice, but the column is nullable), never a leak.
 - Growing Engagement types later (e.g. a dedicated "import" type for a report that didn't come from
-  a Bulwark scan at all, per the plan's own C13 "manual findings as a first-class source") needs no
+  a Sekurova scan at all, per the plan's own C13 "manual findings as a first-class source") needs no
   schema change -- `engagement_type` is already a free-text column, not an enum constraint.
 
 ## What is NOT done

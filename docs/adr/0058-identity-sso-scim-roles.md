@@ -30,7 +30,7 @@ approvers); tokens from before accounts keep working as before.
 
 **Sessions.** A sign-in creates a session: an HttpOnly, SameSite=Lax, Secure cookie with a random
 secret, stored as its SHA-256; 12 hours at most, 2 hours idle. A change made with a session needs
-its CSRF token in `X-Bulwark-CSRF`, which only this site's pages can read (`/auth/session`, over
+its CSRF token in `X-Sekurova-CSRF`, which only this site's pages can read (`/auth/session`, over
 CORS with an explicit origin list and credentials). Signing out, turning someone off and SCIM
 deprovisioning end sessions at once. Evidence files are served with a sandboxing CSP, so a file that
 runs script on the API's host cannot use the cookie.
@@ -42,7 +42,7 @@ on this machine). The provider's own description is read when it is saved and mu
 configured.
 
 **SAML** is pysaml2 with xmlsec1: assertions must be signed, unsolicited responses are refused, and
-audience, destination and validity are pysaml2's checks. Bulwark never reads a SAML response itself.
+audience, destination and validity are pysaml2's checks. Sekurova never reads a SAML response itself.
 The attack tests assert *why* each forgery is refused, so a test cannot pass on an unrelated error.
 
 **Who signs in** is decided by the provider's stable subject (OIDC `sub`, SAML NameID), linked to the
@@ -80,7 +80,7 @@ whose privileges a session has.
   trust setting), but only Keycloak was signed in through here.
 - A person limited to some projects cannot make organization-wide changes, including bulk changes on
   the cross-project Issues list; on their own projects' pages they can.
-- The first admin is made with `bulwark users add --role admin`, or by the shared token.
+- The first admin is made with `sekurova users add --role admin`, or by the shared token.
 - The WebSocket for live scans authenticated with a pasted token only, so a signed-in browser was
   refused, and the scan page read the refusal as an expired session. Since 2026-10-23 it takes the
   session cookie (from a trusted origin only) and people's own tokens too, with `scans:read` on the

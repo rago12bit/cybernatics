@@ -18,8 +18,8 @@ RLS, creates a set of enabled rules through the real rules service. Then, for ea
 The real worker drains every ten seconds (`core.dispatch.drain` on a beat), which adds up to ten
 seconds of waiting to every event by design; this measures what the engine itself can keep up with.
 
-    BULWARK_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \\
-    BULWARK_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \\
+    SEKUROVA_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \\
+    SEKUROVA_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \\
     python scripts/bench-rules.py --rates 50,200,500,1000 --seconds 30 [--out results.json]
 
 Use a throwaway database: the rules write audit entries, which are append-only, so the organization
@@ -257,8 +257,8 @@ def main() -> None:
     ap.add_argument("--seconds", type=float, default=30)
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
-    owner = create_engine(os.environ["BULWARK_BENCH_OWNER_URL"])
-    app = sessionmaker(create_engine(os.environ["BULWARK_BENCH_APP_URL"]), expire_on_commit=False)
+    owner = create_engine(os.environ["SEKUROVA_BENCH_OWNER_URL"])
+    app = sessionmaker(create_engine(os.environ["SEKUROVA_BENCH_APP_URL"]), expire_on_commit=False)
     org = f"bench-r-{uuid.uuid4().hex[:8]}"
     result: dict[str, Any] = {"date": time.strftime("%Y-%m-%d"), "machine": platform.platform(),
                               "cpu": platform.processor() or platform.machine(),

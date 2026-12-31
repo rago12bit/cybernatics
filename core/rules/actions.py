@@ -29,7 +29,7 @@ from core.rules.catalog import DEFAULT_FIX_PER_DAY
 log = logging.getLogger(__name__)
 
 
-# Actions that only change Bulwark's own rows and commit only through their audit entry: a run of
+# Actions that only change Sekurova's own rows and commit only through their audit entry: a run of
 # rules with nothing else applies them all in one transaction (`repo.audit_in_one_commit`), each in
 # a savepoint so one failing still undoes only itself.
 IN_ONE_TRANSACTION = frozenset({"assign", "set_priority", "tag", "request_retest", "group"})

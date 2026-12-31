@@ -1,7 +1,7 @@
 """Week 64 under REAL Row-Level Security (migration 0036): an assessment's checklist results, an
 Issue's notes and targeted retests, and tags belong to one organization -- another org's session
 sees none of them, cannot read an engagement by id, and its tag filter matches nothing of the
-first org's. Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
+first org's. Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
 
 from __future__ import annotations
 

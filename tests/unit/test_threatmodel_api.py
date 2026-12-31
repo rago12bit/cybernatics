@@ -195,7 +195,7 @@ def test_a_failed_clone_returns_422_and_saves_nothing(
 
     def _private(source_ref: str, dest: Path, ref: str | None = None) -> Path:
         raise IngestError(
-            "Couldn't clone this repository. Bulwark can only scan public repositories"
+            "Couldn't clone this repository. Sekurova can only scan public repositories"
         )
 
     monkeypatch.setattr("core.attackpath.checkout.clone_repo", _private)
@@ -215,7 +215,7 @@ def test_a_crash_answers_json_500_that_the_browser_can_read(
     sessions: sessionmaker[Session], tmp_path: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """An unhandled error must still carry the CORS headers. Without them the browser cannot read
-    the response, and the web app said it "cannot reach the Bulwark API" when the API had answered.
+    the response, and the web app said it "cannot reach the Sekurova API" when the API had answered.
     """
 
     def _crash(*a: Any, **kw: Any) -> None:

@@ -194,12 +194,12 @@ def test_an_unreachable_counter_store_lets_requests_through_and_warns_once_a_min
     sessions: sessionmaker[Session], tmp_path: Any, clock: _Clock, caplog: pytest.LogCaptureFixture
 ) -> None:
     client = _client(sessions, tmp_path, per_minute=1, counters=_Broken())
-    with caplog.at_level(logging.WARNING, logger="bulwark.api.rate_limit"):
+    with caplog.at_level(logging.WARNING, logger="sekurova.api.rate_limit"):
         for _ in range(3):
             assert client.get("/scans", headers=AUTH).status_code == 200
         clock.t += 60
         client.get("/scans", headers=AUTH)
-    warnings = [r for r in caplog.records if r.name == "bulwark.api.rate_limit"]
+    warnings = [r for r in caplog.records if r.name == "sekurova.api.rate_limit"]
     assert len(warnings) == 2
 
 
@@ -209,14 +209,14 @@ def test_limits_of_zero_add_no_middleware(sessions: sessionmaker[Session], tmp_p
 
 
 def test_limits_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("BULWARK_RATE_LIMIT_PER_MINUTE", raising=False)
-    assert _count("BULWARK_RATE_LIMIT_PER_MINUTE", 600) == 600
-    monkeypatch.setenv("BULWARK_RATE_LIMIT_PER_MINUTE", "0")
-    assert _count("BULWARK_RATE_LIMIT_PER_MINUTE", 600) == 0
+    monkeypatch.delenv("SEKUROVA_RATE_LIMIT_PER_MINUTE", raising=False)
+    assert _count("SEKUROVA_RATE_LIMIT_PER_MINUTE", 600) == 600
+    monkeypatch.setenv("SEKUROVA_RATE_LIMIT_PER_MINUTE", "0")
+    assert _count("SEKUROVA_RATE_LIMIT_PER_MINUTE", 600) == 0
     for bad in ("-1", "lots", "1.5"):
-        monkeypatch.setenv("BULWARK_RATE_LIMIT_PER_MINUTE", bad)
+        monkeypatch.setenv("SEKUROVA_RATE_LIMIT_PER_MINUTE", bad)
         with pytest.raises(ValueError, match="whole number"):
-            _count("BULWARK_RATE_LIMIT_PER_MINUTE", 600)
+            _count("SEKUROVA_RATE_LIMIT_PER_MINUTE", 600)
 
 
 def test_the_deployed_api_counts_in_redis(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -225,8 +225,8 @@ def test_the_deployed_api_counts_in_redis(monkeypatch: pytest.MonkeyPatch) -> No
     built: list[AppState] = []
     monkeypatch.setattr(main_module, "create_app", lambda st: built.append(st))
     monkeypatch.setattr(main_module, "get_session_factory", lambda: None, raising=False)
-    monkeypatch.setenv("BULWARK_API_TOKEN", TOKEN)
-    monkeypatch.setenv("BULWARK_REDIS_URL", "redis://example.invalid:6379/0")
+    monkeypatch.setenv("SEKUROVA_API_TOKEN", TOKEN)
+    monkeypatch.setenv("SEKUROVA_REDIS_URL", "redis://example.invalid:6379/0")
     try:
         main_module.build_default_app()
     except Exception as exc:  # noqa: BLE001 - only what reached create_app matters

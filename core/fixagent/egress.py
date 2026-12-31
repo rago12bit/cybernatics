@@ -5,7 +5,7 @@ Applied via a sidecar container joined to the target's own network namespace (`d
 caller-supplied and arbitrary (`python:3.12-slim`, `node:20-slim`, ...), so nothing guarantees the
 target image has `nft` installed, and installing it at runtime would need network access before any
 restriction is in place -- a chicken-and-egg problem for the very thing being restricted. A sidecar
-with nftables pre-baked (docker/egress-sidecar, built as `bulwark/egress-sidecar:1` the same way the
+with nftables pre-baked (docker/egress-sidecar, built as `sekurova/egress-sidecar:1` the same way the
 scanner images are, see .github/workflows/ci.yml and docker-compose.yml) sidesteps this: nftables
 rules are a property of the network namespace, not of any one container's filesystem, so a rule the
 sidecar loads applies to the target regardless of what's inside it. Verified live end-to-end against
@@ -30,7 +30,7 @@ from collections.abc import Sequence
 
 from core.sandbox.docker_runtime import pull_policy
 
-EGRESS_SIDECAR_IMAGE = "bulwark/egress-sidecar:1"
+EGRESS_SIDECAR_IMAGE = "sekurova/egress-sidecar:1"
 
 # Every major cloud's metadata service lives in link-local space (169.254.169.254) -- the same SSRF
 # target core.attackpath.rules.ssrf_reachable_from_entrypoint flags -- and test code run by the
@@ -54,7 +54,7 @@ def build_egress_nft_ruleset(denied_cidrs: Sequence[str] = DEFAULT_DENIED_CIDRS)
     ordering and the IPv6 drop are load-bearing, not arbitrary."""
     denylist = ", ".join(denied_cidrs)
     return (
-        "table inet bulwark_egress {\n"
+        "table inet sekurova_egress {\n"
         "  chain output {\n"
         "    type filter hook output priority 0; policy drop;\n"
         '    oif "lo" accept\n'
@@ -88,7 +88,7 @@ def apply_egress_policy(
         "-i",
         f"--network=container:{container_name}",
         "--cap-add=NET_ADMIN",
-        "--label=bulwark.managed=1",
+        "--label=sekurova.managed=1",
         *pull_policy(EGRESS_SIDECAR_IMAGE),
         EGRESS_SIDECAR_IMAGE,
         "-f",

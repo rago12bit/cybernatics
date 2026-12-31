@@ -88,13 +88,13 @@ def cmd_generate(a: argparse.Namespace) -> None:
         print(
             f"{len(items)} calls; about {chars // 4:,} input tokens in total (characters / 4; a rough estimate)."
         )
-        print("Output is capped at BULWARK_LLM_MAX_TOKENS per call (default 1500).")
+        print("Output is capped at SEKUROVA_LLM_MAX_TOKENS per call (default 1500).")
         return
     cfg = LLMConfig.from_env()
     client = make_client(cfg)
     if client is None:
         sys.exit(
-            "No model configured. Set BULWARK_LLM_ENABLED=1 and BULWARK_LLM_API_KEY (and `pip install 'bulwark-scan[llm]'`).\n"
+            "No model configured. Set SEKUROVA_LLM_ENABLED=1 and SEKUROVA_LLM_API_KEY (and `pip install 'sekurova-scan[llm]'`).\n"
             "Use --dry-run to see what would be sent without a key."
         )
     print(

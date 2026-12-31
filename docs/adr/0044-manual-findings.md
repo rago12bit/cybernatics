@@ -47,7 +47,7 @@ row id as associated data; without it they are stored unencrypted and say so -- 
 off" posture as scan artifacts. They are never rendered: the UI only offers a download, through a
 five-minute link signed (HMAC) for one attachment and one org, served as `application/octet-stream`
 with `Content-Disposition: attachment`, `nosniff`, `default-src 'none'; sandbox` and `no-store`. The
-link needs no cookie or bearer token, so `BULWARK_ATTACHMENTS_ORIGIN` can point downloads at a
+link needs no cookie or bearer token, so `SEKUROVA_ATTACHMENTS_ORIGIN` can point downloads at a
 separate origin that holds neither.
 
 ## Consequences
@@ -58,5 +58,5 @@ separate origin that holds neither.
   only an import or a person reported could not be opened at all -- it now shows the issue's most
   recent occurrence from any source.
 - Not done: editing a recorded finding (record a corrected one and revert the old), retests (§43.3,
-  Week 64), and per-org link secrets (the HMAC key is `BULWARK_LINK_SECRET`, else derived from the
+  Week 64), and per-org link secrets (the HMAC key is `SEKUROVA_LINK_SECRET`, else derived from the
   deployment's API token).

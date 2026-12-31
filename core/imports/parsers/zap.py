@@ -2,7 +2,7 @@
 
 Reads both report shapes ZAP writes: the XML report (`OWASPZAPReport`, including the "XML plus
 requests and responses" variant) and the JSON report (`-J`, what `zap-baseline.py` produces and
-what Bulwark's own DAST campaigns read). Both name the same fields, and both go through
+what Sekurova's own DAST campaigns read). Both name the same fields, and both go through
 `core.dast.mapping.zap_alert_findings`, the function a native scan uses -- one reading of an alert.
 
 Each `<alertitem>` is handled and released as it ends, so memory is bounded by the largest alert,

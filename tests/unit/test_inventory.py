@@ -1,5 +1,5 @@
 """The component inventory (plan §46.1): every package of every SBOM, by library and version, per
-project -- from Bulwark's own scans and from imported CycloneDX and SPDX files -- and the search
+project -- from Sekurova's own scans and from imported CycloneDX and SPDX files -- and the search
 that answers "where do we use this?"."""
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from tests.unit.test_api_ingest import (
 )
 from tests.unit.test_pipeline import executor_from, make_scan
 
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 LOG4J = "pkg:maven/org.apache.logging.log4j/log4j-core"
 
 

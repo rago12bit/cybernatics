@@ -1,6 +1,6 @@
 # Architecture
 
-![Bulwark architecture: a client submits a repository to the API; a worker runs five sandboxed scanners; results are normalized, merged, mapped to CWE/OWASP, redacted and stored](../architecture.svg)
+![Sekurova architecture: a client submits a repository to the API; a worker runs five sandboxed scanners; results are normalized, merged, mapped to CWE/OWASP, redacted and stored](../architecture.svg)
 
 A scan is six steps, in order:
 
@@ -47,4 +47,4 @@ the plugin allowlist and integration credentials alike.
 - [Taxonomy](../taxonomy.md) -- how a finding's CWE maps to an OWASP Top 10:2021 category.
 - [Reachability](../reachability.md) -- what "reachable" means for a dependency finding, and its
   limits.
-- [Writing a plugin](../plugins.md) -- adding a scanner outside this list, without forking Bulwark.
+- [Writing a plugin](../plugins.md) -- adding a scanner outside this list, without forking Sekurova.

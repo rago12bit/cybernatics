@@ -2,12 +2,12 @@
 hand-rolled code goes wrong: XML signature wrapping, comment injection in the NameID, unsigned
 assertions accepted"; ADR-0058).
 
-Bulwark is the service provider. It never parses or checks a SAML response itself: pysaml2 does,
+Sekurova is the service provider. It never parses or checks a SAML response itself: pysaml2 does,
 with xmlsec1 checking signatures, configured strictly --
 
 - **assertions must be signed** by the certificate the admin gave (`want_assertions_signed`); a
   signed response around an unsigned assertion is not enough;
-- **no unsolicited responses** (`allow_unsolicited` off): each must answer a request Bulwark sent,
+- **no unsolicited responses** (`allow_unsolicited` off): each must answer a request Sekurova sent,
   by its `InResponseTo`, and that request is used once (`login_attempts`, with `RelayState`);
 - **audience and destination** must be this service and its assertion consumer URL;
 - **time**: within a minute of clock skew of the assertion's conditions.

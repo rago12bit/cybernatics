@@ -1,6 +1,6 @@
 """Deduplication settings under REAL Row-Level Security (migration 0029, Week 58, ADR-0042): another
 org cannot read, enumerate or version a project's settings, nor write one into a project it does not
-own. Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
+own. Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from core.tenancy import set_session_org
 
 
 def _url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _ready() -> bool:
@@ -32,7 +32,7 @@ def _ready() -> bool:
         return False
 
 
-pytestmark = pytest.mark.skipif(not _ready(), reason="BULWARK_RLS_TEST_DATABASE_URL not reachable")
+pytestmark = pytest.mark.skipif(not _ready(), reason="SEKUROVA_RLS_TEST_DATABASE_URL not reachable")
 
 
 @pytest.fixture

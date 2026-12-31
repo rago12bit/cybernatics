@@ -4,8 +4,8 @@ import { SitePage, SiteSection } from "@/components/site/SitePage";
 import { counts } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
-  title: "Migration guides · Bulwark",
-  description: "Moving findings from DefectDojo into Bulwark, and from Bulwark into DefectDojo: the steps, what carries over and what does not.",
+  title: "Migration guides · Sekurova",
+  description: "Moving findings from DefectDojo into Sekurova, and from Sekurova into DefectDojo: the steps, what carries over and what does not.",
 };
 
 // Both directions are the DefectDojo connectors (core/connectors/defectdojo.py), run against a real
@@ -16,24 +16,24 @@ export default function Migrate() {
   return (
     <SitePage
       eyebrow="Migration guides"
-      title="Moving between DefectDojo and Bulwark"
+      title="Moving between DefectDojo and Sekurova"
       lede="Both directions use a connector you set up once, so you can run the two side by side while you decide, and leave either way. Each was tested against a real DefectDojo 3.3.300."
       actions={
         <>
-          <a href="#from-defectdojo" className="btn sm">DefectDojo → Bulwark</a>
-          <a href="#to-defectdojo" className="btn sm">Bulwark → DefectDojo</a>
+          <a href="#from-defectdojo" className="btn sm">DefectDojo → Sekurova</a>
+          <a href="#to-defectdojo" className="btn sm">Sekurova → DefectDojo</a>
           <Link href="/compare" className="btn sm">Compare first</Link>
         </>
       }
     >
-      <SiteSection id="from-defectdojo" title="From DefectDojo to Bulwark">
+      <SiteSection id="from-defectdojo" title="From DefectDojo to Sekurova">
         <div className="site-body">
           <ol>
             <li>In DefectDojo, make an API v2 key for a user who can <b>read</b> the product, and nothing more.</li>
-            <li>In Bulwark, create the project the findings belong to.</li>
+            <li>In Sekurova, create the project the findings belong to.</li>
             <li>
               Open <b>Connectors</b>, add <b>DefectDojo (import from)</b>, and give it DefectDojo&apos;s address, the
-              product&apos;s numeric id and the key. Bulwark fetches the product first, so a wrong id fails at once with
+              product&apos;s numeric id and the key. Sekurova fetches the product first, so a wrong id fails at once with
               &ldquo;not found&rdquo;.
             </li>
             <li>
@@ -48,13 +48,13 @@ export default function Migrate() {
             <li>CWEs and CVEs (and other vulnerability ids), references, and the mitigation as the fix.</li>
             <li>
               Identity: DefectDojo&apos;s finding id becomes the rule id, so a finding stays the same Issue on every pull,
-              and one closed or marked a false positive in DefectDojo is closed in Bulwark on the next pull.
+              and one closed or marked a false positive in DefectDojo is closed in Sekurova on the next pull.
             </li>
           </ul>
           <h3>What does not</h3>
           <ul>
             <li>Inactive, false-positive, risk-accepted and duplicate findings: only active, non-duplicate ones are pulled.</li>
-            <li>Notes, history, risk acceptances and JIRA links. Set triage again in Bulwark.</li>
+            <li>Notes, history, risk acceptances and JIRA links. Set triage again in Sekurova.</li>
             <li>
               A web finding&apos;s URLs. DefectDojo keeps them as separate Endpoints, which are not fetched yet, so such a
               finding arrives with no route.
@@ -82,7 +82,7 @@ export default function Migrate() {
         </div>
       </SiteSection>
 
-      <SiteSection id="to-defectdojo" title="From Bulwark to DefectDojo">
+      <SiteSection id="to-defectdojo" title="From Sekurova to DefectDojo">
         <div className="site-body">
           <ol>
             <li>
@@ -90,20 +90,20 @@ export default function Migrate() {
               to.
             </li>
             <li>
-              In Bulwark, open <b>Connectors</b> on the project and add <b>DefectDojo (export to)</b> with DefectDojo&apos;s
-              address and the key, and either an existing engagement&apos;s id, or a product and engagement name for Bulwark
-              to create (with a product type, &ldquo;Bulwark&rdquo; unless you name another).
+              In Sekurova, open <b>Connectors</b> on the project and add <b>DefectDojo (export to)</b> with DefectDojo&apos;s
+              address and the key, and either an existing engagement&apos;s id, or a product and engagement name for Sekurova
+              to create (with a product type, &ldquo;Sekurova&rdquo; unless you name another).
             </li>
             <li>
-              Run it. The project&apos;s open Issues go to DefectDojo as a SARIF report: the first run creates a &ldquo;Bulwark
-              Scan (SARIF)&rdquo; Test, and every run after reimports into that Test, so DefectDojo closes what Bulwark no
+              Run it. The project&apos;s open Issues go to DefectDojo as a SARIF report: the first run creates a &ldquo;Sekurova
+              Scan (SARIF)&rdquo; Test, and every run after reimports into that Test, so DefectDojo closes what Sekurova no
               longer has open.
             </li>
           </ol>
           <h3>What carries over</h3>
           <ul>
             <li>Every open Issue as a SARIF result: rule, message, severity, file and line.</li>
-            <li>Fixes. An Issue fixed in Bulwark is closed in DefectDojo on the next export.</li>
+            <li>Fixes. An Issue fixed in Sekurova is closed in DefectDojo on the next export.</li>
           </ul>
           <h3>What does not</h3>
           <ul>
@@ -115,7 +115,7 @@ export default function Migrate() {
           <div className="callout">
             <span className="label">Or hand over a file</span>
             <p>
-              <code>bulwark scan ./repo --format sarif -o results.sarif</code> writes the same kind of report, which
+              <code>sekurova scan ./repo --format sarif -o results.sarif</code> writes the same kind of report, which
               DefectDojo&apos;s SARIF importer reads.
             </p>
           </div>

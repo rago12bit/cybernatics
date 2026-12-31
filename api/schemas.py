@@ -338,7 +338,7 @@ class RemediationView(BaseModel):
     impact: str
     fix_summary: str
     suggested_patch: str | None = Field(
-        description="A unified diff as TEXT. Bulwark never applies it."
+        description="A unified diff as TEXT. Sekurova never applies it."
     )
     confidence: str = Field(
         description="Confidence in the fix, not in whether the finding is real."

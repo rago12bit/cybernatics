@@ -1,15 +1,15 @@
 """Fast, native Python SAST for the pre-commit hook (Week 51 task 4, plan §23).
 
-`bulwark scan`'s own Python SAST is Bandit, run in Docker (core/adapters/bandit.py) -- far too slow
+`sekurova scan`'s own Python SAST is Bandit, run in Docker (core/adapters/bandit.py) -- far too slow
 to run on every commit. This module checks staged Python files in-process with the stdlib `ast`
 module: no subprocess, no container, and (because it only has to parse, not execute, the file)
 fast even on a large diff. It covers a short list of high-confidence, low-noise checks, each one a
 pattern Bandit itself flags, picked because they are almost never intentional. It is a deliberately
-narrow complement to `bulwark scan --tools bandit`, not a replacement for it: no taint analysis, no
+narrow complement to `sekurova scan --tools bandit`, not a replacement for it: no taint analysis, no
 cross-function reasoning, no CWE coverage beyond these eight checks.
 
 Only syntactically valid Python is checked -- a file that doesn't parse is skipped here (CI's own
-`bulwark scan` and the language's own tooling already catch a syntax error long before this hook
+`sekurova scan` and the language's own tooling already catch a syntax error long before this hook
 would matter).
 """
 

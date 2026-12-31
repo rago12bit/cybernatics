@@ -44,9 +44,9 @@ from pathlib import Path
 
 from core.config import scratch_dir
 
-INIT_PATH = "/bulwark-init"
-COMMAND_PATH = "/bulwark-command"
-EXIT_MARKER = "BULWARK-EXIT"
+INIT_PATH = "/sekurova-init"
+COMMAND_PATH = "/sekurova-command"
+EXIT_MARKER = "SEKUROVA-EXIT"
 BOOT_ARGS = f"console=ttyS0 reboot=k panic=1 pci=off root=/dev/vda rw init={INIT_PATH}"
 ROOTFS_HEADROOM_MIB = 512
 WORK_HEADROOM_MIB = 1024
@@ -89,13 +89,13 @@ class FirecrackerConfig:
 
     @staticmethod
     def from_env() -> FirecrackerConfig:
-        """`BULWARK_FIRECRACKER_KERNEL` (required) and `BULWARK_FIRECRACKER_BIN`."""
-        kernel = os.environ.get("BULWARK_FIRECRACKER_KERNEL", "")
+        """`SEKUROVA_FIRECRACKER_KERNEL` (required) and `SEKUROVA_FIRECRACKER_BIN`."""
+        kernel = os.environ.get("SEKUROVA_FIRECRACKER_KERNEL", "")
         if not kernel:
-            raise FirecrackerError("BULWARK_FIRECRACKER_KERNEL is not set (a guest vmlinux path)")
+            raise FirecrackerError("SEKUROVA_FIRECRACKER_KERNEL is not set (a guest vmlinux path)")
         return FirecrackerConfig(
             kernel=Path(kernel),
-            firecracker=os.environ.get("BULWARK_FIRECRACKER_BIN", "firecracker"),
+            firecracker=os.environ.get("SEKUROVA_FIRECRACKER_BIN", "firecracker"),
         )
 
 
@@ -251,7 +251,7 @@ def run_in_microvm(
     """Boots a microVM that runs `command` in a copy of `checkout`, and returns what it printed and
     the code it exited with. Raises FirecrackerError for an environment problem."""
     check_host(cfg)
-    with tempfile.TemporaryDirectory(prefix="bulwark-fc-", dir=scratch_dir()) as tmp:
+    with tempfile.TemporaryDirectory(prefix="sekurova-fc-", dir=scratch_dir()) as tmp:
         workdir = Path(tmp)
         rootfs, work = workdir / "rootfs.ext4", workdir / "work.ext4"
         build_rootfs(image, command, rootfs, workdir)

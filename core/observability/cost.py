@@ -11,7 +11,7 @@ Known, disclosed imprecision (see docs/v2-week50-verification.md for the full ac
 - `Scan.llm_tokens_used` is a combined input+output count (`core.llm.client.Completion.tokens` sums
   them before this project ever sees the split), so pricing below is one blended $/token figure per
   model, not real provider pricing's separate (and usually very different) input/output rates.
-- A token count carries no record of which model it was spent against if `BULWARK_LLM_MODEL` changes
+- A token count carries no record of which model it was spent against if `SEKUROVA_LLM_MODEL` changes
   mid-month; this always prices every token at whatever model is configured *now*.
 - `COMPUTE_USD_PER_SECOND` is a placeholder or an explicit override, not a real cloud bill -- see its
   own docstring.
@@ -21,10 +21,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-# $ per 1K tokens, blended (input+output averaged), for whichever model BULWARK_LLM_MODEL names.
+# $ per 1K tokens, blended (input+output averaged), for whichever model SEKUROVA_LLM_MODEL names.
 # Anthropic's own published pricing changes over time and varies by input vs. output -- these are
 # deliberately rounded, order-of-magnitude placeholders for a *relative* cost comparison across scans
-# and orgs, not a source of truth for billing. Override per deployment via `BULWARK_LLM_COST_PER_1K_TOKENS_USD`
+# and orgs, not a source of truth for billing. Override per deployment via `SEKUROVA_LLM_COST_PER_1K_TOKENS_USD`
 # (a single blended rate covering every model) when a more accurate figure for your actual provider
 # contract is available.
 MODEL_PRICING_USD_PER_1K_TOKENS: dict[str, float] = {
@@ -36,7 +36,7 @@ _DEFAULT_MODEL_PRICE = 0.006  # an unrecognized model falls back to the sonnet-t
 
 # $ per second of scanner wall-clock time. This is NOT derived from any real cloud bill -- it is a
 # placeholder (roughly a small-VM's per-second compute cost) explicitly meant to be overridden via
-# `BULWARK_COMPUTE_COST_PER_SECOND_USD` once a deployment knows its own real per-second compute cost
+# `SEKUROVA_COMPUTE_COST_PER_SECOND_USD` once a deployment knows its own real per-second compute cost
 # (reserved capacity, spot pricing, a Kubernetes node's amortized hourly rate divided by 3600 -- all
 # legitimate, all different, none of them knowable from inside this codebase).
 DEFAULT_COMPUTE_USD_PER_SECOND = 0.0003

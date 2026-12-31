@@ -35,7 +35,7 @@ class IngestParseAdapter(ToolAdapter):
 
     spec = ToolSpec(
         name="ingest-parser",
-        image="bulwark/ingest-parser:1",
+        image="sekurova/ingest-parser:1",
         categories=frozenset(),
         languages=frozenset(),
         timeout_seconds=300,
@@ -143,7 +143,7 @@ def _run(
     # The shared scratch directory, not the process's own /tmp: in the worker container the Docker
     # daemon is on the host, so the bind-mount source must be a path that exists on both (the same
     # reason `core.runner.run_tool` uses it for its own output directory).
-    with tempfile.TemporaryDirectory(prefix="bulwark-ingest-", dir=scratch_dir()) as tmp:
+    with tempfile.TemporaryDirectory(prefix="sekurova-ingest-", dir=scratch_dir()) as tmp:
         shutil.copyfile(path, Path(tmp) / INPUT_NAME)
         Path(tmp).chmod(0o755)
         (Path(tmp) / INPUT_NAME).chmod(0o644)  # the container runs as a different, non-root uid

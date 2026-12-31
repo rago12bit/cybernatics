@@ -1,6 +1,6 @@
 # ADR-008: Product name "Bulwark"; distribution name `bulwark-scan`
 
-Status: Proposed (2026-09-25); the owner may override
+Status: Superseded by [ADR-0060](0060-renamed-to-sekurova.md) (2026-12-31)
 
 ## Context
 The design doc says to check name availability in Week 1 and to secure the GitHub organisation and

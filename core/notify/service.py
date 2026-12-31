@@ -183,7 +183,7 @@ def _footer(link: str | None) -> str:
 def mail_base_url() -> str:
     import os
 
-    return os.environ.get("BULWARK_PUBLIC_URL", "").rstrip("/")
+    return os.environ.get("SEKUROVA_PUBLIC_URL", "").rstrip("/")
 
 
 def _send_now(cfg: mail.SmtpConfig | None, n: Notification, to: str) -> None:
@@ -191,7 +191,7 @@ def _send_now(cfg: mail.SmtpConfig | None, n: Notification, to: str) -> None:
         n.email_state = "skipped"
         return
     try:
-        mail.send(cfg, to, f"[Bulwark] {n.title}", f"{n.title}\n\n{n.body or ''}{_footer(n.link)}")
+        mail.send(cfg, to, f"[Sekurova] {n.title}", f"{n.title}\n\n{n.body or ''}{_footer(n.link)}")
         n.email_state, n.emailed_at = "sent", _now()
     except Exception:  # noqa: BLE001 - the inbox still has it; email is best effort
         log.warning("notification email failed", exc_info=True)
@@ -619,7 +619,7 @@ def run_digests(
                 mail.send(
                     cfg,
                     row.email,
-                    f"[Bulwark] Your daily digest: {len(items)} update"
+                    f"[Sekurova] Your daily digest: {len(items)} update"
                     f"{'s' if len(items) != 1 else ''}",
                     body,
                 )
@@ -633,7 +633,7 @@ def run_digests(
             continue
         if not _due(row, now):
             continue
-        text = "Bulwark daily digest\n\n" + digest_text(items, TEAM_KINDS)
+        text = "Sekurova daily digest\n\n" + digest_text(items, TEAM_KINDS)
         sender = team_sender or _send_team_digest
         if sender(s, org_id, text):
             for n in items:
@@ -657,7 +657,7 @@ def _send_team_digest(s: Session, org_id: str, text: str) -> bool:
     settings = repo.get_integration_settings(s, org_id)
     if settings is None:
         return False
-    sent = send_teams(s, org_id, text, "Bulwark daily digest")
+    sent = send_teams(s, org_id, text, "Sekurova daily digest")
     if settings.slack_webhook_url:
         try:
             slack.send(settings.slack_webhook_url, {"text": slack_escape(text)[:3900]})

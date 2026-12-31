@@ -1,7 +1,7 @@
 """Week 66 under REAL Row-Level Security (migration 0038): notifications, watchers, notification
 preferences, issue groups and ticket settings belong to one organization. Notifications are made
 from the outbox on Postgres; another org's session sees none of these rows, its inbox for the same
-person is empty, and its dispatcher finds nothing. Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres
+person is empty, and its dispatcher finds nothing. Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres
 at head, as `bulwark_worker`)."""
 
 from __future__ import annotations

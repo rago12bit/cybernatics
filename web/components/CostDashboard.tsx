@@ -35,7 +35,7 @@ export function CostDashboard() {
     <div>
       <p className="small muted ds-cost-intro">
         An estimate, not a bill: scanner compute time and LLM token usage, each priced with a
-        placeholder/overridable rate. A changed <code>BULWARK_LLM_MODEL</code> reprices every past
+        placeholder/overridable rate. A changed <code>SEKUROVA_LLM_MODEL</code> reprices every past
         token at today&rsquo;s rate -- this is for relative visibility across scans and projects,
         not for reconciling an invoice.
       </p>

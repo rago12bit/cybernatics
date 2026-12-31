@@ -3,14 +3,14 @@
 selection logic production uses.
 
 Backend choice comes from this provider's own `config:` block in promptfooconfig.yaml, not ambient
-`BULWARK_LLM_*` env vars: promptfoo's Python provider runs in a persistent worker process, and a var
+`SEKUROVA_LLM_*` env vars: promptfoo's Python provider runs in a persistent worker process, and a var
 exported in the invoking shell after that worker starts does not reliably reach it (confirmed while
 building this suite -- the obvious env-var-driven design silently saw nothing). A self-contained
 `config:` block is what makes a `promptfoo eval` run reproducible regardless of that.
 
-Requires `bulwark-scan` importable on this interpreter (`pip install -e .`, or point promptfoo at
+Requires `sekurova-scan` importable on this interpreter (`pip install -e .`, or point promptfoo at
 your venv with `pythonExecutable` / the `PROMPTFOO_PYTHON` env var) -- it calls straight into
-`core.llm`, not a subprocess or HTTP call to Bulwark itself.
+`core.llm`, not a subprocess or HTTP call to Sekurova itself.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def call_api(prompt: str, options: dict[str, Any], context: dict[str, Any]) -> d
         return {
             "error": (
                 "no model routed: for backend 'local' pull an Ollama model and set it in this "
-                "provider's config; for 'hosted' set config.api_key or export BULWARK_LLM_API_KEY"
+                "provider's config; for 'hosted' set config.api_key or export SEKUROVA_LLM_API_KEY"
             )
         }
     try:

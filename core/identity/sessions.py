@@ -21,8 +21,8 @@ from sqlalchemy.orm import Session
 
 from core.persistence.models import User, UserSession
 
-COOKIE = "bulwark_session"
-CSRF_HEADER = "X-Bulwark-CSRF"
+COOKIE = "sekurova_session"
+CSRF_HEADER = "X-Sekurova-CSRF"
 ABSOLUTE = timedelta(hours=12)
 IDLE = timedelta(hours=2)
 TOUCH_EVERY = timedelta(minutes=1)

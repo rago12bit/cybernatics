@@ -1,4 +1,4 @@
-"""`bulwark token` and `bulwark audit` (Week 29/30 backfill), against a real SQLite DB via the CLI's
+"""`sekurova token` and `sekurova audit` (Week 29/30 backfill), against a real SQLite DB via the CLI's
 own session factory -- the same isolation pattern `test_rag.py::test_kb_cli_load_stats_and_search`
 uses.
 """
@@ -38,7 +38,7 @@ def test_token_create_prints_the_raw_token_once_and_never_again(cli_db) -> None:
         app, ["token", "create", "--org-id", "org-a", "--name", "ci", "--scope", "scans:read"]
     )
     assert r.exit_code == 0
-    assert "bulwark_" in r.output
+    assert "sekurova_" in r.output
     assert "shown once" in r.output
 
 

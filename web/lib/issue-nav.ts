@@ -4,7 +4,7 @@
 // FindingsTable.tsx hit once; see docs/v2-week33-verification.md). sessionStorage, same per-tab-only
 // honesty as the API token itself: this is *the current page's* order, not a synced-across-devices
 // "last viewed" list.
-const KEY_PREFIX = "bulwark.issueNav.";
+const KEY_PREFIX = "sekurova.issueNav.";
 
 export function setIssueNavList(assetId: string, issueIds: string[]): void {
   try {

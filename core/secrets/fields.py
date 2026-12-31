@@ -5,11 +5,11 @@ URLs, the GitHub token, the Jira API token, the webhook secrets in `IntegrationS
 `enc:v1:<base64 of nonce || AES-256-GCM ciphertext>`. The associated data is the column's own label
 ("integration_settings.github_token"), so a ciphertext copied into another column does not decrypt.
 
-The key is one 32-byte value, hex-encoded, from `BULWARK_SECRETS_KEY` or OpenBao's KV store at
+The key is one 32-byte value, hex-encoded, from `SEKUROVA_SECRETS_KEY` or OpenBao's KV store at
 `bulwark/secrets-key` (`core.secrets.resolve.resolve_secret`, like every other server secret), and
 never stored in the database. Without a key, values are written in plain text as before, with a
 warning; with one, plain-text values already stored still read, and are encrypted the next time they
-are written (`bulwark secrets encrypt-stored` rewrites them all).
+are written (`sekurova secrets encrypt-stored` rewrites them all).
 
 A value that cannot be decrypted (no key, a different key, tampering) reads as None, with an error
 in the log: the integration is then off rather than pointed at something nobody can vouch for.
@@ -32,12 +32,12 @@ from core.secrets.resolve import resolve_secret
 log = logging.getLogger(__name__)
 
 PREFIX = "enc:v1:"
-ENV_VAR = "BULWARK_SECRETS_KEY"
+ENV_VAR = "SEKUROVA_SECRETS_KEY"
 KV_PATH = "bulwark/secrets-key"
 
 
 class SecretsKeyError(ValueError):
-    """BULWARK_SECRETS_KEY is set but is not 64 hex characters (32 bytes)."""
+    """SEKUROVA_SECRETS_KEY is set but is not 64 hex characters (32 bytes)."""
 
 
 @lru_cache(maxsize=1)

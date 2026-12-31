@@ -140,8 +140,8 @@ def test_result_cache_is_restored_before_scanning_and_saved_after_with_a_matchin
     restore = next(s for s in STEPS if s.get("uses", "").startswith("actions/cache/restore"))
     save = next(s for s in STEPS if s.get("uses", "").startswith("actions/cache/save"))
     scan = next(s for s in STEPS if s.get("id") == "scan")["run"]
-    assert restore["with"]["path"] == save["with"]["path"] == "~/.bulwark-result-cache"
-    assert "$HOME/.bulwark-result-cache" in scan and "--cache-dir" in scan
+    assert restore["with"]["path"] == save["with"]["path"] == "~/.sekurova-result-cache"
+    assert "$HOME/.sekurova-result-cache" in scan and "--cache-dir" in scan
     assert "inputs.cache" in restore["if"] and "inputs.cache" in save["if"]
     assert "always()" in save["if"]  # must still run (and thus save progress) after a failed step
     # restore happens strictly before the scan step that would use it; save strictly after
@@ -152,11 +152,21 @@ def test_result_cache_is_restored_before_scanning_and_saved_after_with_a_matchin
 def test_pull_requests_take_ignore_rules_from_the_base_commit_not_the_change() -> None:
     scan = next(s for s in STEPS if s.get("id") == "scan")["run"]
     assert 'git show "$BASE_SHA:' in scan and "--ignore-file" in scan
-    assert scan.index("--ignore-file") < scan.index("bulwark scan")  # set up before the first scan
+    assert scan.index("--ignore-file") < scan.index("sekurova scan")  # set up before the first scan
+
+
+def test_a_moved_files_old_findings_are_matched_through_gits_own_rename_list() -> None:
+    scan = next(s for s in STEPS if s.get("id") == "scan")["run"]
+    compare = next(s for s in STEPS if s.get("id") == "compare")["run"]
+    assert '--diff-filter=R -M40% -z "$BASE_SHA" HEAD' in scan
+    # Only next to a baseline, and a failed diff leaves no half-written list behind.
+    assert scan.index("baseline scan done") < scan.index("--diff-filter=R")
+    assert '|| rm -f "$RUNNER_TEMP/renames"' in scan
+    assert '[ -f "$RUNNER_TEMP/renames" ] && args+=(--renames' in compare
 
 
 def test_the_self_scan_workflow_uses_this_action_and_gates_only_pull_requests() -> None:
-    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "bulwark.yml").read_text())
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "sekurova.yml").read_text())
     trigger = wf.get("on") or wf[True]  # PyYAML parses a bare `on` key as boolean True
     assert "pull_request" in trigger and trigger["push"]["branches"] == ["main"]
     steps = wf["jobs"]["scan"]["steps"]

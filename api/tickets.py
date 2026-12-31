@@ -8,7 +8,7 @@
     PUT    /v2/issues/{id}/group              put the Issue in a group, or none
     GET    /v2/issues/{id}/ticket             its ticket (status, assignee, last synced) and group
     POST   /v2/issues/{id}/ticket             file it (its group's, if grouped), or update it
-    POST   /v2/issues/{id}/ticket/sync        read the ticket now, and push what Bulwark owns
+    POST   /v2/issues/{id}/ticket/sync        read the ticket now, and push what Sekurova owns
 
 Reading is `scans:read`; everything else `scans:write`. Every change is audit-logged.
 """

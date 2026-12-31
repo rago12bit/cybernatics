@@ -37,8 +37,8 @@ scan's stored ciphertext onto another scan's key and confirms decryption fails c
 ### Encryption is wired into the real production path, off by default
 
 `core.tasks.run_scan_task` builds its `ObjectStore` through `core.persistence.storage.
-build_object_store`, which returns a plain `S3Store` unless `BULWARK_OPENBAO_ADDR`/
-`BULWARK_OPENBAO_TOKEN` are both set -- the same "off means off, not a silent partial feature"
+build_object_store`, which returns a plain `S3Store` unless `SEKUROVA_OPENBAO_ADDR`/
+`SEKUROVA_OPENBAO_TOKEN` are both set -- the same "off means off, not a silent partial feature"
 posture the GitHub App integration and LLM gateway already use. A scan's data key is minted once
 (first `put`) and reused for every object that scan writes, looked up and unwrapped again on every
 subsequent read; this needed its own care about Postgres RLS (see `core.persistence.storage.

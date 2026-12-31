@@ -42,7 +42,7 @@ async def get_client() -> Client:
     safe to share across concurrent calls."""
     global _client
     if _client is None:
-        address = os.environ.get("BULWARK_TEMPORAL_ADDRESS", DEFAULT_ADDRESS)
+        address = os.environ.get("SEKUROVA_TEMPORAL_ADDRESS", DEFAULT_ADDRESS)
         _client = await Client.connect(address)
     return _client
 

@@ -22,8 +22,11 @@ from urllib.parse import urljoin, urlsplit
 
 from core.netsafety import Resolver, default_resolver, is_public_ip
 
-WELL_KNOWN_PATH = "/.well-known/bulwark-verification.txt"
-DNS_TXT_LABEL = "_bulwark-challenge"
+WELL_KNOWN_PATH = "/.well-known/sekurova-verification.txt"
+DNS_TXT_LABEL = "_sekurova-challenge"
+# What a target verified before the rename in 3.2.0 publishes; checked if the new one fails.
+LEGACY_WELL_KNOWN_PATH = "/.well-known/bulwark-verification.txt"
+LEGACY_DNS_TXT_LABEL = "_bulwark-challenge"
 
 METHODS = frozenset({"dns_txt", "well_known"})
 
@@ -52,7 +55,7 @@ def dns_record_name(domain: str) -> str:
 
 
 def dns_expected_value(token: str) -> str:
-    return f"bulwark-site-verification={token}"
+    return f"sekurova-site-verification={token}"
 
 
 def well_known_url(domain: str) -> str:
@@ -101,7 +104,7 @@ class FetchRefused(ValueError):
 
 class HttpxFetcher:
     """Real HTTPS fetches via httpx. TLS verification is never disabled: a target behind a cert
-    Bulwark doesn't trust failing verification is not a false negative to work around, it's exactly
+    Sekurova doesn't trust failing verification is not a false negative to work around, it's exactly
     the kind of thing ownership verification exists to catch.
 
     The address is given by whoever registers the target, so the fetch is guarded the way every
@@ -178,9 +181,7 @@ class HttpxFetcher:
         raise FetchRefused(f"more than {MAX_REDIRECTS} redirects")
 
 
-def check_dns_txt(domain: str, token: str, *, resolver: DnsResolver) -> VerificationOutcome:
-    name = dns_record_name(domain)
-    expected = dns_expected_value(token)
+def _dns_txt(name: str, expected: str, resolver: DnsResolver) -> VerificationOutcome:
     try:
         values = resolver.resolve_txt(name)
     except Exception as exc:
@@ -196,15 +197,41 @@ def check_dns_txt(domain: str, token: str, *, resolver: DnsResolver) -> Verifica
     return VerificationOutcome(ok=True)
 
 
-def check_well_known(domain: str, token: str, *, fetcher: HttpFetcher) -> VerificationOutcome:
-    url = well_known_url(domain)
+def check_dns_txt(domain: str, token: str, *, resolver: DnsResolver) -> VerificationOutcome:
+    found = _dns_txt(dns_record_name(domain), dns_expected_value(token), resolver)
+    if found.ok:
+        return found
+    legacy = f"bulwark-site-verification={token}"
+    old = _dns_txt(f"{LEGACY_DNS_TXT_LABEL}.{domain}", legacy, resolver)
+    return old if old.ok else found
+
+
+def _well_known(url: str, token: str, fetcher: HttpFetcher) -> VerificationOutcome:
     try:
         body = fetcher.get_text(url)
+    except FetchRefused:
+        raise
     except Exception as exc:
         return VerificationOutcome(ok=False, error=f"fetching {url} failed: {exc}")
     if body.strip() != token:
         return VerificationOutcome(ok=False, error=f"{url} did not contain the expected token")
     return VerificationOutcome(ok=True)
+
+
+def check_well_known(domain: str, token: str, *, fetcher: HttpFetcher) -> VerificationOutcome:
+    try:
+        found = _well_known(well_known_url(domain), token, fetcher)
+    except FetchRefused as exc:  # not an answer to ask the same host for again under another name
+        return VerificationOutcome(
+            ok=False, error=f"fetching {well_known_url(domain)} failed: {exc}"
+        )
+    if found.ok:
+        return found
+    try:
+        old = _well_known(f"https://{domain}{LEGACY_WELL_KNOWN_PATH}", token, fetcher)
+    except FetchRefused:
+        return found
+    return old if old.ok else found
 
 
 def verify(

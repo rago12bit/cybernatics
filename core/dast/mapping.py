@@ -1,9 +1,9 @@
 """One reading of what a DAST or network tool's record means (plan §22.4, §42.2).
 
-The campaign adapters (`core.dast.adapters`) read a tool's output while Bulwark runs it; the import
+The campaign adapters (`core.dast.adapters`) read a tool's output while Sekurova runs it; the import
 parsers (`core.imports.parsers`) read the same tools' reports when someone uploads them. Both call
 the functions here, for the same reason SARIF has `core.sarif`: a ZAP alert imported from a file and
-the same alert from a scan Bulwark ran must be the same Finding, or they become two Issues.
+the same alert from a scan Sekurova ran must be the same Finding, or they become two Issues.
 
 Imports only `core.models` and `core.scoring`, because the sandboxed parser image copies exactly
 those (docker/ingest-parser/Dockerfile).

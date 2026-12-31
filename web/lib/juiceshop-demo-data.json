@@ -5,7 +5,7 @@
   "commit": "1867b926c5f50e4e692dc9c8f61821413cebe0cd",
   "image": "bkimminich/juice-shop@sha256:123acb31ed8bb05ebb06934a29be83d4e11a46cae937b9ed2bf2bda29d98130a",
   "recorded_on": "2026-10-11",
-  "bulwark_version": "3.0.0",
+  "sekurova_version": "3.0.0",
   "made_by": "scripts/record-juiceshop.py"
  },
  "scan": {

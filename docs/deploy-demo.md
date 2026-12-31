@@ -14,7 +14,7 @@ Build with `NEXT_PUBLIC_DEMO_ONLY=1` (a build argument in `web/Dockerfile`):
 |---|---|---|
 | `/` home, `/sample` | yes | yes |
 | `/app`, `/scans/*` | scanning UI | redirect (307) to `/self-host` |
-| `/self-host` | n/a | how to run Bulwark locally, and why there is no hosted scanner |
+| `/self-host` | n/a | how to run Sekurova locally, and why there is no hosted scanner |
 | Header / hero buttons | "Open the app" | "Run it yourself" |
 | API reference link | the API's `/docs` | `/self-host` (no API exists) |
 | CSP `connect-src` | `'self'` + the API | `'self'` only |
@@ -31,8 +31,8 @@ health check; the browser page contacts only its own origin, with a clean consol
 contains `localhost:8000`. It has **not** been deployed to a real host from this repository.
 
 ```bash
-docker build -t bulwark/web:demo --build-arg NEXT_PUBLIC_DEMO_ONLY=1 --build-arg NEXT_PUBLIC_API_URL= web
-docker run --rm -p 127.0.0.1:3100:3000 bulwark/web:demo     # http://localhost:3100
+docker build -t sekurova/web:demo --build-arg NEXT_PUBLIC_DEMO_ONLY=1 --build-arg NEXT_PUBLIC_API_URL= web
+docker run --rm -p 127.0.0.1:3100:3000 sekurova/web:demo     # http://localhost:3100
 ```
 
 ## Fly.io
@@ -50,7 +50,7 @@ small recurring cost (Fly has no free tier for new accounts; check their current
 idle instead, set `auto_stop_machines = "stop"` and `min_machines_running = 0` and accept a few seconds on the
 first visit after idle. Fly terminates TLS and redirects http to https.
 
-**App name:** `app` in `fly.toml` must be unique across Fly. It is set to `bulwark-scan-demo`; if that is taken,
+**App name:** `app` in `fly.toml` must be unique across Fly. It is set to `sekurova-scan-demo`; if that is taken,
 `fly launch` says so and you pick another. I could not check availability from here (no `flyctl`, no account).
 
 **Footer links:** the site shows a "Source code" and a "Contact" link only if you set them. Both are already set in `web/fly.toml` under `[build.args]` (repository: github.com/rago12bit/cybernatics). To change them, edit
@@ -64,7 +64,7 @@ Any host that runs a Dockerfile works: point it at `web/`, set the build argumen
 `NEXT_PUBLIC_DEMO_ONLY=1` (build-time, not a runtime variable), expose port 3000. On a VPS:
 
 ```bash
-docker run -d --restart unless-stopped -p 127.0.0.1:3000:3000 bulwark/web:demo
+docker run -d --restart unless-stopped -p 127.0.0.1:3000:3000 sekurova/web:demo
 ```
 
 and put a TLS-terminating proxy (Caddy or nginx) in front. Do not publish port 3000 directly to the internet

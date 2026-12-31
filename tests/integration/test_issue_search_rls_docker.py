@@ -1,7 +1,7 @@
 """Week 73 under REAL Row-Level Security: the org-wide Issues search sees only its organization's
 Issues whatever the query or the cursor says; past the cap the count is still exact when it is
 quick, and a count that runs out of time is cut off without disturbing the rest of the request.
-Needs `BULWARK_RLS_TEST_DATABASE_URL`."""
+Needs `SEKUROVA_RLS_TEST_DATABASE_URL`."""
 
 from __future__ import annotations
 

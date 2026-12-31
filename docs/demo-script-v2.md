@@ -13,7 +13,7 @@ token on the clipboard, and a GitHub App or test repo ready if you show the veri
 | 0:50-1:10 | `/app`, open a project, click into Hypotheses or the Copilot panel | "An LLM layer sits on top now: a triage assistant that flags likely false positives, a hypotheses lane for authorization flaws pattern matching can't see, and a project-scoped copilot you can ask questions." |
 | 1:10-1:35 | The verified-fix agent: propose a patch, show it rerun the rule + scanners + tests | "The flagship feature: it doesn't just suggest a fix. It applies it, reruns the triggering rule, reruns every scanner, runs your own tests, and only then opens a real PR for a human to approve." |
 | 1:35-1:50 | Asset verification -> a DAST campaign view | "And now it isn't just static analysis -- authorized DAST, behind ownership verification and a scope-enforcing proxy, confirms some of this is exploitable at runtime, not just present in the code." |
-| 1:50-2:05 | `bulwark precommit install`, a terminal, a blocked commit | "Catch a secret before it's even committed -- native, no Docker, fast enough for every commit." |
+| 1:50-2:05 | `sekurova precommit install`, a terminal, a blocked commit | "Catch a secret before it's even committed -- native, no Docker, fast enough for every commit." |
 | 2:05-2:15 | `docs/` site homepage (`mkdocs serve`) | "And it's documented like a real project now, not just a README." |
 | 2:15-2:25 | Close on the GitHub repo / release page | "Open source, Apache-2.0. v2.0.0, and the evaluation numbers -- including what we don't claim yet -- are public too." |
 

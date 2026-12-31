@@ -142,7 +142,7 @@ def test_all_on_track_and_projects_without_a_portfolio(env: Env) -> None:
     )
     ids = [x["id"] for x in env.client.get("/v2/portfolio-overviews", headers=AUTH).json()]
     assert ids == ["none", unit]  # the one needing attention first
-    other = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+    other = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
     assert env.client.get(f"/v2/portfolio-overviews/{unit}", headers=other).status_code == 404
     theirs = env.client.get("/v2/portfolio-overviews", headers=other).json()
     assert [x["id"] for x in theirs] == ["none"]  # their own fixture project only

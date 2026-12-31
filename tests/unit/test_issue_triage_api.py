@@ -202,7 +202,7 @@ def test_bulk_triage_handles_partial_failure(env) -> None:  # type: ignore[no-un
 def test_triage_is_org_scoped(env) -> None:  # type: ignore[no-untyped-def]
     client, sessions, _ = env
     asset_id, issue_id = _seed(sessions)
-    org_b = {**AUTH, "X-Bulwark-Org": "org-b"}
+    org_b = {**AUTH, "X-Sekurova-Org": "org-b"}
     assert (
         client.post(
             f"/assets/{asset_id}/issues/{issue_id}/triage",

@@ -1,6 +1,6 @@
-"""The predicate of a Bulwark scan attestation: what was scanned, with what, and what came out.
+"""The predicate of a Sekurova scan attestation: what was scanned, with what, and what came out.
 
-The attestation says "this Bulwark, with these scanner images, produced these artifacts from this input".
+The attestation says "this Sekurova, with these scanner images, produced these artifacts from this input".
 It does not say the findings are correct or complete, and it holds counts, never the findings themselves.
 """
 
@@ -25,9 +25,9 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def bulwark_version() -> str:
+def sekurova_version() -> str:
     try:
-        return metadata.version("bulwark-scan")
+        return metadata.version("sekurova-scan")
     except metadata.PackageNotFoundError:
         return "unknown"
 
@@ -53,7 +53,7 @@ def build_predicate(
     now: datetime | None = None,
     resolve_image: Any = image_id,
 ) -> dict[str, Any]:
-    """`scan` is `bulwark scan --format json` output; `images` maps tool name to its image reference."""
+    """`scan` is `sekurova scan --format json` output; `images` maps tool name to its image reference."""
     findings = scan.get("findings", [])
     by_sev = {s: 0 for s in SEVERITIES}
     for f in findings:
@@ -73,7 +73,7 @@ def build_predicate(
                 entry["imageId"] = iid
         tools.append(entry)
     return {
-        "scanner": {"name": "bulwark", "version": bulwark_version()},
+        "scanner": {"name": "sekurova", "version": sekurova_version()},
         "source": {k: v for k, v in (source or {}).items() if v},
         "tools": tools,
         "result": {
@@ -88,7 +88,7 @@ def build_predicate(
         ],
         "generatedAt": (now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "limitations": (
-            "Attests that this Bulwark produced these artifacts from this input with these scanner images. "
+            "Attests that this Sekurova produced these artifacts from this input with these scanner images. "
             "It does not attest that the findings are correct or complete."
         ),
     }

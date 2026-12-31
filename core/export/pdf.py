@@ -40,7 +40,7 @@ def to_pdf(report: ReportData) -> bytes:
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
         buf, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=16 * mm, bottomMargin=16 * mm,
-        title=f"Bulwark report: {_t(report.source_label, 100)}", author="Bulwark",
+        title=f"Sekurova report: {_t(report.source_label, 100)}", author="Sekurova",
     )  # fmt: skip
     ss = getSampleStyleSheet()
     body = ParagraphStyle("b", parent=ss["BodyText"], fontSize=9.5, leading=13)
@@ -72,7 +72,7 @@ def to_pdf(report: ReportData) -> bytes:
 
     w = doc.width
     story: list[Any] = [
-        Paragraph("BULWARK SECURITY REPORT", small),
+        Paragraph("SEKUROVA SECURITY REPORT", small),
         Paragraph(_t(report.source_label, 200), h1),
         Paragraph(
             f"Scan {_t(report.scan_id, 40)} · {_t(report.status, 20)}"

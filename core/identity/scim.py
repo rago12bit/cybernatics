@@ -1,7 +1,7 @@
 """SCIM 2.0 provisioning (Week 75, plan §51: "SCIM 2.0 provisioning and deprovisioning, so
 someone leaving the company loses access within minutes, not whenever someone remembers").
 
-The identity provider (Okta, Entra ID, ...) calls Bulwark's `/scim/v2/Users` with a token made
+The identity provider (Okta, Entra ID, ...) calls Sekurova's `/scim/v2/Users` with a token made
 for it -- a token whose only scope is `scim`, belonging to no person -- to create people, change
 them, and turn them off. Turning someone off (`active: false`, or `DELETE`) ends every session and
 revokes every token they had in the same request: the next thing they try is refused, seconds
@@ -265,7 +265,7 @@ def service_provider_config(base: str) -> dict[str, Any]:
         "sort": {"supported": False},
         "etag": {"supported": False},
         "authenticationSchemes": [{"type": "oauthbearertoken", "name": "Bearer token",
-                                   "description": "A Bulwark token with the scim scope",
+                                   "description": "A Sekurova token with the scim scope",
                                    "primary": True}],
     }  # fmt: skip
 

@@ -2,14 +2,14 @@
 is the source of truth -- status from the ticket, severity from the platform -- instead of
 last-writer-wins").
 
-- Severity, title and Bulwark's own labels: always the platform. A sync writes them when they
+- Severity, title and Sekurova's own labels: always the platform. A sync writes them when they
   change; edits on the ticket to them are overwritten at the next sync.
 - Status: the ticket by default. Each of the ticket's statuses maps to what it means here: nothing,
   or "ready for retest" (closing the ticket says "fixed, please verify"; the next scan or a tester
-  decides). Bulwark never marks an Issue fixed because a ticket closed. With `status_source`
-  "platform", it is the other way round: Bulwark closes the ticket when every Issue on it is fixed
+  decides). Sekurova never marks an Issue fixed because a ticket closed. With `status_source`
+  "platform", it is the other way round: Sekurova closes the ticket when every Issue on it is fixed
   and reopens it when one comes back, and ignores the ticket's status.
-- Assignee: the ticket. Bulwark shows who has the ticket and never writes it.
+- Assignee: the ticket. Sekurova shows who has the ticket and never writes it.
 """
 
 from __future__ import annotations

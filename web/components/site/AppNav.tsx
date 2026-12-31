@@ -57,8 +57,8 @@ export function useUnread(enabled: boolean): number {
     if (!enabled) return;
     const load = () => getInbox(true).then((i) => setUnread(typeof i?.unread === "number" ? i.unread : 0), () => setUnread(0));
     load();
-    window.addEventListener("bulwark:inbox", load);
-    return () => window.removeEventListener("bulwark:inbox", load);
+    window.addEventListener("sekurova:inbox", load);
+    return () => window.removeEventListener("sekurova:inbox", load);
   }, [enabled]);
   return unread;
 }

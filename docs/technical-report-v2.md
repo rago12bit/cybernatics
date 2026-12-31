@@ -1,13 +1,13 @@
 # Cross-Tool Correlation, Taint-Confirmed Reachability Ranking, and Mechanically Verified Fixes in an Open-Source Security Scanning Pipeline
 
-*Bulwark v2.0.0 technical report. Source and reproduction instructions:
+*Sekurova v2.0.0 technical report. Source and reproduction instructions:
 <https://github.com/rago12bit/cybernatics>. An informal, plain-language companion post is at
 [blog-v2.0.0.md](blog-v2.0.0.md).*
 
 ## Abstract
 
 Running several open-source static analysis tools against one codebase produces a union of findings
-with substantial redundancy and no shared notion of severity. We describe three mechanisms in Bulwark,
+with substantial redundancy and no shared notion of severity. We describe three mechanisms in Sekurova,
 an open-source scanning platform, that address this: (1) cross-tool **correlation**, which merges
 findings describing the same underlying defect using a composite fingerprint rather than relying on
 any single tool's own identifiers; (2) **taint-confirmed reachability ranking**, which augments a
@@ -37,7 +37,7 @@ report; the latter requires data-flow analysis most of them do not perform. Seco
 positive is identified and prioritized, nothing in a conventional pipeline closes the loop: a suggested
 fix, if offered at all, is typically unverified prose or an unapplied diff.
 
-This report describes how Bulwark v2.0.0 addresses all three.
+This report describes how Sekurova v2.0.0 addresses all three.
 
 ## 2. System Overview
 

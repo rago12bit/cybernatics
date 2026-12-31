@@ -9,7 +9,7 @@ import { SIGNIN_ERRORS, type SsoChoice } from "@/lib/identity";
  * domain; or, for scripts, the shared server and organizations without single sign-on, by pasting
  * an API token, which stays in this tab only. */
 
-export const SIGN_IN_TITLE = "Sign in · Bulwark";
+export const SIGN_IN_TITLE = "Sign in · Sekurova";
 
 export function SignIn({ next, error, onToken }: { next: string; error?: string | null; onToken?: () => void }) {
   const id = useId();
@@ -62,7 +62,7 @@ export function SignIn({ next, error, onToken }: { next: string; error?: string 
     <div className="gate-wrap">
       <div className="gate" aria-labelledby={`${id}-h`} role="region">
         <span className="eyebrow" id={`${id}-h`}>Sign in</span>
-        <h1 className="h2">Sign in to Bulwark</h1>
+        <h1 className="h2">Sign in to Sekurova</h1>
         {error && <p className="error small" role="alert">{SIGNIN_ERRORS[error] ?? "That sign-in did not work. Start again."}</p>}
         <form onSubmit={find} className="gate-sso">
           <label htmlFor={`${id}-email`}>Work email</label>
@@ -86,7 +86,7 @@ export function SignIn({ next, error, onToken }: { next: string; error?: string 
           onToggle={(e) => setTokenOpen((e.target as HTMLDetailsElement).open)}>
           <summary>Use an API token instead</summary>
           <form onSubmit={useToken}>
-            <p className="muted small">The server&apos;s token (<code>BULWARK_API_TOKEN</code>) or one you made. It stays in this browser tab only and is never put in a URL.</p>
+            <p className="muted small">The server&apos;s token (<code>SEKUROVA_API_TOKEN</code>) or one you made. It stays in this browser tab only and is never put in a URL.</p>
             <label htmlFor={`${id}-token`}>API token</label>
             <div className="pw">
               <input id={`${id}-token`} type={show ? "text" : "password"} autoComplete="off" spellCheck={false} value={token}

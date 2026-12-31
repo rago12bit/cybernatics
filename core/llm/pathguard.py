@@ -22,7 +22,7 @@ DEFAULT_DENYLIST: tuple[str, ...] = (
 )  # fmt: skip
 
 
-def denylist_from_env(extra_env: str = "BULWARK_LLM_PATH_DENYLIST") -> tuple[str, ...]:
+def denylist_from_env(extra_env: str = "SEKUROVA_LLM_PATH_DENYLIST") -> tuple[str, ...]:
     """The built-in list plus any comma-separated extra patterns -- additive only, so a misconfigured
     or empty env var can never *weaken* the defaults."""
     extra = [p.strip() for p in os.environ.get(extra_env, "").split(",") if p.strip()]

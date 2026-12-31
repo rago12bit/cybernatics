@@ -15,7 +15,7 @@ _QUOTED = re.compile(r"(['\"]).*?\1")
 
 class BanditAdapter(JsonAdapter):
     spec = ToolSpec(
-        "bandit", "bulwark/bandit:1.7.10", frozenset({"sast"}), frozenset({"python"}), 600
+        "bandit", "sekurova/bandit:1.7.10", frozenset({"sast"}), frozenset({"python"}), 600
     )
 
     def build_command(

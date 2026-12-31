@@ -15,7 +15,7 @@ included only when present, never guessed:
     matches an absent field, the same "no signal" behavior an unresolved license lookup would
     produce once one exists.
   - `triage_expires_at`: lives on `IssueRow` (`core/persistence/models.py`), a database row keyed
-    by asset, not on the standalone `Finding` JSON a `bulwark scan --format json` file contains --
+    by asset, not on the standalone `Finding` JSON a `sekurova scan --format json` file contains --
     so it is only ever present when the caller passes real `issues` (the hosted pipeline, which has
     database access); the standalone CLI/Action gate never has it.
 """

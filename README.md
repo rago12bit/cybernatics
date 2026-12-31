@@ -1,7 +1,7 @@
-# Bulwark
+# Sekurova
 
 **One list of security issues from every scanner you run and every report you import, with the
-duplicates merged and the evidence kept.**
+duplicates merged and the evidence kept.** Formerly called Bulwark.
 
 [![CI](https://github.com/rago12bit/cybernatics/actions/workflows/ci.yml/badge.svg)](https://github.com/rago12bit/cybernatics/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/rago12bit/cybernatics/badge)](https://securityscorecards.dev/viewer/?uri=github.com/rago12bit/cybernatics)
@@ -10,7 +10,7 @@ duplicates merged and the evidence kept.**
 [Documentation](https://rago12bit.github.io/cybernatics/) ·
 [Quickstart](docs/quickstart.md) ·
 [API reference](docs/api.md) ·
-[Release 3.1.0](docs/release-notes-v3.1.0.md) ·
+[Release 3.2.0](docs/release-notes-v3.2.0.md) ·
 [Changelog](CHANGELOG.md)
 
 ---
@@ -22,7 +22,7 @@ severities and file paths, and repeat each other. Two dependency scanners report
 two code scanners flag the same line under different rule ids. Someone has to read all of it to find
 the few things that matter.
 
-Bulwark runs the scanners for you, each in a locked-down container, imports the reports of tools it
+Sekurova runs the scanners for you, each in a locked-down container, imports the reports of tools it
 doesn't run, and merges what is the same defect into one **Issue** that keeps every tool's evidence.
 Each Issue is mapped to CWE and the OWASP Top 10 and ranked by how likely it is to be exploited.
 You then triage, assign, accept, fix and report on that one list.
@@ -46,11 +46,11 @@ docker compose up -d
 ```
 
 Open **http://localhost:3010**. The first page is a sample report. To scan your own code, go to
-**/app** and sign in with the `BULWARK_API_TOKEN` from `.env`, or make yourself the first admin and
+**/app** and sign in with the `SEKUROVA_API_TOKEN` from `.env`, or make yourself the first admin and
 sign in through your identity provider ([how](docs/identity.md#the-first-admin)):
 
 ```bash
-docker compose exec api bulwark users add --org-id 00000000-0000-0000-0000-000000000000 \
+docker compose exec api sekurova users add --org-id 00000000-0000-0000-0000-000000000000 \
   --email you@example.com --role admin
 ```
 
@@ -58,9 +58,9 @@ docker compose exec api bulwark users add --org-id 00000000-0000-0000-0000-00000
 
 ```bash
 pip install -e ".[dev]"
-bulwark scan https://github.com/OWASP/NodeGoat          # a Git URL, a directory, or a .zip/.tar.gz
-bulwark scan . --format sarif -o results.sarif          # also json, html, pdf
-bulwark precommit install                               # stop secrets before they are committed
+sekurova scan https://github.com/OWASP/NodeGoat          # a Git URL, a directory, or a .zip/.tar.gz
+sekurova scan . --format sarif -o results.sarif          # also json, html, pdf
+sekurova precommit install                               # stop secrets before they are committed
 ```
 
 **In GitHub Actions**, commenting only what a pull request introduces
@@ -118,19 +118,23 @@ Temporal. Every design decision is written down as an [ADR](docs/adr/).
 - **Untrusted input stays sandboxed.** Scanner output and uploaded reports are parsed in a locked-down
   container; XML entity tricks and oversized or truncated files are refused. The parsers are fuzzed
   nightly.
-- **Requests and outbound calls are bounded.** Every request body has a size limit applied before
-  sign-in is checked. Addresses a person supplies (Git URLs, webhooks, connectors, a site's ownership
-  check) are fetched over https from public addresses only.
+- **Requests and outbound calls are bounded.** Each token or session may make 600 requests a minute,
+  an address that keeps sending bad credentials is stopped, and every request body has a size limit
+  applied before sign-in is checked ([rate limits](docs/identity.md#rate-limits)). Addresses a
+  person supplies (Git URLs, webhooks, connectors, a site's ownership check) are fetched over https
+  from public addresses only.
 - **The supply chain is pinned.** Every image is built here or pinned by digest; scanners are built
   from signature-checked releases or from Go source checked against Go's checksum database; plugins
   run only the image whose Sigstore signature was verified; GitHub Actions are pinned by SHA.
 - **Secrets are encrypted.** Raw scanner output is envelope-encrypted per organization and can be
-  crypto-shredded; integration credentials are encrypted when `BULWARK_SECRETS_KEY` is set; the
+  crypto-shredded; integration credentials are encrypted when `SEKUROVA_SECRETS_KEY` is set; the
   services connect to Postgres with client certificates.
 
-> **Before you put it on the internet:** the API does not limit request rates itself, so put a reverse
-> proxy that does in front of it. Keep `BULWARK_API_TOKEN`, which can do everything, for automation
-> you control, and give people accounts or scoped tokens.
+> **Before you put it on the internet:** serve it over https through a reverse proxy, and set
+> `FORWARDED_ALLOW_IPS` to that proxy's address so the rate limits count each client and not the proxy.
+> The limits are not applied while Redis is down. Keep `SEKUROVA_API_TOKEN`, which can do everything, for
+> automation you control, and give people accounts or scoped tokens. Read the
+> [known limits](SECURITY.md#known-limits-please-read-before-deploying) first.
 
 More: the [threat model](docs/THREAT-MODEL.md) (including what is still open), the
 [OWASP ASVS Level 2 self-assessment](docs/ASVS-SELF-ASSESSMENT.md), and [SECURITY.md](SECURITY.md)
@@ -165,12 +169,10 @@ that don't flatter the project, is [docs/evaluation-v3.md](docs/evaluation-v3.md
 
 ## Status
 
-Version **3.1.0**. Every planned feature is built and tested, and CI runs it against real scanners,
-Postgres, ZAP, Nuclei, Sigstore and Keycloak. The GitHub App and the commercial identity providers
-(Google, Entra ID, Okta) have only been tested against stand-ins.
-
-`main` is ahead of 3.1.0 with the fixes from a November 2026 code audit, listed under *Unreleased*
-in the [changelog](CHANGELOG.md).
+Version **3.2.0** ([what changed](docs/release-notes-v3.2.0.md)). Every planned feature is built and
+tested, and CI runs it against real scanners, Postgres, ZAP, Nuclei, Sigstore and Keycloak. The
+GitHub App and the commercial identity providers (Google, Entra ID, Okta) have only been tested
+against stand-ins.
 
 ## Repository
 
@@ -178,7 +180,7 @@ in the [changelog](CHANGELOG.md).
 |---|---|
 | `core/` | scanning, parsing, merging, issues, rules, identity, DAST, the fix agent |
 | `api/` | the FastAPI service |
-| `cli/` | the `bulwark` command |
+| `cli/` | the `sekurova` command |
 | `web/` | the Next.js web app and the public site |
 | `docker/` | one Dockerfile per scanner and service image |
 | `migrations/` | Alembic migrations (Postgres 16 or later) |
@@ -197,9 +199,9 @@ cd web && npm ci && npm test && npm run typecheck
 pip install -e ".[docs]" && mkdocs serve        # the documentation site
 ```
 
-Integration tests run when their services are available: set `BULWARK_RLS_TEST_DATABASE_URL` for
+Integration tests run when their services are available: set `SEKUROVA_RLS_TEST_DATABASE_URL` for
 Postgres (the exact setup is in `.github/workflows/ci.yml`), build the scanner images for the Docker
-tests, and set `BULWARK_KEYCLOAK_URL` for sign-in. CI runs all of them.
+tests, and set `SEKUROVA_KEYCLOAK_URL` for sign-in. CI runs all of them.
 
 A change needs a test that fails without it. Commits follow
 [Conventional Commits](https://www.conventionalcommits.org). Start with
@@ -208,8 +210,8 @@ A change needs a test that fails without it. Commits follow
 
 ## License
 
-[Apache-2.0](LICENSE). The licences of everything Bulwark uses or ships are in
+[Apache-2.0](LICENSE). The licences of everything Sekurova uses or ships are in
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Semgrep's community rules may not be offered as
 a hosted service ([ADR-006](docs/adr/0006-semgrep-rules-licensing.md));
-`BULWARK_HOSTED_MODE=1` switches to Opengrep with Bulwark's own rules
+`SEKUROVA_HOSTED_MODE=1` switches to Opengrep with Sekurova's own rules
 ([ADR-0038](docs/adr/0038-hosted-mode-opengrep.md)).

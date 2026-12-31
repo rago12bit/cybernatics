@@ -2,7 +2,7 @@
 XML signature wrapping, comment injection in the NameID, unsigned assertions accepted"; threat T30).
 
 A real identity provider -- pysaml2's own IdP, with its own key, signing through xmlsec1 -- issues
-responses; Bulwark's service provider must accept a properly signed one and refuse every forgery.
+responses; Sekurova's service provider must accept a properly signed one and refuse every forgery.
 Needs the xmlsec1 binary (skipped without it, as CI's unit job has none)."""
 
 from __future__ import annotations
@@ -217,7 +217,7 @@ def test_signature_wrapping_is_refused(
     caplog: pytest.LogCaptureFixture,  # noqa: F811
 ) -> None:
     """XML signature wrapping (XSW): the signed assertion stays, so the signature still checks; a
-    forged one is put where a careless reader takes it from. Bulwark must never sign the forged
+    forged one is put where a careless reader takes it from. Sekurova must never sign the forged
     person in."""
     with env.sessions() as s:  # the victim, who must never be signed in as
         set_session_org(s, ORG)
@@ -288,7 +288,7 @@ def test_unsolicited_and_crossed_responses_are_refused(
     _, relay_b = start(env, saml)
     refused(env, post(env, saml, idp.response(rid_a, acs, sp), relay_b), caplog, "Unsolicited")
     refused(env, post(env, saml, idp.response(rid, acs, sp), "made-up"), caplog,
-            "not one Bulwark started")  # fmt: skip
+            "not one Sekurova started")  # fmt: skip
 
 
 def test_an_expired_response_is_refused(
@@ -339,7 +339,7 @@ def test_settings(env: Env, saml: dict[str, Any], tmp_path: Path) -> None:  # no
     assert r.status_code == 422
 
 
-def test_the_request_bulwark_sends(env: Env, saml: dict[str, Any]) -> None:  # noqa: F811
+def test_the_request_sekurova_sends(env: Env, saml: dict[str, Any]) -> None:  # noqa: F811
     r = env.client.get(f"/auth/sso/{saml['id']}/start", follow_redirects=False)
     q = parse_qs(urlsplit(r.headers["location"]).query)
     xml = zlib.decompress(base64.b64decode(q["SAMLRequest"][0]), -15).decode()

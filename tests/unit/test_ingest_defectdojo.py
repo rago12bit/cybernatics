@@ -50,7 +50,7 @@ DIFFERENCES: dict[tuple[str, str, str, str, str], str] = {
         "findings",
     ): (
         "DefectDojo folds findings that share GitLab's own fingerprint (same file, same text, any "
-        "line) into one -- 219 of 467 here; Bulwark keeps each line as its own finding, as it does "
+        "line) into one -- 219 of 467 here; Sekurova keeps each line as its own finding, as it does "
         "for every SAST tool (an Issue is a place)"
     ),
     (
@@ -96,7 +96,7 @@ DIFFERENCES: dict[tuple[str, str, str, str, str], str] = {
     ): ("as above"),
     ("trivy", "license_scheme.json", "test_license_scheme", "count", "findings"): (
         "DefectDojo makes a finding of every licence Trivy reports (19 here); a licence is not a "
-        "vulnerability, so Bulwark imports none and the import says how many it left out"
+        "vulnerability, so Sekurova imports none and the import says how many it left out"
     ),
     (
         "grype",
@@ -106,7 +106,7 @@ DIFFERENCES: dict[tuple[str, str, str, str, str], str] = {
         "findings",
     ): (
         "DefectDojo's non-default mode keeps one vulnerability in one package at two paths as two "
-        "findings; Bulwark's Issue is package, version and vulnerability, so they are one Issue "
+        "findings; Sekurova's Issue is package, version and vulnerability, so they are one Issue "
         "(each path still has its own finding and location)"
     ),
     ("nessus", "nessus_new.csv", "test_parse_nessus_new", "0", "title"): (
@@ -116,7 +116,7 @@ DIFFERENCES: dict[tuple[str, str, str, str, str], str] = {
     ),
     ("openvas", "report_detail_v2.csv", "test_openvas_parser_csv_detail", "0", "cvssv3_score"): (
         "this CSV has a CVSS score and no vector, so the version is unknown; DefectDojo records "
-        "the score as v3 anyway, Bulwark leaves cvss_v3_1 empty rather than guess"
+        "the score as v3 anyway, Sekurova leaves cvss_v3_1 empty rather than guess"
     ),
 }
 

@@ -261,7 +261,7 @@ def markdown(r: dict[str, Any]) -> str:
         "",
         "---",
         "",
-        f"Written by Bulwark on {_day(r['generated_at'])} (UTC) for "
+        f"Written by Sekurova on {_day(r['generated_at'])} (UTC) for "
         f"{_md(r.get('generated_by_name') or r['generated_by'])}.",
     ]
     if r["checklist"]:
@@ -396,7 +396,7 @@ def html_page(r: dict[str, Any]) -> str:
         ]
         parts += ["<h2>Tests</h2>", _table(("Test", "Parser", "Findings", "Uploads"), rows)]
     who = _h(r.get("generated_by_name") or r["generated_by"])
-    foot = f"Written by Bulwark on {_day(r['generated_at'])} (UTC) for {who}."
+    foot = f"Written by Sekurova on {_day(r['generated_at'])} (UTC) for {who}."
     if r["checklist"]:
         foot += f" Checklist content: {_h(r['checklist']['name'])}, {checklists.ATTRIBUTION}."
     parts.append(f'<hr><p class="muted">{foot}</p></body></html>')

@@ -23,7 +23,7 @@ from tests.unit.test_issue_search import org  # noqa: F401  (the fixture)
 from tests.unit.test_reports import fake_chromium  # noqa: F401  (the fixture)
 from tests.unit.test_risk_acceptance import token
 
-ORG_B = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+ORG_B = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 
 
 def make(env: Env, who: dict[str, str], **body: Any) -> dict[str, Any]:

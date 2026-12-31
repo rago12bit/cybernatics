@@ -1,6 +1,6 @@
 # OWASP ASVS 4.0.3 self-assessment (Level 1 + 2)
 
-Bulwark scanning other projects for security issues without holding itself to the same bar would be
+Sekurova scanning other projects for security issues without holding itself to the same bar would be
 a strange place to stop, so this is a real self-audit against [OWASP ASVS
 4.0.3](https://owasp.org/www-project-application-security-verification-standard/), Level 2. Every
 row cites real code or docs, verified by reading the file, not assumed from a description. Where
@@ -8,7 +8,7 @@ something is genuinely absent, it says so plainly rather than being left off the
 
 Status key: **Met** (verified in the code), **Partial** (some real mitigation, a real gap remains),
 **Not met** (no mitigation found), **N/A** (the feature this control applies to doesn't exist in
-Bulwark's architecture, explained inline). Where a control area applies to something Bulwark doesn't
+Sekurova's architecture, explained inline). Where a control area applies to something Sekurova doesn't
 have (native mobile apps, biometric auth, server-rendered HTML forms with CSRF tokens for a
 stateless API), whole sub-areas are marked N/A once rather than enumerated line by line.
 
@@ -26,7 +26,7 @@ fixed as part of it, not just written down: see the "Fixed during this review" n
 
 ## V2 — Authentication
 
-Bulwark has no password-based authentication anywhere in the codebase (confirmed: no password
+Sekurova has no password-based authentication anywhere in the codebase (confirmed: no password
 hashing, no login form, no "forgot password" flow exist). Authentication is bearer-token only.
 Controls about password policy, account lockout, biometrics, and OTP hardware tokens are **N/A** —
 there is no password to have a policy about.
@@ -37,12 +37,12 @@ there is no password to have a policy about.
 | Tokens are not stored or logged in recoverable form | Met | `core/tokens.py:58-59` — SHA-256 hash stored, never the raw token; raw token is shown to the operator exactly once at creation (`cli/main.py`'s `token create` command) |
 | Tokens can be scoped to least privilege | Met | `core/tokens.py:23` — `SCOPES` (`scans:read`/`scans:write`, `fixes:read`/`fixes:write`, `ingest:read`/`ingest:write`); `api/deps.py:116-125`'s `require_scope` |
 | Tokens can expire and be revoked | Met | `api/deps.py:83-93` (expiry check on every request); `cli/main.py`'s `token revoke` command |
-| Rate limiting on authentication attempts (brute-force resistance) | Met | `api/rate_limit.py`: every 401 to a request that carried a credential counts against the client address; past `BULWARK_RATE_LIMIT_AUTH_FAILURES` (30) in ten minutes, that address may use only credentials already accepted in the last hour (429 otherwise). Counted in Redis across API processes. On top of 160-bit tokens (`core/tokens.py`) |
+| Rate limiting on authentication attempts (brute-force resistance) | Met | `api/rate_limit.py`: every 401 to a request that carried a credential counts against the client address; past `SEKUROVA_RATE_LIMIT_AUTH_FAILURES` (30) in ten minutes, that address may use only credentials already accepted in the last hour (429 otherwise). Counted in Redis across API processes. On top of 160-bit tokens (`core/tokens.py`) |
 | Multi-factor authentication | N/A | No user-identity concept exists yet (real per-user auth is plan §19.2, not built — this is a known, disclosed future item, not an oversight) |
 
 ## V3 — Session Management
 
-Bulwark's API is fully stateless: no server-side session store, no session cookies. Every request
+Sekurova's API is fully stateless: no server-side session store, no session cookies. Every request
 re-authenticates via its bearer token. Session-fixation, session-timeout, and CSRF-token controls
 are **N/A** in the traditional sense — there is no session to fix, time out, or forge a request
 against via a stolen cookie.
@@ -61,7 +61,7 @@ against via a stolen cookie.
 | Least-privilege database identity per service, not one shared credential | Met | `migrations/versions/0020_per_service_db_roles.py` — `bulwark_api`/`bulwark_worker`/`bulwark_fixagent`, each a distinct mTLS-authenticated identity; `bulwark_app` itself set `NOLOGIN` |
 | API scopes are enforced server-side on every relevant endpoint | Met | `require_scope(...)` dependency (`api/deps.py:116-125`), applied per-endpoint in `api/main.py` |
 | Cross-tenant access is proven impossible, not just assumed from code review | Met | `tests/integration/test_tenancy_rls_docker.py`, `test_data_protection_rls_docker.py` — live tests against real Postgres RLS, run in CI on every push (`.github/workflows/ci.yml`'s `tenancy-rls` job) |
-| A caller cannot claim access to organizations it doesn't belong to | **Partial** | Disclosed, known limitation: `core/tenancy.py:29-35` — the legacy shared bearer token can specify any `X-Bulwark-Org` header value and RLS will isolate that org's *data* correctly, but nothing yet verifies the *caller* is entitled to act as that org (real per-organization identity is plan §19.2, not yet built). Scoped tokens (`core/tokens.py`) close this for themselves — an org is fixed on the token row and the header is ignored (`api/deps.py:128-139`) |
+| A caller cannot claim access to organizations it doesn't belong to | **Partial** | Disclosed, known limitation: `core/tenancy.py:29-35` — the legacy shared bearer token can specify any `X-Sekurova-Org` header value and RLS will isolate that org's *data* correctly, but nothing yet verifies the *caller* is entitled to act as that org (real per-organization identity is plan §19.2, not yet built). Scoped tokens (`core/tokens.py`) close this for themselves — an org is fixed on the token row and the header is ignored (`api/deps.py:128-139`) |
 
 ## V5 — Validation, Sanitization and Encoding
 
@@ -93,7 +93,7 @@ against via a stolen cookie.
 | Log injection (newline forgery) is structurally prevented | Met | JSON-line format means a value containing a newline is encoded, not interpreted as a new log line (`core/observability/logs.py`'s own docstring) |
 | Secrets are scrubbed from logs, not just from user-facing output | Met | `core/observability/logs.py:20` imports the same `core.llm.scrub.scrub_secrets` detector the LLM layer uses |
 | Security-relevant events are recorded in a tamper-evident audit trail | Met | `core/audit.py` — hash-chained entries (`entry_hash = SHA256(seq \|\| prev_hash \|\| timestamp \|\| actor \|\| action \|\| target \|\| payload_digest)`), genesis hash fixed, payload stored as a digest so deleting the underlying record (a revoked token, a removed installation) never breaks the chain |
-| The audit chain's integrity can be independently verified | Met | `bulwark audit verify` (`cli/main.py`) walks the whole chain and recomputes every hash; `core/audit_rekor.py` can publish checkpoints to Sigstore Rekor's public transparency log (opt-in per publish, not automatic — a real, permanent public write is deliberately not silent) |
+| The audit chain's integrity can be independently verified | Met | `sekurova audit verify` (`cli/main.py`) walks the whole chain and recomputes every hash; `core/audit_rekor.py` can publish checkpoints to Sigstore Rekor's public transparency log (opt-in per publish, not automatic — a real, permanent public write is deliberately not silent) |
 | Error responses do not leak stack traces or internal details to the client | Met | No `debug=True` passed to `FastAPI(...)` (`api/main.py:248`), so FastAPI's safe default (no traceback in the response body) applies; `HTTPException` call sites raise clean, specific messages, not interpolated exception internals |
 
 ## V8 — Data Protection
@@ -113,8 +113,8 @@ against via a stolen cookie.
 | Control | Status | Evidence |
 |---|---|---|
 | Internal service-to-service connections are mutually authenticated | Met | `docker/postgres/pg_hba.conf` — `cert clientcert=verify-full` required for every network connection to Postgres; `migrations/versions/0020_per_service_db_roles.py` ties each service's certificate CN to its own database role |
-| A third-party dependency that can't meet the internal standard is an explicit, scoped exception, not a silent gap | Met | `docker/postgres/pg_hba.conf`'s own comment: Temporal's auto-setup image (`temporal_svc`) is carved out by role name for password auth, since it cannot present a client certificate — every role Bulwark's own code uses keeps the certificate requirement unconditionally |
-| HTTP Strict Transport Security is sent wherever the deployment is actually served over HTTPS | **Fixed during this review** | Previously: `web/proxy.ts` set HSTS *only* when `NEXT_PUBLIC_DEMO_ONLY=1`, meaning any other production deployment — including one that does terminate real TLS — never got it. Fixed: HSTS now also fires when an operator explicitly sets `BULWARK_FORCE_HTTPS=1` (`web/proxy.ts`, this review). Forcing it on by default for *every* `NODE_ENV=production` build was deliberately rejected: Bulwark's documented self-hosted path may run over plain HTTP with no TLS termination at all, and HSTS would make browsers refuse to reconnect entirely in that case — opt-in is the honest fix, not a default that could break a real, documented deployment path |
+| A third-party dependency that can't meet the internal standard is an explicit, scoped exception, not a silent gap | Met | `docker/postgres/pg_hba.conf`'s own comment: Temporal's auto-setup image (`temporal_svc`) is carved out by role name for password auth, since it cannot present a client certificate — every role Sekurova's own code uses keeps the certificate requirement unconditionally |
+| HTTP Strict Transport Security is sent wherever the deployment is actually served over HTTPS | **Fixed during this review** | Previously: `web/proxy.ts` set HSTS *only* when `NEXT_PUBLIC_DEMO_ONLY=1`, meaning any other production deployment — including one that does terminate real TLS — never got it. Fixed: HSTS now also fires when an operator explicitly sets `SEKUROVA_FORCE_HTTPS=1` (`web/proxy.ts`, this review). Forcing it on by default for *every* `NODE_ENV=production` build was deliberately rejected: Sekurova's documented self-hosted path may run over plain HTTP with no TLS termination at all, and HSTS would make browsers refuse to reconnect entirely in that case — opt-in is the honest fix, not a default that could break a real, documented deployment path |
 | Cross-origin isolation headers are set on real pages | Met | `web/proxy.ts` — `Cross-Origin-Embedder-Policy: require-corp`, `-Opener-Policy: same-origin`, `-Resource-Policy: same-origin`, all added and live-verified (real browser load, zero console errors, ZAP re-scan) as part of Week 48 task 2's own ZAP baseline findings |
 | CORS is an explicit allowlist, never a wildcard | Met | `core/config.py:25` (default origin list), `api/main.py:255-260` — explicit `CORSMiddleware` origins, comment "never '*'", methods and headers both restricted |
 
@@ -124,7 +124,7 @@ against via a stolen cookie.
 |---|---|---|
 | Untrusted code (a scanned repository) never executes on the host outside a sandbox | Met | `core/sandbox/docker_runtime.py:27-62` — one ephemeral container per tool: `--network=none`, `--read-only` rootfs, `--cap-drop=ALL`, non-root uid, `--security-opt=no-new-privileges`, memory/CPU/pids limits, target mounted read-only; ADR-002 |
 | A deeper isolation layer exists for the case a container escape isn't enough | Partial | ADR-0031's own status line: `SandboxRuntime`/gVisor backend is written and argv-tested, but has never actually executed (no Linux dev host, no macOS `runsc` build) — a real, disclosed gap, not a claim of completion |
-| Bulwark's own dependencies are scanned for known vulnerabilities, not just the dependencies it scans for others | **Fixed during this review** | Previously: no evidence of this at all — Bulwark ships OSV-Scanner/Grype as *products* for other people's code (ADR-0024) but had no equivalent check on its own `pyproject.toml`/`package.json`. Fixed: `.github/workflows/ci.yml`'s new `dependency-audit` job runs `pip-audit` and `npm audit` on every push and pull request; `.github/dependabot.yml` (new) proposes weekly update PRs for pip, both npm projects, and GitHub Actions versions |
+| Sekurova's own dependencies are scanned for known vulnerabilities, not just the dependencies it scans for others | **Fixed during this review** | Previously: no evidence of this at all — Sekurova ships OSV-Scanner/Grype as *products* for other people's code (ADR-0024) but had no equivalent check on its own `pyproject.toml`/`package.json`. Fixed: `.github/workflows/ci.yml`'s new `dependency-audit` job runs `pip-audit` and `npm audit` on every push and pull request; `.github/dependabot.yml` (new) proposes weekly update PRs for pip, both npm projects, and GitHub Actions versions |
 | Third-party licenses are checked, not just vulnerabilities | Met | `scripts/gen-licenses.py` — a real policy (deny AGPL/SSPL/BUSL-class licenses, flag weak-copyleft for review), enforced in CI's `licenses` job |
 
 ## V11 — Business Logic
@@ -133,7 +133,7 @@ against via a stolen cookie.
 |---|---|---|
 | Expensive, cost-bearing operations (LLM calls) are rate-limited per tenant | Met | `core/llm/limits.py`'s `UsageLimiter`, wired at `api/deps.py:36`; 429 responses on every LLM-backed endpoint |
 | Concurrent long-running workflows are capped | Met | `api/main.py`'s verified-fix/scan endpoints return 429 on a per-organization concurrency cap |
-| General-purpose API rate limiting / abuse prevention on ordinary read/write endpoints | Met | `api/rate_limit.py`: `BULWARK_RATE_LIMIT_PER_MINUTE` (600) requests a minute per token or session, or per address without one; 429 with `Retry-After` over it. Fails open if Redis is unreachable |
+| General-purpose API rate limiting / abuse prevention on ordinary read/write endpoints | Met | `api/rate_limit.py`: `SEKUROVA_RATE_LIMIT_PER_MINUTE` (600) requests a minute per token or session, or per address without one; 429 with `Retry-After` over it. Fails open if Redis is unreachable |
 
 ## V12 — Files and Resources
 
@@ -159,9 +159,9 @@ against via a stolen cookie.
 
 | Control | Status | Evidence |
 |---|---|---|
-| The application refuses to start with an insecure configuration, rather than starting insecurely | Met | `api/main.py:244-247` — refuses to start if `BULWARK_API_TOKEN` is unset or below the minimum length |
+| The application refuses to start with an insecure configuration, rather than starting insecurely | Met | `api/main.py:244-247` — refuses to start if `SEKUROVA_API_TOKEN` is unset or below the minimum length |
 | Debug/verbose error modes cannot be accidentally enabled in production | Met | No `debug` flag exists in `core/config.py` at all; no `debug=True` passed to `FastAPI(...)` — there is no configuration knob to leak, rather than one that defaults safely |
-| Secrets prefer a dedicated secrets store over plain environment variables | Met | `core/secrets/resolve.py` — GitHub App credentials, the API token, and the LLM API key all prefer OpenBao's KV store when configured, with an unconditional environment-variable fallback (`bulwark secrets migrate-env` moves existing values over) |
+| Secrets prefer a dedicated secrets store over plain environment variables | Met | `core/secrets/resolve.py` — GitHub App credentials, the API token, and the LLM API key all prefer OpenBao's KV store when configured, with an unconditional environment-variable fallback (`sekurova secrets migrate-env` moves existing values over) |
 | Security-relevant HTTP response headers are set comprehensively | Met | `web/proxy.ts` — CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Embedder/Opener/Resource-Policy`, conditional HSTS (see V9) |
 | Default credentials are never shipped | Met | Every secret (`scripts/init-env.sh`) is generated fresh via `openssl rand -hex 24`; nothing ships with a fixed default password or token |
 
@@ -172,8 +172,8 @@ against via a stolen cookie.
 | No rate limiting / brute-force protection on authentication attempts (V2) | Low (high-entropy tokens mitigate) | **Fixed** (2026-12): `api/rate_limit.py` |
 | A caller can claim any org via the legacy shared token's header (V4) | Already disclosed pre-existing limitation | Unchanged; real per-org identity is plan §19.2 |
 | No general API rate limiting / abuse prevention (V11) | Medium for a multi-tenant deployment, low for the current single-operator model | **Fixed** (2026-12): `api/rate_limit.py` |
-| HSTS not set for most production deployments (V9) | Medium | **Fixed**: opt-in via `BULWARK_FORCE_HTTPS=1` |
-| No CVE scanning of Bulwark's own dependencies (V10) | Medium | **Fixed**: `dependency-audit` CI job + Dependabot |
+| HSTS not set for most production deployments (V9) | Medium | **Fixed**: opt-in via `SEKUROVA_FORCE_HTTPS=1` |
+| No CVE scanning of Sekurova's own dependencies (V10) | Medium | **Fixed**: `dependency-audit` CI job + Dependabot |
 | No archive path-depth limit despite SECURITY.md claiming one (V12) | Low, and a documentation-accuracy issue | **Fixed**: `Limits.max_depth`, tested |
 | gVisor/Firecracker isolation layer never actually executed (V10) | Already disclosed (ADR-0031) | Firecracker built for the fix agent's test runs (2026-10-12) and its guest side booted under QEMU; neither runtime has run on a KVM/`runsc` host yet |
 | Interactive API docs live by default (V13) | Low | Disclosed, left as a deployment-time decision |

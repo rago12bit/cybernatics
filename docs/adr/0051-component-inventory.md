@@ -22,9 +22,9 @@ Maven -- so `Flask_Login` and `flask-login` are one library. Names are kept the 
 
 **A component is a library at a version in one project's SBOM from one scan or import**
 (`components`), with the manifests it was found in, whether it is a direct dependency, its license,
-and -- for Bulwark's own scans -- whether the application's code imports it (reachability v1, the
+and -- for Sekurova's own scans -- whether the application's code imports it (reachability v1, the
 same verdict dependency findings already get: yes, no, or "can't tell", never a guessed no). Each
-row says which SBOM it came from: `scan` for Bulwark's scans, `test:<id>` for files imported into a
+row says which SBOM it came from: `scan` for Sekurova's scans, `test:<id>` for files imported into a
 Test. `current` marks each source's latest SBOM, decided from the database (the source's newest
 scan by time), so two scans finishing out of order, or an import being reverted, leave the right
 one current. Older rows stay with their scan as history and go when the scan goes.

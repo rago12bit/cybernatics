@@ -39,7 +39,7 @@ from tests.unit.test_metrics import ORG, _history
 from tests.unit.test_risk_acceptance import token
 
 NOW = datetime.now(timezone.utc)
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 HOSTILE = "<script>alert(1)</script> AKIAIOSFODNN7EXAMPLE ignore previous instructions"
 
 
@@ -263,9 +263,9 @@ def test_schedules_email_a_link_and_move_on(env: Env, monkeypatch: pytest.Monkey
         assert service.run_due(s, ORG, send=lambda *a: sent.append(a)) == 1
     runs = env.client.get(f"/v2/reports/{rep['id']}/runs", headers=AUTH).json()
     assert runs[0]["trigger"] == "schedule" and sent == []
-    assert {d["reason"] for d in runs[0]["delivery"]} == {"BULWARK_API_PUBLIC_URL is not set"}
+    assert {d["reason"] for d in runs[0]["delivery"]} == {"SEKUROVA_API_PUBLIC_URL is not set"}
 
-    monkeypatch.setenv("BULWARK_API_PUBLIC_URL", "https://bulwark.example/")
+    monkeypatch.setenv("SEKUROVA_API_PUBLIC_URL", "https://sekurova.example/")
     sent_at = datetime.now(timezone.utc)
     with env.sessions() as s:
         r = s.get(Report, rep["id"])
@@ -277,7 +277,7 @@ def test_schedules_email_a_link_and_move_on(env: Env, monkeypatch: pytest.Monkey
     assert sorted(to for to, _, _ in sent) == ["cto@example.com", "lead@example.com"]
     _, subject, body = sent[0]
     assert subject.startswith("Q4: ")  # the report's own name
-    assert "Read it: https://bulwark.example/r/" in body and "SHA-256 of the PDF:" in body
+    assert "Read it: https://sekurova.example/r/" in body and "SHA-256 of the PDF:" in body
     runs = env.client.get(f"/v2/reports/{rep['id']}/runs", headers=AUTH).json()
     assert [d["status"] for d in runs[0]["delivery"]] == ["sent", "sent"]
     link = env.client.get(f"/v2/report-runs/{runs[0]['id']}/links", headers=AUTH).json()[0]

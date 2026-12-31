@@ -1,4 +1,4 @@
-"""`bulwark asset add-web` and `bulwark asset link-source`, against a real SQLite DB via the CLI's
+"""`sekurova asset add-web` and `sekurova asset link-source`, against a real SQLite DB via the CLI's
 own session factory (the pattern `test_token_audit_cli.py` uses)."""
 
 from __future__ import annotations

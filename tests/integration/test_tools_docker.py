@@ -102,7 +102,7 @@ def test_sandbox_has_no_network_and_readonly_rootfs(tmp_path: Path) -> None:
     checked for a failure: `/etc` refuses user 10001 with "Permission denied" whatever the flags,
     and a container that cannot start fails too.)"""
     argv = build_docker_argv(
-        ADAPTERS["bandit"], FIXTURE, tmp_path, f"bulwark-t-{uuid.uuid4().hex[:8]}"
+        ADAPTERS["bandit"], FIXTURE, tmp_path, f"sekurova-t-{uuid.uuid4().hex[:8]}"
     )
     image = argv.index(ADAPTERS["bandit"].spec.image)
 

@@ -10,7 +10,7 @@ so MinIO cannot be pulled by a clean `docker compose up`.
 ## Decision
 The code depends only on the S3 API (`boto3` with a configurable endpoint), never on MinIO.
 The compose stack uses RustFS (Apache-2.0, S3-compatible, multi-arch). Production can point
-`BULWARK_S3_ENDPOINT` at AWS S3, Cloudflare R2 or any compatible service.
+`SEKUROVA_S3_ENDPOINT` at AWS S3, Cloudflare R2 or any compatible service.
 
 ## Consequences
 - Swapping the store is a config change; verified by exercising bucket creation and put/get.

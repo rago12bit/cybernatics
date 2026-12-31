@@ -5,7 +5,7 @@ name: OpenSSF Scorecard
 # workflow: Fuzzing (.github/workflows/fuzz.yml), Dependency-Update-Tool (.github/dependabot.yml),
 # Pinned-Dependencies and Token-Permissions (ci.yml/fuzz.yml's own SHA pins and `permissions:`
 # blocks), Security-Policy (SECURITY.md), SAST (ruff/mypy in ci.yml, plus this repo's own self-scan
-# in bulwark.yml). Branch-Protection and Signed-Releases are repository/release-process settings
+# in sekurova.yml). Branch-Protection and Signed-Releases are repository/release-process settings
 # this workflow cannot create by itself -- see docs/v2-week48-verification.md for what Scorecard
 # reports once this has actually run, which this workflow has not, never having been pushed before.
 

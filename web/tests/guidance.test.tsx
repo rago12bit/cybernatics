@@ -82,7 +82,7 @@ describe("fix guidance", () => {
     expect(ai.textContent).toContain("Review before applying.");
     expect(ai.textContent).toContain("Written by some-model-1");
     expect(ai.textContent).toContain("confidence in this fix: medium");
-    expect(ai.textContent).toContain("Bulwark never applies patches");
+    expect(ai.textContent).toContain("Sekurova never applies patches");
     expect(h.querySelector(".guide.static")).not.toBeNull(); // the reference text stays alongside it
     expect(h.querySelector("button")?.textContent).not.toMatch(/apply/i); // there is no apply button, only copy
     expect(h.textContent).not.toMatch(/Generate AI suggestion/); // one generation per open finding
@@ -143,7 +143,7 @@ describe("fix guidance", () => {
   });
 
   it("reports load failures, and shows nothing from the previous finding when you move to another", async () => {
-    const h = await mount(view(apiOf(new ApiError(503, "the remediation knowledge base is not loaded (run `bulwark kb load`)"))));
+    const h = await mount(view(apiOf(new ApiError(503, "the remediation knowledge base is not loaded (run `sekurova kb load`)"))));
     expect(h.querySelector("[role=alert]")?.textContent).toContain("kb load");
     const withAi = apiOf(guidance({ ai: AI }));
     await act(async () => root!.render(view(withAi, "f1")));

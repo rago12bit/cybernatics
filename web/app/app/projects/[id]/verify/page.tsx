@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { WebAssetVerification } from "@/components/WebAssetVerification";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Ownership verification · Bulwark" };
+export const metadata: Metadata = { title: "Ownership verification · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

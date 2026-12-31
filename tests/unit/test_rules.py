@@ -37,7 +37,7 @@ from tests.unit.test_risk_acceptance import token
 from tests.unit.test_sla import finding, scan
 
 pytestmark = pytest.mark.skipif(not shutil.which("opa"), reason="opa not available")
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 P1 = 'input.issue.severity == "CRITICAL"'
 
 
@@ -125,7 +125,7 @@ def test_create_validates_everything_and_audits(env: Env, priya: dict[str, str])
     body = r.json()
     assert body["summary"] == ["WHEN an issue is found in any project",
                                f"IF {P1}", "THEN assign to @priyan"]  # fmt: skip
-    assert "package bulwark.rule" in body["rego"] and P1 in body["rego"]
+    assert "package sekurova.rule" in body["rego"] and P1 in body["rego"]
     assert body["version"] == 1
     upd = env.client.put(
         f"/v2/rules/{body['id']}",

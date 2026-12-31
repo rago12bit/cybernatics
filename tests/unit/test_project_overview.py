@@ -157,8 +157,8 @@ def test_overview_second_scan_shows_real_fixed_and_new_deltas(env) -> None:  # t
 def test_overview_is_org_scoped_like_every_other_asset_read(env) -> None:  # type: ignore[no-untyped-def]
     client, sessions, _ = env
     _run_scan(sessions, [_finding("f1", "a.py", Severity.HIGH)], org_id="org-a")
-    org_a = {**AUTH, "X-Bulwark-Org": "org-a"}
-    org_b = {**AUTH, "X-Bulwark-Org": "org-b"}
+    org_a = {**AUTH, "X-Sekurova-Org": "org-a"}
+    org_b = {**AUTH, "X-Sekurova-Org": "org-b"}
     asset_id = client.get("/assets", headers=org_a).json()[0]["id"]
     assert client.get(f"/assets/{asset_id}/overview", headers=org_a).status_code == 200
     assert client.get(f"/assets/{asset_id}/overview", headers=org_b).status_code == 404

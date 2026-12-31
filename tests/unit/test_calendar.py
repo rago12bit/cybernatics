@@ -21,7 +21,7 @@ from tests.unit.test_api_ingest import (
 from tests.unit.test_sla import age, finding, scan
 from tests.unit.test_sla import put as put_sla
 
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 TODAY = datetime.now(timezone.utc).date()
 
 

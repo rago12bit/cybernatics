@@ -2,7 +2,7 @@
 
 Shared by scripts/verify-image-signatures.py (CI checks each signed one's signature) and
 tests/unit/test_image_signers.py (each one is either signed by a known publisher or recorded as
-unsigned, with the reason). Images Bulwark builds itself (`bulwark/*`) are not pinned: they are never
+unsigned, with the reason). Images Sekurova builds itself (`sekurova/*`) are not pinned: they are never
 pulled (core.sandbox.docker_runtime.pull_policy).
 """
 

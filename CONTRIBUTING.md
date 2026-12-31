@@ -1,4 +1,4 @@
-# Contributing to Bulwark
+# Contributing to Sekurova
 
 Bug reports, adapter improvements and documentation fixes are welcome. For anything larger than a small
 fix, open an issue first so we can agree on the approach.

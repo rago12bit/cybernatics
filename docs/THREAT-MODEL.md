@@ -1,6 +1,6 @@
 # Threat model
 
-Bulwark downloads or accepts untrusted code and runs third-party tools over it, then renders what those
+Sekurova downloads or accepts untrusted code and runs third-party tools over it, then renders what those
 tools say. That is an attack surface. This document lists what we defend against, what actually exists in
 the code today, and what does not. Status is stated per threat so it can be checked, not assumed.
 
@@ -124,10 +124,10 @@ inject hostile titles, paths, snippets and descriptions into each of them (`web/
 `tests/unit/test_export.py`).
 
 ### T10 Malicious scanner image (Done, residual accepted 2026-10-15)
-- **Done (2026-10-14):** the images Bulwark builds itself (`bulwark/*`: every scanner -- gitleaks too since
+- **Done (2026-10-14):** the images Sekurova builds itself (`sekurova/*`: every scanner -- gitleaks too since
   2026-10-15 -- the import parser, Nuclei, the egress sidecar) are run with `--pull=never` (`core.sandbox.docker_runtime.
   pull_policy`) and built, never pulled, by compose (`pull_policy: build`). Before, an image not built
-  locally was fetched as `docker.io/bulwark/<tool>`, a Docker Hub namespace Bulwark does not own (no public
+  locally was fetched as `docker.io/sekurova/<tool>`, a Docker Hub namespace Sekurova does not own (no public
   repository there on 2026-10-14): whoever registered it would have had their image run as a scanner, and
   `docker compose pull` would have fetched it over a local build. A missing image is now "No such image",
   reported as that tool's error. Gitleaks, the one scanner run from its author's image, is pinned by digest,
@@ -135,7 +135,7 @@ inject hostile titles, paths, snippets and descriptions into each of them (`web/
   pinned by digest. A plugin's image runs by the digest its publisher's signature covers (the signed
   payload's `docker-manifest-digest`, `core.plugins.signing.pinned_reference`), so a tag moved between the
   signature check and the run cannot swap it.
-- **Done (2026-10-14):** every other image is pinned by digest too: the 22 `FROM` lines the `bulwark/*`
+- **Done (2026-10-14):** every other image is pinned by digest too: the 22 `FROM` lines the `sekurova/*`
   and web images are built from, the 9 images compose pulls (the two `:latest` ones as the versions they
   pointed to, `rustfs/rustfs:1.0.1` and `tecnativa/docker-socket-proxy:v0.5.0`), ZAP (`2.17.0`, which
   `stable` pointed to) and CI's Postgres. A rebuild or a pull gets exactly the image pinned; tests fail
@@ -171,7 +171,7 @@ inject hostile titles, paths, snippets and descriptions into each of them (`web/
   the T1 sandbox (no network, read-only, no capabilities), which bounds what a bad image can do to
   misreporting and the host-kernel exposure T1 already names; (b) Dependabot proposes each digest change
   as a reviewable pull request; (c) the alternatives are worse for a self-hosted tool: Docker Hardened
-  Images are signed but need a Docker account to pull, which every operator building Bulwark would then
+  Images are signed but need a Docker account to pull, which every operator building Sekurova would then
   need. The trust anchors that remain are the pinned digests of cosign and the golang images, and the
   sha256 of slsa-verifier. **Re-open when** a publisher starts signing (move it to `signed`), Docker signs
   its Official Images again, or a deployment can require a Docker login (switch to Hardened Images).
@@ -185,9 +185,9 @@ inject hostile titles, paths, snippets and descriptions into each of them (`web/
   accounts that sign in through the organization's identity provider, with roles per organization,
   business unit and project, and tokens that act as their person and die with them (T18, ADR-0058).
 - **Done since (2026-12):** request-rate limits per token, session or address, and an address that sends
-  more than `BULWARK_RATE_LIMIT_AUTH_FAILURES` bad credentials in ten minutes may only use credentials
+  more than `SEKUROVA_RATE_LIMIT_AUTH_FAILURES` bad credentials in ten minutes may only use credentials
   already accepted (`api/rate_limit.py`). Online guessing is capped on top of the 160 random bits.
-- **Open:** the shared `BULWARK_API_TOKEN` still exists for the operator and has every scope. Keep it for
+- **Open:** the shared `SEKUROVA_API_TOKEN` still exists for the operator and has every scope. Keep it for
   automation you control. The limits fail open when Redis is down, and a WebSocket's first-message token
   is not counted.
 
@@ -227,8 +227,8 @@ is the fix and is not done. Status: Partial.
 
 ### T15: scan results can be altered after the fact
 
-`bulwark attest sign` and `bulwark attest provenance` sign a report, SARIF or SBOM with a cosign key pair and record
-which Bulwark and which scanner images (by content hash) produced it, with the result counts. cosign runs in a
+`sekurova attest sign` and `sekurova attest provenance` sign a report, SARIF or SBOM with a cosign key pair and record
+which Sekurova and which scanner images (by content hash) produced it, with the result counts. cosign runs in a
 container with no network and a read-only root filesystem; the key is mounted read-only and its password is passed
 by environment-variable name, never on a command line. **Residual:** signatures are key-based with no transparency
 log, so they prove who held the key but not when the signature was made; a stolen key forges results; keyless
@@ -238,7 +238,7 @@ run, and the attestation says nothing about whether the findings are correct. St
 ### T16: a wrong VEX claim (Week 69, ADR-0053)
 
 A `not_affected` statement published to customers that is not true hides a real exposure from them.
-**Done:** Bulwark only proposes; a person confirms each statement with a personal token (the shared
+**Done:** Sekurova only proposes; a person confirms each statement with a personal token (the shared
 token is refused), and the confirmation, the evidence and its limits are in the statement and the
 audit log. Evidence errs towards "used" (names matched loosely, an unknown import name means "can't
 tell"); nothing is proposed for malicious packages, uncertain versions or unscanned projects. A
@@ -253,7 +253,7 @@ A pack holds an organization's SLA history, risk acceptances, issue counts and a
 **Done:** packs are stored under forced RLS and served only to their organization; the audit extract
 shows other organizations' entries as hashes only, which still lets every link be recomputed
 (version-2 entries put the organization inside the hash); payloads are never in the log, only their
-digests. `verify.py` checks the files and the chain without Bulwark; the manifest is signed with
+digests. `verify.py` checks the files and the chain without Sekurova; the manifest is signed with
 cosign when a key is configured, and a pack is never produced unsigned after signing failed.
 Checkpoints can be verified against Rekor offline. **Residual:** the number and timing of other
 organizations' audit entries are visible in an extract; entries from before migration 0041 can be
@@ -282,10 +282,10 @@ a provider administrator can sign in as anyone the provider vouches for. Status:
 
 ### T19: agents and pull request comments (Week 76, plan threat T29, ADR-0059)
 
-**MCP server.** `bulwark mcp` calls the API with the person's own token, so scopes, roles, project
+**MCP server.** `sekurova mcp` calls the API with the person's own token, so scopes, roles, project
 limits and RLS apply unchanged; the shared token is refused; ids are checked before a request;
 redirects are not followed and a remote API must be https. Read-only by default (`run_scan` needs
-`--allow-scans` and a token that may write scans); no tool changes a status. Every value Bulwark
+`--allow-scans` and a token that may write scans); no tool changes a status. Every value Sekurova
 does not set itself is wrapped as `{"untrusted_text": ...}`, default-deny: a trusted key must also
 hold a value that looks like one. Hidden and reordering characters are shown as `<U+XXXX>`; long
 text is cut. Tested with a Hypothesis property (no unwrapped string escapes) and live: a planted
@@ -302,7 +302,7 @@ preview shows the findings and the token cap and spends nothing; the confirm rep
 is refused when the pull request has new commits since the preview, the code has expired (24 h) or
 been used, the monthly budget cannot cover the cap, or the organization is at its concurrency limit.
 The agent stops at the cap (checked before each model call) and every token is charged to the
-organization's budget. Results are posted as comments; Bulwark never pushes to the branch. Tested on
+organization's budget. Results are posted as comments; Sekurova never pushes to the branch. Tested on
 SQLite, on Postgres (RLS, a project-limited guest), and live with the real worker on Temporal.
 **Residual:** not exercised with a real GitHub App or a real model; a scan of the head commit is
 matched by the commit the webhook named, so a push in the seconds between the webhook and the clone

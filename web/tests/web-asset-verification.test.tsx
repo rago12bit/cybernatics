@@ -16,8 +16,8 @@ const PENDING = {
   domain: "example.com",
   method: "dns_txt",
   status: "pending",
-  record_name: "_bulwark-challenge.example.com",
-  record_value: "bulwark-site-verification=tok123",
+  record_name: "_sekurova-challenge.example.com",
+  record_value: "sekurova-site-verification=tok123",
   well_known_url: null,
   file_content: null,
   created_at: "2026-10-01T00:00:00Z",
@@ -76,8 +76,8 @@ describe("WebAssetVerification", () => {
       await new Promise((r) => setTimeout(r, 20));
     });
     expect(sent).toMatchObject({ domain: "example.com", method: "dns_txt" });
-    expect(host.textContent).toContain("_bulwark-challenge.example.com");
-    expect(host.textContent).toContain("bulwark-site-verification=tok123");
+    expect(host.textContent).toContain("_sekurova-challenge.example.com");
+    expect(host.textContent).toContain("sekurova-site-verification=tok123");
   });
 
   it("links the site to a git or archive project when one is picked", async () => {
@@ -255,13 +255,13 @@ describe("WebAssetVerification", () => {
           method: "well_known",
           record_name: null,
           record_value: null,
-          well_known_url: "https://example.com/.well-known/bulwark-verification.txt",
+          well_known_url: "https://example.com/.well-known/sekurova-verification.txt",
           file_content: "tok123",
         }),
       ),
     );
     const host = await mount({ assetId: "a1" });
-    expect(host.textContent).toContain("https://example.com/.well-known/bulwark-verification.txt");
+    expect(host.textContent).toContain("https://example.com/.well-known/sekurova-verification.txt");
     expect(host.textContent).toContain("tok123");
   });
 });

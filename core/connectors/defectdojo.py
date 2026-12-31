@@ -13,7 +13,7 @@ closed or marked false positive in DefectDojo leaves the list, and reimport clos
 
 **Out.** The project's open Issues as SARIF (the exporter every scan report uses), posted to
 `/api/v2/import-scan/` the first time and `/api/v2/reimport-scan/` into the same Test after that,
-with `close_old_findings` so DefectDojo closes what Bulwark no longer has open. Issues that came
+with `close_old_findings` so DefectDojo closes what Sekurova no longer has open. Issues that came
 *from* DefectDojo are left out, or the two would echo each other's findings forever.
 
 The token is a DefectDojo API v2 key (`Authorization: Token ...`). DefectDojo's user should have
@@ -63,7 +63,7 @@ def _headers(token: str) -> dict[str, str]:
     return {
         "Authorization": f"Token {token}",
         "Accept": "application/json",
-        "User-Agent": "bulwark-connector",
+        "User-Agent": "sekurova-connector",
     }
 
 
@@ -249,7 +249,7 @@ def push(
     engagement_id: int | None,
     product_name: str | None,
     engagement_name: str | None,
-    product_type_name: str = "Bulwark",
+    product_type_name: str = "Sekurova",
 ) -> int:
     """Import (first time) or reimport (into `test_id`) a SARIF file. Returns DefectDojo's Test id,
     which the next push reimports into."""
@@ -284,7 +284,7 @@ def push(
         "POST",
         f"{base}/api/v2/{endpoint}/",
         data=fields,
-        files={"file": ("bulwark.sarif", sarif, "application/json")},
+        files={"file": ("sekurova.sarif", sarif, "application/json")},
     )
     body = request.read()
     headers = {**_headers(token), "Content-Type": request.headers["content-type"]}

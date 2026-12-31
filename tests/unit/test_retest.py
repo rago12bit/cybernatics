@@ -29,7 +29,7 @@ from tests.unit.test_api_ingest import (
 from tests.unit.test_engagements import create, manual
 from tests.unit.test_sla import finding, scan
 
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 
 
 def issues_by_title(env: Env) -> dict[str, IssueRow]:
@@ -305,7 +305,7 @@ def test_the_api_runs_a_targeted_retest_in_the_background(
     assert after["runs"][0]["detail"] == "semgrep rule rule-1 no longer fires on app/m1.py."
     assert after["targeted"]["available"] is False  # it is fixed now
     queued: list[tuple[str, str]] = []
-    env.client.app.state.bulwark.enqueue_retest = lambda rid, org: queued.append((rid, org))  # type: ignore[attr-defined]
+    env.client.app.state.sekurova.enqueue_retest = lambda rid, org: queued.append((rid, org))  # type: ignore[attr-defined]
     scan(env, [finding(2, Severity.HIGH)])
     other = _issue(env, "Problem 2")
     assert env.client.post(f"/v2/issues/{other.id}/retest/run", headers=AUTH).status_code == 202
@@ -480,7 +480,7 @@ def test_a_targeted_retest_hands_the_tool_a_directory_the_docker_daemon_can_moun
     env: Env,
 ) -> None:
     """Scanner containers are started by the host's Docker daemon, which bind-mounts the directory
-    it is handed. In the Compose stack only BULWARK_WORKDIR is the same path in the worker and on
+    it is handed. In the Compose stack only SEKUROVA_WORKDIR is the same path in the worker and on
     the host, so a copy made in the worker's own /tmp reached the scanner as an empty directory: the
     rule "no longer fired" and the Issue was marked fixed with nothing changed (seen live on
     NodeGoat's y18n advisory, 2026-12-05)."""

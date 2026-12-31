@@ -1,6 +1,6 @@
 # Importing reports
 
-Bulwark can take findings from tools it does not run: a SARIF file from CodeQL, a CycloneDX file with
+Sekurova can take findings from tools it does not run: a SARIF file from CodeQL, a CycloneDX file with
 a `vulnerabilities` section, a scan from another scanner. It is one endpoint, and **importing is
 reimporting with an empty history**: the first upload into a *Test* creates everything; every later
 one is compared with the previous one and tells you what changed.
@@ -9,10 +9,10 @@ one is compared with the previous one and tells you what changed.
 curl -H "Authorization: Bearer $TOKEN" \
   -F project=$PROJECT_ID \
   -F file=@codeql.sarif \
-  $BULWARK/v2/ingest
+  $SEKUROVA/v2/ingest
 # 202 {"import_id": "...", "status": "queued", "parser": "sarif", "confidence": 0.99, ...}
 
-curl -H "Authorization: Bearer $TOKEN" $BULWARK/v2/imports/$IMPORT_ID
+curl -H "Authorization: Bearer $TOKEN" $SEKUROVA/v2/imports/$IMPORT_ID
 # {"status": "applied", "counts": {"new": 38, "unchanged": 212, "reopened": 4, "closed": 17, ...}}
 ```
 
@@ -121,7 +121,7 @@ finding: `category: dast`), `package`, `version`, `ecosystem` (a dependency: `ca
 `recommendation`, `references`. A severity that is neither in `severity_map` nor a common word nor a
 0-10 score imports as Info, and the import says how many.
 
-The **draft** comes from the model when one is configured (`BULWARK_LLM_ROUTE_MAPPER`, the gateway's
+The **draft** comes from the model when one is configured (`SEKUROVA_LLM_ROUTE_MAPPER`, the gateway's
 usual routing and privacy mode), otherwise from field names. The model sees the sample's description,
 never the file; any path it names that the sample does not have is dropped, and the draft says so. A
 person saves the mapping; imports never involve a model. When an upload is not recognised, saved
@@ -139,10 +139,10 @@ like an upload: new, unchanged, reopened, closed ([ADR-0045](adr/0045-connectors
 | `github_dependabot` | open Dependabot alerts | the GitHub App, *Dependabot alerts: read* |
 | `gitlab` | detected and confirmed vulnerabilities (GraphQL) | a `read_api` token, Developer role, GitLab Ultimate |
 | `defectdojo_import` | a product's active, non-duplicate findings | a DefectDojo API v2 key that can read the product |
-| `defectdojo_export` | *pushes* the project's open Issues as SARIF, to `engagement_id` or to `product_name` + `engagement_name` (created, with `product_type_name`, default "Bulwark") | a key that can import scans into the engagement |
+| `defectdojo_export` | *pushes* the project's open Issues as SARIF, to `engagement_id` or to `product_name` + `engagement_name` (created, with `product_type_name`, default "Sekurova") | a key that can import scans into the engagement |
 
 ```bash
-curl -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" $BULWARK/v2/connectors \
+curl -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" $SEKUROVA/v2/connectors \
   -d '{"project_id": "'$PROJECT_ID'", "kind": "gitlab", "name": "GitLab payments",
        "config": {"base_url": "https://gitlab.com", "project": "acme/payments"},
        "credential": "glpat-...", "interval_minutes": 360}'
@@ -182,7 +182,7 @@ A **Test** is the thing a later upload is compared with. By default an upload go
 standing `import` engagement, in a Test named for the format. Name it yourself to keep tools apart:
 
 ```bash
-curl ... -F project=$PROJECT_ID -F test="Nessus external" -F file=@scan.sarif $BULWARK/v2/ingest
+curl ... -F project=$PROJECT_ID -F test="Nessus external" -F file=@scan.sarif $SEKUROVA/v2/ingest
 curl ... -F project=$PROJECT_ID -F engagement_type=assessment -F engagement_name="Q3 pentest" ...
 curl ... -F test_id=$TEST_ID ...            # into an existing Test
 ```
@@ -227,8 +227,8 @@ preview and the import are the same computation, so the counts do not differ.
 - **The most recent import into a Test can be reverted** (`POST /v2/imports/{id}/revert`). Issues are
   restored only if nothing has changed them since; anything newer is left alone and reported as
   `skipped`.
-- Limits: `BULWARK_MAX_UPLOAD_BYTES` (default 100 MB), 64 levels of nesting, 60 s of parsing,
-  500 000 findings per file. `BULWARK_INGEST_SANDBOX=0` parses in the worker instead of a container;
+- Limits: `SEKUROVA_MAX_UPLOAD_BYTES` (default 100 MB), 64 levels of nesting, 60 s of parsing,
+  500 000 findings per file. `SEKUROVA_INGEST_SANDBOX=0` parses in the worker instead of a container;
   that is for tests and local development only.
 
 ## Permissions

@@ -2,7 +2,7 @@
 # Runs once, only on first-ever initialization of an empty data directory (the standard Postgres
 # image's own docker-entrypoint-initdb.d convention) -- creates the dedicated role Temporal's
 # third-party auto-setup image connects as (Week 47 task 3, plan §22.2, ADR-0033), so it never
-# shares an identity with any of Bulwark's own mTLS-authenticated services. CREATEDB is required:
+# shares an identity with any of Sekurova's own mTLS-authenticated services. CREATEDB is required:
 # Temporal's auto-setup creates its own `temporal`/`temporal_visibility` databases on first run.
 set -e
 : "${TEMPORAL_DB_PASSWORD:?TEMPORAL_DB_PASSWORD must be set for the postgres container (see scripts/init-env.sh)}"

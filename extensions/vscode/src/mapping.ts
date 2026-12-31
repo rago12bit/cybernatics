@@ -1,5 +1,5 @@
 import * as path from "node:path";
-import type { BulwarkFinding, Severity } from "./types";
+import type { SekurovaFinding, Severity } from "./types";
 
 /** Plain numbers matching vscode.DiagnosticSeverity, so this file needs no `vscode` import. */
 export const SEVERITY_LEVEL: Record<Severity, 0 | 1 | 2 | 3> = {
@@ -13,7 +13,7 @@ export const SEVERITY_LEVEL: Record<Severity, 0 | 1 | 2 | 3> = {
 const ORDER: Severity[] = ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"];
 
 /** Findings at or above `min`. An unknown threshold keeps everything rather than hiding results. */
-export function atLeast(findings: BulwarkFinding[], min: string): BulwarkFinding[] {
+export function atLeast(findings: SekurovaFinding[], min: string): SekurovaFinding[] {
   const floor = ORDER.indexOf(min as Severity);
   return floor <= 0 ? findings : findings.filter((f) => ORDER.indexOf(f.severity) >= floor);
 }
@@ -25,7 +25,7 @@ export interface DiagnosticSpec {
   message: string;
   level: 0 | 1 | 2 | 3;
   code: string;
-  finding: BulwarkFinding;
+  finding: SekurovaFinding;
 }
 
 /**
@@ -39,13 +39,13 @@ export function resolveInside(root: string, rel: string): string | null {
   return back && !back.startsWith("..") && !path.isAbsolute(back) ? abs : null;
 }
 
-export function message(f: BulwarkFinding): string {
+export function message(f: SekurovaFinding): string {
   const tag = f.riskScore === null ? "" : ` (risk ${f.riskScore})`;
   const by = f.tools.length ? ` [${f.tools.join(", ")}]` : "";
   return `${f.title}${tag}${by}`;
 }
 
-export function toSpecs(root: string, findings: BulwarkFinding[]): { specs: DiagnosticSpec[]; refused: number } {
+export function toSpecs(root: string, findings: SekurovaFinding[]): { specs: DiagnosticSpec[]; refused: number } {
   const specs: DiagnosticSpec[] = [];
   let refused = 0;
   for (const f of findings) {

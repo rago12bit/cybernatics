@@ -36,9 +36,9 @@ until a person confirms it.
 Hosted-only, and needs a git-sourced asset (it re-clones over HTTPS to run code intelligence fresh):
 
 ```bash
-export BULWARK_LLM_ENABLED=1
-export BULWARK_LLM_API_KEY=...
-export BULWARK_LLM_ROUTE_HYPOTHESES=hosted   # optional: this task's own route
+export SEKUROVA_LLM_ENABLED=1
+export SEKUROVA_LLM_API_KEY=...
+export SEKUROVA_LLM_ROUTE_HYPOTHESES=hosted   # optional: this task's own route
 ```
 
 ## API

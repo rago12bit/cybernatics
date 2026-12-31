@@ -1,7 +1,7 @@
 """Week 69 under REAL Row-Level Security (migration 0041): what a project's code uses, its VEX
 statements, a person's compliance statuses and the evidence packs belong to one organization; and an
 evidence pack's audit-log extract shows another organization's entries as hashes only. Runs as
-`bulwark_worker`. Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head)."""
+`bulwark_worker`. Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head)."""
 
 from __future__ import annotations
 

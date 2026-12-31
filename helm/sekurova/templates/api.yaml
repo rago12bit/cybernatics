@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "sekurova.fullname" . }}-api
+  labels: {{- include "sekurova.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicas }}
+  selector:
+    matchLabels: {{- include "sekurova.selectorLabels" (dict "component" "api" "root" $) | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "sekurova.selectorLabels" (dict "component" "api" "root" $) | nindent 8 }}
+    spec:
+      initContainers:
+        {{- include "sekurova.waitForDepsInitContainers" . | nindent 8 }}
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - uvicorn
+            - api.main:app
+            - --host=0.0.0.0
+            - --port=8000
+            - --log-config=api/log_config.json
+            - --no-access-log
+          ports: [{ containerPort: 8000 }]
+          env:
+            {{- include "sekurova.sharedEnv" . | nindent 12 }}
+            - name: SEKUROVA_DATABASE_URL
+              valueFrom:
+                secretKeyRef: { name: {{ include "sekurova.fullname" . }}-secrets, key: database-url-api }
+            - name: SEKUROVA_S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: { name: {{ include "sekurova.fullname" . }}-secrets, key: objectstore-access-key }
+            - name: SEKUROVA_S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef: { name: {{ include "sekurova.fullname" . }}-secrets, key: objectstore-secret-key }
+            - name: SEKUROVA_OPENBAO_TOKEN
+              valueFrom:
+                secretKeyRef: { name: {{ include "sekurova.fullname" . }}-secrets, key: openbao-dev-root-token }
+            - name: SEKUROVA_API_TOKEN
+              valueFrom:
+                secretKeyRef: { name: {{ include "sekurova.fullname" . }}-secrets, key: sekurova-api-token }
+            - name: SEKUROVA_CORS_ORIGINS
+              value: {{ .Values.api.corsOrigins | quote }}
+            - name: SEKUROVA_ATTACHMENTS_ORIGIN
+              value: {{ .Values.api.attachmentsOrigin | default "" | quote }}
+            - name: SEKUROVA_RATE_LIMIT_PER_MINUTE
+              value: {{ .Values.api.rateLimit.perMinute | quote }}
+            - name: SEKUROVA_RATE_LIMIT_AUTH_FAILURES
+              value: {{ .Values.api.rateLimit.authFailures | quote }}
+            - name: FORWARDED_ALLOW_IPS
+              value: {{ .Values.api.forwardedAllowIps | quote }}
+            - name: SEKUROVA_LLM_ENABLED
+              value: {{ .Values.api.llm.enabled | ternary "1" "0" | quote }}
+            - name: SEKUROVA_LLM_MODEL
+              value: {{ .Values.api.llm.model | quote }}
+            {{- if .Values.api.llm.enabled }}
+            - name: SEKUROVA_LLM_API_KEY
+              valueFrom:
+                secretKeyRef: { name: {{ include "sekurova.fullname" . }}-secrets, key: llm-api-key }
+            {{- end }}
+          volumeMounts:
+            - { name: workdir, mountPath: /workdir }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          resources: {{- .Values.api.resources | toYaml | nindent 12 }}
+      volumes:
+        - name: workdir
+          persistentVolumeClaim: { claimName: {{ include "sekurova.workdirClaimName" . }} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "sekurova.fullname" . }}-api
+  labels: {{- include "sekurova.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.api.service.type }}
+  selector: {{- include "sekurova.selectorLabels" (dict "component" "api" "root" $) | nindent 4 }}
+  ports: [{ port: {{ .Values.api.service.port }}, targetPort: 8000 }]

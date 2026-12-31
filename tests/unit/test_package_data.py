@@ -1,5 +1,5 @@
 """Every data file the code reads at runtime must be in the installed package, not only in a source
-checkout. The GitHub Action installs Bulwark with a plain `pip install`, and the taint catalogs were
+checkout. The GitHub Action installs Sekurova with a plain `pip install`, and the taint catalogs were
 missing from it: every Action scan logged a traceback and silently skipped taint analysis."""
 
 from __future__ import annotations

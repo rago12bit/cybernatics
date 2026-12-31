@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { ComponentsScreen } from "@/components/ComponentsScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Components · Bulwark" };
+export const metadata: Metadata = { title: "Components · Sekurova" };
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 

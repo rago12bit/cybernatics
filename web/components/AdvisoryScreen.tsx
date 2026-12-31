@@ -57,7 +57,7 @@ function Imported({ u }: { u: AdvisoryUse }) {
 function ImportedOnly({ u }: { u: AdvisoryUse }) {
   if (u.reachable === true) return <span className="ds-adv-yes" title={u.reachable_reason}>Yes</span>;
   if (u.reachable === false) return <span title={u.reachable_reason}>Not by application code</span>;
-  return <span className="ds-adv-meta" title={u.reachable_reason || "Reachability is analysed for Python and JavaScript projects scanned by Bulwark"}>Can&apos;t tell</span>;
+  return <span className="ds-adv-meta" title={u.reachable_reason || "Reachability is analysed for Python and JavaScript projects scanned by Sekurova"}>Can&apos;t tell</span>;
 }
 
 const issueWord = (i: { state: string; triage_status?: string }) =>

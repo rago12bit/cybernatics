@@ -3,7 +3,7 @@
 A library is its ecosystem plus its name as that ecosystem compares names: PyPI folds case and
 treats `-`, `_` and `.` alike (PEP 503), npm names are lower case (the purl spec says so too), and
 Go module paths and Maven coordinates are compared exactly. The name itself is kept in the form
-OSV and the rest of Bulwark write it -- Maven as `group:artifact`, npm scopes as `@scope/name` --
+OSV and the rest of Sekurova write it -- Maven as `group:artifact`, npm scopes as `@scope/name` --
 so the advisory engine (Week 68) can look a library up by the name an advisory gives.
 """
 

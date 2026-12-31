@@ -6,7 +6,7 @@ Status: Accepted (2026-10-08), Week 76 (plan §50, threat T29). Builds on
 
 ## Context
 
-Plan §50 asks for two ways for agents to use Bulwark:
+Plan §50 asks for two ways for agents to use Sekurova:
 
 - an MCP server with `list_issues`, `get_issue` (with the taint path and evidence),
   `get_verified_fix`, `search_components` and `run_scan`: "read-only by default, token-scoped and
@@ -20,9 +20,9 @@ changes a status without a person, and never runs without a budget.
 
 ## Decision
 
-**The MCP server is a client of the API, not a second door to the database.** `bulwark mcp` (stdio,
+**The MCP server is a client of the API, not a second door to the database.** `sekurova mcp` (stdio,
 the official Python SDK) calls the API with the person's personal token, read from
-`BULWARK_MCP_TOKEN` and never from the command line. Every rule the API enforces -- scopes, the role on
+`SEKUROVA_MCP_TOKEN` and never from the command line. Every rule the API enforces -- scopes, the role on
 each project, the guest database role, RLS -- applies unchanged, and nothing about tenancy is
 reimplemented. The deployment's shared token is refused: an agent must be someone. Ids are checked
 before they become a path, redirects are not followed, and a non-local API must be https, so the
@@ -32,7 +32,7 @@ token goes nowhere but the configured address.
 with `--allow-scans` *and* the token may write scans. No tool triages, accepts, closes or approves.
 
 **Untrusted text is labelled, default-deny.** Every value in a result is wrapped as
-`{"untrusted_text": ...}` unless its key is one Bulwark sets (ids, severities, dates, counts) *and*
+`{"untrusted_text": ...}` unless its key is one Sekurova sets (ids, severities, dates, counts) *and*
 its value looks like one; a key that is not an identifier (a file path used as a key) becomes a
 `{key, value}` pair with the key wrapped. Inside a wrapper, characters that hide or reorder text are
 shown as `<U+XXXX>`, terminal escapes as `<ESC ...>`, and long text is cut with a note. Each result
@@ -42,12 +42,12 @@ agent. This informs the agent; it cannot stop one, which docs/mcp.md says plainl
 **`/fix` is a two-step conversation on the pull request.** `/fix` (the whole first line of a new
 comment) gets a preview: up to five findings this pull request introduced (new in the pull request
 scan, code, secrets or configuration -- a dependency bump is not a patch), the token cap
-(`BULWARK_FIX_TOKENS_PER_FINDING` per finding), its price when one is configured, and the budget left.
+(`SEKUROVA_FIX_TOKENS_PER_FINDING` per finding), its price when one is configured, and the budget left.
 Nothing runs. `/fix confirm <code>` starts one verified-fix run per finding; `/fix cancel <code>`
 withdraws it. A code works once and for 24 hours, and a new preview replaces the old one.
 
 **Who may.** GitHub says who wrote the comment and how they relate to the repository
-(`author_association`: owner, member or collaborator, not contributor). Bulwark says what they may
+(`author_association`: owner, member or collaborator, not contributor). Sekurova says what they may
 do: an admin links a GitHub login to a person (only an admin, since a person naming their own login
 could name someone else's; unique per organization without case), and that person's role on the
 project must be Member or higher. Both are checked on the preview and again on the confirm, with the

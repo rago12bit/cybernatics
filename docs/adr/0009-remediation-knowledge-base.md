@@ -37,6 +37,6 @@ the data it is reported on.
 ## Consequences
 - Plain-English queries without shared vocabulary miss (for example, "server fetches a URL supplied by the
   user" does not find the SSRF sheet). Findings with a CWE or OWASP tag do not depend on this.
-- Changing the embedder or dimension means a new migration and `bulwark kb load`.
+- Changing the embedder or dimension means a new migration and `sekurova kb load`.
 - CC BY-SA share-alike applies to the cheat-sheet chunks (`core/rag/corpus/NOTICE.md`); the rest stays Apache-2.0.
 - Everything retrieved is passed to a model as data, never instructions (T8).

@@ -162,7 +162,11 @@ def test_the_container_runs_without_privileges_and_is_labelled_for_the_reaper(
 ) -> None:
     captured = _capture_argv(monkeypatch)
     nuclei.run_nuclei("https://example.com/")
-    for flag in ("--cap-drop=ALL", "--security-opt=no-new-privileges", "--label=bulwark.managed=1"):
+    for flag in (
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--label=sekurova.managed=1",
+    ):
         assert flag in captured["argv"], flag
 
 
@@ -216,11 +220,11 @@ def test_a_run_that_times_out_keeps_what_it_found_and_kills_its_container(monkey
         assert "kept the 2 finding(s)" in str(exc)
     assert time.monotonic() - t0 < 15
     name = started["argv"][started["argv"].index("--name") + 1]
-    assert name.startswith("bulwark-nuclei-") and killed == [["docker", "kill", name]]
+    assert name.startswith("sekurova-nuclei-") and killed == [["docker", "kill", name]]
 
 
 # Nuclei's own fatal line, coloured as it prints it even into a pipe (seen 2026-10-14 from
-# bulwark/nuclei:3.11.1 given `-id` of a template that does not exist).
+# sekurova/nuclei:3.11.1 given `-id` of a template that does not exist).
 FTL = "[\x1b[1;31mFTL\x1b[0m] Could not run nuclei: no templates provided for scan\n"
 
 
@@ -249,7 +253,7 @@ def test_a_run_that_fails_raises_with_nucleis_reason_instead_of_finding_nothing(
 
 def test_an_image_that_is_not_there_raises(monkeypatch: Any) -> None:
     _nuclei_that_exits(monkeypatch, 125, stderr=(
-        "docker: Error response from daemon: No such image: bulwark/nuclei:3.11.1\n"))  # fmt: skip
+        "docker: Error response from daemon: No such image: sekurova/nuclei:3.11.1\n"))  # fmt: skip
     with pytest.raises(NucleiError, match="code 125: docker: Error response from daemon: No such"):
         nuclei.run_nuclei("https://example.com/")
 

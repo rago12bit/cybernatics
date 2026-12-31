@@ -15,7 +15,7 @@ The API and the worker write **one JSON object per line** to stderr:
 - **`scan_id` is on every line that belongs to a scan**, including lines from the parallel scanner threads. It travels in
   a context variable, so code does not pass it around. API request lines carry it when the path names a scan.
 - `trace_id` and `span_id` appear when a trace is active, so a log line leads to its trace and back.
-- Set `BULWARK_LOG_FORMAT=text` for human-readable lines, `BULWARK_LOG_LEVEL=DEBUG` for more.
+- Set `SEKUROVA_LOG_FORMAT=text` for human-readable lines, `SEKUROVA_LOG_LEVEL=DEBUG` for more.
 - Secrets that reach a log message or an exception are scrubbed with the detector the LLM layer uses. A newline in a
   message cannot forge another log line (it is JSON-escaped). Request lines log the route template
   (`/scans/{scan_id}`), never raw paths or query strings, which can carry search text.
@@ -50,25 +50,25 @@ and with `--distributed` (Celery task per tool) tool spans are not linked to the
 
 ## Metrics (Prometheus)
 
-The worker serves `/metrics` on port 9101 (`BULWARK_METRICS_PORT`, `0` disables; `BULWARK_METRICS_ADDR`, loopback by
+The worker serves `/metrics` on port 9101 (`SEKUROVA_METRICS_PORT`, `0` disables; `SEKUROVA_METRICS_ADDR`, loopback by
 default, `0.0.0.0` in the compose file). It is **unauthenticated and not published to the host**: only containers on
 the compose network reach it. Do not expose it publicly.
 
 | Metric | Type | Labels |
 |---|---|---|
-| `bulwark_scans_total` | counter | `status` = completed, partial, failed |
-| `bulwark_scan_duration_seconds` | histogram | |
-| `bulwark_scans_in_progress` | gauge | |
-| `bulwark_tool_runs_total` | counter | `tool`, `status` = ok, error, timeout, skipped |
-| `bulwark_tool_duration_seconds` | histogram | `tool` |
-| `bulwark_findings_total` | counter | `severity` |
-| `bulwark_queue_depth` | gauge | read from Redis at scrape time |
+| `sekurova_scans_total` | counter | `status` = completed, partial, failed |
+| `sekurova_scan_duration_seconds` | histogram | |
+| `sekurova_scans_in_progress` | gauge | |
+| `sekurova_tool_runs_total` | counter | `tool`, `status` = ok, error, timeout, skipped |
+| `sekurova_tool_duration_seconds` | histogram | `tool` |
+| `sekurova_findings_total` | counter | `severity` |
+| `sekurova_queue_depth` | gauge | read from Redis at scrape time |
 
 Labels come from fixed sets (anything else becomes `other`), never a scan id or path, so cardinality is bounded. All
 series exist from the first scrape.
 
 **Limits:** counters are per worker process and reset when it restarts (Prometheus handles resets in `rate` and
-`increase`); run more than one worker and Prometheus needs to scrape each. `bulwark_findings_total` counts every scan,
+`increase`); run more than one worker and Prometheus needs to scrape each. `sekurova_findings_total` counts every scan,
 so re-scanning the same code counts its findings again.
 
 ## Dashboard and trace viewer
@@ -79,9 +79,9 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 docker compose --profile observab
 
 | Service | URL | |
 |---|---|---|
-| Grafana | http://localhost:3001 | provisioned "Bulwark overview" dashboard; anonymous viewer, admin password `GRAFANA_ADMIN_PASSWORD` (default `admin`, localhost only) |
+| Grafana | http://localhost:3001 | provisioned "Sekurova overview" dashboard; anonymous viewer, admin password `GRAFANA_ADMIN_PASSWORD` (default `admin`, localhost only) |
 | Prometheus | http://localhost:9090 | scrapes the worker every 5 s, keeps 7 days |
-| Jaeger | http://localhost:16686 | service `bulwark-worker` |
+| Jaeger | http://localhost:16686 | service `sekurova-worker` |
 
 The dashboard has nine panels: queue depth, scans running, scans finished (24 h), scan success rate, scan duration
 p50/p95, per-scanner success rate, per-scanner duration p95, scanner outcomes and findings by severity.

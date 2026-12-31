@@ -17,7 +17,7 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
  * main never sees. Real git, not a fake -- `merge-base` and `worktree` have enough real subtlety
  * (detached HEADs, `.git/worktrees` bookkeeping) that faking them risks testing the fake. */
 async function makeRepo(): Promise<string> {
-  const dir = mkdtempSync(path.join(tmpdir(), "bulwark-gittest-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "sekurova-gittest-"));
   await git(dir, "init", "--quiet", "--initial-branch=main");
   await git(dir, "config", "user.email", "t@example.com");
   await git(dir, "config", "user.name", "Test");

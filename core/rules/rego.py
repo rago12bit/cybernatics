@@ -28,7 +28,7 @@ from typing import Any
 
 from core.policy.opa import _opa_path
 
-PACKAGE = "bulwark.rule"
+PACKAGE = "sekurova.rule"
 TIMEOUT_SECONDS = 10
 MAX_CONDITION = 4000
 DENIED_BUILTINS = frozenset({"http.send", "net.lookup_ip_addr", "opa.runtime"})
@@ -67,7 +67,7 @@ def capabilities_file() -> str:
     caps = json.loads(proc.stdout)
     caps["builtins"] = [b for b in caps["builtins"] if b.get("name") not in DENIED_BUILTINS]
     caps["allow_net"] = []
-    fd, path = tempfile.mkstemp(prefix="bulwark-rego-caps-", suffix=".json")
+    fd, path = tempfile.mkstemp(prefix="sekurova-rego-caps-", suffix=".json")
     with os.fdopen(fd, "w") as f:
         json.dump(caps, f)
     return path
@@ -84,7 +84,7 @@ def _validate_text(condition: str) -> None:
 
 def _with_module(condition: str) -> tuple[str, str]:
     _validate_text(condition)
-    fd, path = tempfile.mkstemp(prefix="bulwark-rule-", suffix=".rego")
+    fd, path = tempfile.mkstemp(prefix="sekurova-rule-", suffix=".rego")
     with os.fdopen(fd, "w") as f:
         f.write(module(condition))
     return path, capabilities_file()

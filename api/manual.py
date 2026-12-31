@@ -53,7 +53,7 @@ class CvssOut(BaseModel):
     vector: str = Field(description="Normalized: metrics in the specification's order.")
     score: float
     rating: str = Field(description="FIRST's rating: None, Low, Medium, High, Critical.")
-    severity: str = Field(description="Bulwark's severity; a 0.0 score is INFO.")
+    severity: str = Field(description="Sekurova's severity; a 0.0 score is INFO.")
 
 
 class CweOut(BaseModel):

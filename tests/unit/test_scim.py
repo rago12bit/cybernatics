@@ -19,7 +19,7 @@ from tests.unit.test_api_ingest import (
     env,  # noqa: F401  (the fixture)
 )
 
-ORG_B = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+ORG_B = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 OKTA_USER = {
     "schemas": [scim.USER], "userName": "Meera.S@acme.test", "externalId": "00u1",
     "name": {"givenName": "Meera", "familyName": "S"}, "emails": [

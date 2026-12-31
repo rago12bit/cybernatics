@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 570" role="img" aria-labelledby="ti de">
-<title id="ti">Bulwark architecture</title>
+<title id="ti">Sekurova architecture</title>
 <desc id="de">A client submits a Git URL or archive to the FastAPI service, which queues a job in Redis and records it in Postgres. A Celery worker runs five scanners (Bandit, Semgrep, Gitleaks, Trivy, OSV-Scanner) in isolated containers and stores raw output in an S3 store. Adapters normalise results into a canonical finding, correlation merges duplicates, CWE and OWASP mapping and secret redaction follow, and findings are stored in Postgres.</desc>
 <defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fd6c2"/></marker></defs>
 <style>
@@ -10,7 +10,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .a{stroke:#7fd6c2;stroke-width:1.5;fill:none}
 </style>
 <rect class="bg" width="1200" height="570"/>
-<text x="20" y="34" class="l" text-anchor="start">BULWARK ARCHITECTURE</text>
+<text x="20" y="34" class="l" text-anchor="start">SEKUROVA ARCHITECTURE</text>
 <rect x="240" y="60" width="920" height="440" rx="6" class="z"/>
 <text x="258" y="84" class="l" text-anchor="start">YOUR MACHINE  ·  docker compose</text>
 <rect x="560" y="110" width="250" height="370" rx="6" class="z2"/>

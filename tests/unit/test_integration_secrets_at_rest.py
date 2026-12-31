@@ -24,7 +24,7 @@ SLACK = "https://hooks.slack.com/services/T000/B000/not-a-real-hook"
 
 @pytest.fixture(autouse=True)
 def no_key(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    for var in (fields.ENV_VAR, "BULWARK_OPENBAO_ADDR", "BULWARK_OPENBAO_TOKEN"):
+    for var in (fields.ENV_VAR, "SEKUROVA_OPENBAO_ADDR", "SEKUROVA_OPENBAO_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     fields.reset_key_cache()
     yield
@@ -82,7 +82,7 @@ def test_without_a_key_values_are_stored_as_before(
         save(sessions, github_token=TOKEN)
     assert stored(sessions, "github_token") == TOKEN
     assert read(sessions).github_token == TOKEN
-    assert "BULWARK_SECRETS_KEY is not set" in caplog.text
+    assert "SEKUROVA_SECRETS_KEY is not set" in caplog.text
 
 
 def test_values_saved_before_the_key_still_read_and_are_encrypted_on_request(

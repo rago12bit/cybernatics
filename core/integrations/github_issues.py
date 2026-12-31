@@ -1,4 +1,4 @@
-"""Create and update GitHub Issues from Bulwark Issues (Week 51 task 2, plan §23).
+"""Create and update GitHub Issues from Sekurova Issues (Week 51 task 2, plan §23).
 
 Deliberately separate from `core.github_app` (the GitHub *App* integration for PR-triggered
 scanning, Week 30/ADR-0017): that flow authenticates as an installed App and is about running
@@ -41,7 +41,7 @@ def _headers(token: str) -> dict[str, str]:
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "bulwark-integrations",
+        "User-Agent": "sekurova-integrations",
         "Content-Type": "application/json",
     }
 

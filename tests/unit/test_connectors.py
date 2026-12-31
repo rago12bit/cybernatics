@@ -2,7 +2,7 @@
 response bodies follow each vendor's documented examples (GitHub REST "List code scanning alerts for
 a repository" and "List Dependabot alerts", GitLab GraphQL `Project.vulnerabilities`, DefectDojo API
 v2 `/findings/`), and the GitLab query is checked against gitlab.com's published schema and a real
-gitlab.com response recorded on 2026-10-05. What is tested is what Bulwark does with them: the
+gitlab.com response recorded on 2026-10-05. What is tested is what Sekurova does with them: the
 mapping, pagination that stays on its host, never applying a partial or suspicious pull, and health.
 """
 
@@ -36,7 +36,7 @@ from tests.unit.test_api_ingest import (
 )
 
 GOLDEN = Path("tests/golden/connectors")
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 
 
 class Fake:
@@ -431,10 +431,10 @@ def test_defectdojo_push_creating_a_product_names_its_type_and_a_refusal_says_wh
     )
     with pytest.raises(ConnectorError, match="HTTP 400 -- .*no product_type_name provided"):
         defectdojo.push(fake, DD, "key", b"{}", test_id=None, engagement_id=None,
-                        product_name="acme-web", engagement_name="From Bulwark")  # fmt: skip
-    assert b'name="product_type_name"\r\n\r\nBulwark' in (fake.calls[0][3] or b"")
+                        product_name="acme-web", engagement_name="From Sekurova")  # fmt: skip
+    assert b'name="product_type_name"\r\n\r\nSekurova' in (fake.calls[0][3] or b"")
     assert defectdojo.push(fake, DD, "key", b"{}", test_id=None, engagement_id=None,
-                           product_name="acme-web", engagement_name="From Bulwark",
+                           product_name="acme-web", engagement_name="From Sekurova",
                            product_type_name="Web apps") == 9  # fmt: skip
     assert b'name="product_type_name"\r\n\r\nWeb apps' in (fake.calls[1][3] or b"")
 
@@ -447,7 +447,7 @@ def test_an_export_config_keeps_the_product_type_with_a_default(env: Env) -> Non
         default = service.validate_config(s, DEFAULT_ORG_ID, "defectdojo_export", {
             "base_url": "http://localhost:8080", "product_name": "p", "engagement_name": "e"},
             private_ok=True)  # fmt: skip
-    assert (named["product_type_name"], default["product_type_name"]) == ("Web apps", "Bulwark")
+    assert (named["product_type_name"], default["product_type_name"]) == ("Web apps", "Sekurova")
 
 
 def test_defectdojo_push_imports_then_reimports_into_the_same_test() -> None:
@@ -605,7 +605,7 @@ def test_a_failed_page_applies_nothing_and_backs_off(
 def test_a_credential_is_write_only_and_says_where_it_lives(
     env: Env, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("BULWARK_CONNECTOR_ALLOW_PRIVATE", "1")
+    monkeypatch.setenv("SEKUROVA_CONNECTOR_ALLOW_PRIVATE", "1")
     r = add(env, kind="defectdojo_import", name="Dojo",
             config={"base_url": "http://localhost:8080", "product_id": 7}, credential="dd-secret-key")  # fmt: skip
     assert r.status_code == 201, r.text
@@ -633,7 +633,7 @@ def test_a_credential_goes_to_openbao_when_it_is_configured(
             return stored.get(path)
 
     monkeypatch.setattr(service, "_openbao", lambda settings: Bao())
-    monkeypatch.setenv("BULWARK_CONNECTOR_ALLOW_PRIVATE", "1")
+    monkeypatch.setenv("SEKUROVA_CONNECTOR_ALLOW_PRIVATE", "1")
     body = add(env, kind="defectdojo_import", config={"base_url": "http://localhost:8080", "product_id": 7},
                credential="dd-secret-key").json()  # fmt: skip
     assert body["credential_store"] == "openbao" and body["warning"] is None
@@ -706,7 +706,7 @@ def test_disable_enable_and_due(installed: Env) -> None:
 def test_defectdojo_export_sends_open_issues_but_not_those_that_came_from_defectdojo(
     env: Env, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("BULWARK_CONNECTOR_ALLOW_PRIVATE", "1")
+    monkeypatch.setenv("SEKUROVA_CONNECTOR_ALLOW_PRIVATE", "1")
     assert env.import_and_get(SARIF)["status"] == "applied"  # 3 open Issues from Semgrep
     pulls = Fake({("GET", "http://localhost:8080/api/v2/products/7/"): ok({"id": 7}),
                   ("GET", "http://localhost:8080/api/v2/findings/?test__engagement__product=7&active=true"

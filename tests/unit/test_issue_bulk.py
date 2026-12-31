@@ -25,7 +25,7 @@ from tests.unit.test_api_ingest import (
 from tests.unit.test_issue_search import org  # noqa: F401  (the fixture)
 from tests.unit.test_risk_acceptance import token
 
-ORG_B = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+ORG_B = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 
 
 def preview(env: Env, headers: dict[str, str] = AUTH, **body: Any) -> dict[str, Any]:

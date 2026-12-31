@@ -2,7 +2,7 @@
 to one organization. A link resolves with no organization set (`report_links` has no RLS, like
 `api_tokens`), then the PDF is read under the link's organization; another organization's session
 sees no report and no PDF, cannot list or revoke the link, and the link cannot be turned into a
-read of another organization's PDF. Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head)."""
+read of another organization's PDF. Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head)."""
 
 from __future__ import annotations
 

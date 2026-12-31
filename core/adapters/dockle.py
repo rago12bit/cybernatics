@@ -7,11 +7,11 @@ from core.adapters.base import RepoContext, ToolSpec
 from core.adapters.helpers import JsonAdapter, make_finding
 from core.models import Category, Finding
 
-IMAGE_ARCHIVE = "bulwark-image.tar"  # the name `bulwark scan-image` gives the saved image
+IMAGE_ARCHIVE = "bulwark-image.tar"  # the name `sekurova scan-image` gives the saved image
 
 
 class DockleAdapter(JsonAdapter):
-    spec = ToolSpec("dockle", "bulwark/dockle:0.4.15", frozenset({"container"}), frozenset(), 300)
+    spec = ToolSpec("dockle", "sekurova/dockle:0.4.15", frozenset({"container"}), frozenset(), 300)
 
     def build_command(
         self, target: Path, output: Path, ctx: RepoContext | None = None

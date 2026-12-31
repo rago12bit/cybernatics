@@ -495,7 +495,7 @@ def test_a_failing_recomputation_is_recorded(env: Env, monkeypatch: pytest.Monke
 
 def test_a_worker_gets_the_job_when_there_is_one(env: Env) -> None:
     queued: list[tuple[str, str]] = []
-    env.client.app.state.bulwark.enqueue_priority = lambda pid, org: queued.append((pid, org))  # type: ignore[attr-defined]
+    env.client.app.state.sekurova.enqueue_priority = lambda pid, org: queued.append((pid, org))  # type: ignore[attr-defined]
     scan(env, mixed())
     r = put(env)
     assert r.status_code == 202 and r.json()["locked"] is True
@@ -581,7 +581,7 @@ def test_errors_name_the_field_and_another_org_sees_nothing(env: Env) -> None:
     bad = env.client.post(f"/v2/projects/{env.asset_id}/priority/preview",
                           json={"weights": STARTER, "context": {"criticality": "x"}}, headers=AUTH)  # fmt: skip
     assert bad.status_code == 422 and bad.json()["detail"]["field"] == "context.criticality"
-    other = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+    other = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
     url = f"/v2/projects/{env.asset_id}/priority"
     assert env.client.get(url, headers=other).status_code == 404
     assert env.client.put(url, json={"weights": STARTER}, headers=other).status_code == 404

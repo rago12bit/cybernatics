@@ -46,7 +46,7 @@ DEFAULT_TOKENS_PER_FINDING = 60_000
 
 def tokens_per_finding() -> int:
     return max(
-        1_000, int(os.environ.get("BULWARK_FIX_TOKENS_PER_FINDING", DEFAULT_TOKENS_PER_FINDING))
+        1_000, int(os.environ.get("SEKUROVA_FIX_TOKENS_PER_FINDING", DEFAULT_TOKENS_PER_FINDING))
     )
 
 
@@ -109,7 +109,7 @@ class GitHub:
                     "Authorization": f"Bearer {self._token()}",
                     "Accept": "application/vnd.github+json",
                     "X-GitHub-Api-Version": "2022-11-28",
-                    "User-Agent": "bulwark-github-app",
+                    "User-Agent": "sekurova-github-app",
                 },  # fmt: skip
                 None,
             )
@@ -240,7 +240,7 @@ def handle_comment(
 
     scan_for_asset = s.scalar(_pr_scans(s, org_id, event.repo, event.pr_number).limit(1))
     if scan_for_asset is None or scan_for_asset.asset_id is None:
-        return "ignored"  # Bulwark never scanned this pull request: not ours to answer
+        return "ignored"  # Sekurova never scanned this pull request: not ours to answer
     user = _linked_user(s, org_id, event.commenter.login)
     rank = None
     if user is not None:
@@ -314,7 +314,7 @@ def _preview(
     )
     if scan is None:
         gh.comment(event.repo, event.pr_number, cmd.refused_body(
-            "Bulwark has no finished scan of this pull request's latest commit yet; comment /fix "
+            "Sekurova has no finished scan of this pull request's latest commit yet; comment /fix "
             "again once its scan comment is up"))  # fmt: skip
         return "refused"
     findings, left_out = cmd.fixable(new_findings(s, scan.id))

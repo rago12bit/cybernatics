@@ -8,7 +8,7 @@ import { Button } from "@/design-system/primitives/Button";
 import "./automation.css";
 import { formatDateTime } from "@/lib/format";
 
-/** Plan §49: what Bulwark told you -- mentions, assignments, notes and retests on issues you watch,
+/** Plan §49: what Sekurova told you -- mentions, assignments, notes and retests on issues you watch,
  * SLA crossings, risk acceptances, tickets, rules waiting for you. Newest first; plain text. */
 
 export const KIND_WORD: Record<string, string> = {
@@ -41,7 +41,7 @@ export function InboxScreen() {
     try {
       await markNotificationsRead(ids);
       load();
-      window.dispatchEvent(new Event("bulwark:inbox"));
+      window.dispatchEvent(new Event("sekurova:inbox"));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Could not mark them read.");
     }

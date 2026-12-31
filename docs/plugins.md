@@ -1,15 +1,15 @@
 # Writing a scanner plugin
 
-Bulwark ships five scanners. If you need a sixth -- an internal tool, a commercial scanner, or an
-open-source one Bulwark doesn't carry -- the Plugin SDK lets you add it as an ordinary, independently
-versioned, pip-installable Python package. No fork, no change to Bulwark's own source.
+Sekurova ships five scanners. If you need a sixth -- an internal tool, a commercial scanner, or an
+open-source one Sekurova doesn't carry -- the Plugin SDK lets you add it as an ordinary, independently
+versioned, pip-installable Python package. No fork, no change to Sekurova's own source.
 
 A complete, real, installable example lives in the repository at
-[`examples/bulwark-plugin-demo`](https://github.com/rago12bit/cybernatics/tree/main/examples/bulwark-plugin-demo)
+[`examples/sekurova-plugin-demo`](https://github.com/rago12bit/cybernatics/tree/main/examples/sekurova-plugin-demo)
 -- every code sample on this page is adapted from it, and its own README is explicit about which
 parts are a deliberate simplification for an example you can `pip install -e` with no CI pipeline of
 your own, versus what a real plugin needs to do differently (mainly: publish and sign its own image,
-rather than reusing one of Bulwark's).
+rather than reusing one of Sekurova's).
 
 ## 1. Write a `ToolAdapter`
 
@@ -50,7 +50,7 @@ from pathlib import Path
 from core.plugins.conformance import run_conformance_kit
 from my_plugin.adapter import MyAdapter
 
-def test_bulwark_conformance() -> None:
+def test_sekurova_conformance() -> None:
     run_conformance_kit(MyAdapter(), Path(__file__).parent / "golden")
 ```
 
@@ -80,14 +80,14 @@ manifest = PluginManifest(
 
 ```toml
 # pyproject.toml
-[project.entry-points."bulwark.scanner_adapters"]
+[project.entry-points."sekurova.scanner_adapters"]
 my-plugin = "my_plugin.plugin:manifest"
 ```
 
 That's the whole packaging mechanism: `importlib.metadata.entry_points()`, the same standard
-mechanism Python packaging already has, under the group name `bulwark.scanner_adapters`. Installing
-your package (`pip install my-plugin`) next to Bulwark is enough for `core.plugins.registry.
-discover_plugins()` to find it, with no change to Bulwark's own source. (`manifest` can also be a
+mechanism Python packaging already has, under the group name `sekurova.scanner_adapters`. Installing
+your package (`pip install my-plugin`) next to Sekurova is enough for `core.plugins.registry.
+discover_plugins()` to find it, with no change to Sekurova's own source. (`manifest` can also be a
 zero-argument callable returning a `PluginManifest`, for a plugin that needs to build its adapter
 lazily.)
 
@@ -137,12 +137,12 @@ allowed or revoked which plugin, and when.
 
 - **No severity mapping of your own.** A plugin with no row in `core/scoring/severity.py`'s matrix
   has every finding normalize to `INFO` regardless of your tool's own severity label. Registering a
-  plugin's severities today still means a (small, reviewable) change to Bulwark's own source -- the
+  plugin's severities today still means a (small, reviewable) change to Sekurova's own source -- the
   plan's own Cut Order already names the whole Plugin SDK as the first thing to drop if time runs
   short, and this is exactly the rough edge that justifies that ranking.
 - **No per-org private registry.** A plugin is whatever's installed in the worker's own Python
   environment; there's no mechanism yet for "org A can use this plugin, org B can't even see it
   exists" beyond the allowlist's own on/off switch.
-- **The sandbox's resource limits are Bulwark's, not configurable per plugin.** A plugin needing more
+- **The sandbox's resource limits are Sekurova's, not configurable per plugin.** A plugin needing more
   than 2 GB memory or a bigger `/tmp` than the sandbox default needs a change to the sandbox config,
   the same way a built-in like gosec did.

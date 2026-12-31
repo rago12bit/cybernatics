@@ -65,7 +65,7 @@ class Organization(Base):
 
 class GithubInstallation(Base):
     """One GitHub App installation (Week 30, ADR-0017) -- an org or user account that installed
-    Bulwark's GitHub App, on some or all of their repositories. Maps 1:1 onto a Bulwark
+    Sekurova's GitHub App, on some or all of their repositories. Maps 1:1 onto a Sekurova
     `Organization` (ADR-0013): installing the App is, in effect, how a tenant is created for now,
     since there is no separate org-management API yet (ADR-0013's own deferred item)."""
 
@@ -79,7 +79,7 @@ class GithubInstallation(Base):
 
 class ApiToken(Base):
     """A scoped, revocable API token (Week 29 backfill, ADR-0018, plan §19.2) -- an alternative to
-    the single shared `BULWARK_API_TOKEN` that authenticates as one specific organization with one
+    the single shared `SEKUROVA_API_TOKEN` that authenticates as one specific organization with one
     specific set of scopes, rather than as "the whole deployment." Like `GithubInstallation`, this
     table carries no Row-Level Security policy: authenticating a request is what *resolves* org
     context in the first place (`api/deps.py`'s `require_auth`), so the lookup that does it can't
@@ -141,7 +141,7 @@ class AuditEntry(Base):
 class AuditCheckpoint(Base):
     """A point in the chain whose hash has been signed and published to Sigstore's Rekor
     transparency log (`core/audit_rekor.py`) -- what makes truncating or rewriting entries *before*
-    this point detectable against a log neither Bulwark nor an attacker controls."""
+    this point detectable against a log neither Sekurova nor an attacker controls."""
 
     __tablename__ = "audit_checkpoints"
 
@@ -818,7 +818,7 @@ class PluginAllowlistRow(Base):
     plan §23). Default-deny, the opposite lazy-creation sense of DataRetentionPolicyRow above: no
     row for (org_id, plugin_name) means "not allowed," not "allowed with a default" -- a plugin
     discovered via entry-point but never explicitly allowlisted must never run just because it's
-    installed alongside Bulwark. `core.plugins.signing` re-verifies the plugin image's Sigstore
+    installed alongside Sekurova. `core.plugins.signing` re-verifies the plugin image's Sigstore
     signature every time it actually runs, not only once at allow-time -- this row records an
     organization's decision to trust the *publisher identity*, not a one-time image hash pin."""
 
@@ -845,7 +845,7 @@ class IntegrationSettingsRow(Base):
 
     The webhook URLs, the GitHub token, the Jira API token and the webhook secrets are each a bearer
     credential, so they are `EncryptedText` (core/secrets/fields.py): AES-256-GCM at rest under
-    BULWARK_SECRETS_KEY, plain text only while no key is configured. The repository, Jira URL,
+    SEKUROVA_SECRETS_KEY, plain text only while no key is configured. The repository, Jira URL,
     email and project key are not secrets and stay readable."""
 
     __tablename__ = "integration_settings"
@@ -884,17 +884,17 @@ class IntegrationSettingsRow(Base):
 
 
 class ExternalIssueLinkRow(Base):
-    """Maps one Bulwark Issue to one externally created ticket (Week 51 task 2, plan §23) -- what
-    "two-way status sync" needs in both directions: Bulwark -> external (close/reopen the linked
+    """Maps one Sekurova Issue to one externally created ticket (Week 51 task 2, plan §23) -- what
+    "two-way status sync" needs in both directions: Sekurova -> external (close/reopen the linked
     ticket when `core.issues.sync` transitions the Issue to fixed/reintroduced) and external ->
-    Bulwark (an inbound webhook looks a ticket up by `(org_id, provider, external_id)` to find which
-    Issue it belongs to).
+    Sekurova (an inbound webhook looks a ticket up by `(org_id, provider, external_id)` to find
+    which Issue it belongs to).
 
     `external_status` is sync metadata only -- it is never read back into `IssueRow.state`. A human
-    closing a GitHub issue or Jira ticket does not, by itself, change Bulwark's own belief about
+    closing a GitHub issue or Jira ticket does not, by itself, change Sekurova's own belief about
     whether the vulnerability is still present; only the next scan (`core.issues.sync`) can do that.
     Treating an external close as authoritative would let a person silently hide a still-exploitable
-    finding from Bulwark's own tracking by closing the wrong tab."""
+    finding from Sekurova's own tracking by closing the wrong tab."""
 
     __tablename__ = "external_issue_links"
 
@@ -906,7 +906,7 @@ class ExternalIssueLinkRow(Base):
     external_url: Mapped[str] = mapped_column(Text)
     external_status: Mapped[str] = mapped_column(String(16), default="open")  # sync metadata only
     # Week 66 (plan §49): the group the ticket was filed for (every member has a link to the same
-    # ticket), what the ticket last said, and a digest of the fields Bulwark last pushed, so a sync
+    # ticket), what the ticket last said, and a digest of the fields Sekurova last pushed, so a sync
     # writes only when something it owns changed.
     group_id: Mapped[str | None] = mapped_column(
         ForeignKey("issue_groups.id", ondelete="SET NULL"), nullable=True
@@ -1528,9 +1528,9 @@ class IssueGroup(Base):
 class TicketConfig(Base):
     """Where a project's tickets go (plan §49): Jira (`target` is the project key) or GitHub Issues
     (`target` is owner/repo), with the organization's stored credentials. `status_source` says which
-    side owns the status -- "ticket" (the default: the ticket's status maps onto Bulwark through
-    `status_map`, and Bulwark only comments) or "platform" (Bulwark closes and reopens the ticket,
-    and ignores what the ticket says). Severity, title and description always come from Bulwark."""
+    side owns the status -- "ticket" (the default: the ticket's status maps onto Sekurova through
+    `status_map`, and Sekurova only comments) or "platform" (Sekurova closes and reopens the ticket,
+    and ignores what the ticket says). Severity, title and description always come from Sekurova."""
 
     __tablename__ = "ticket_configs"
 
@@ -1644,7 +1644,7 @@ class Library(Base):
 
 class ComponentRow(Base):
     """One library at one version in one project's SBOM from one scan or import (plan §46.1).
-    `source` says which SBOM it came from -- "scan" for Bulwark's own scans, "test:<id>" for files
+    `source` says which SBOM it came from -- "scan" for Sekurova's own scans, "test:<id>" for files
     imported into a Test -- and `current` marks the rows of each source's latest SBOM, which is
     what "where do we use this?" searches. Older rows stay with their scan, as history."""
 
@@ -1665,7 +1665,7 @@ class ComponentRow(Base):
     paths: Mapped[list[str]] = mapped_column(JsonType, default=list)  # manifests it was found in
     license: Mapped[str] = mapped_column(String(200), default="")
     # Whether the project's own code imports it (core.reachability): True, False, or None for
-    # "cannot tell" -- never a guessed "not used". Only Bulwark's own scans can say.
+    # "cannot tell" -- never a guessed "not used". Only Sekurova's own scans can say.
     reachable: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     reachable_reason: Mapped[str] = mapped_column(String(300), default="")
     seen_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=_now)
@@ -1682,7 +1682,7 @@ class Advisory(Base):
     package report, from OSV's per-ecosystem data. Public data, shared by every organization, so it
     has no `org_id` and no RLS; what an advisory means for one organization is in
     `advisory_impacts`. `vuln_key` ties together the records of one vulnerability (its lowest CVE
-    alias, else its lowest id or alias): what Bulwark shows as one advisory."""
+    alias, else its lowest id or alias): what Sekurova shows as one advisory."""
 
     __tablename__ = "advisories"
 
@@ -1823,7 +1823,7 @@ class CodeUsage(Base):
 
 class VexStatement(Base):
     """One VEX statement about a vulnerability at a library version in a project (plan §46.3):
-    proposed by Bulwark with its evidence, then confirmed or rejected by a person. `state`:
+    proposed by Sekurova with its evidence, then confirmed or rejected by a person. `state`:
     proposed | confirmed | rejected | withdrawn (a confirmed claim taken back, or its Issue
     reopened). `core.vex`."""
 
@@ -1852,7 +1852,7 @@ class VexStatement(Base):
 
 class ComplianceStatus(Base):
     """A person's status for one requirement of a framework in one project (plan §47): met, not
-    met or not applicable, with a note and links to evidence. Bulwark never sets "met" itself."""
+    met or not applicable, with a note and links to evidence. Sekurova never sets "met" itself."""
 
     __tablename__ = "compliance_statuses"
 
@@ -2350,7 +2350,7 @@ class ReportRun(Base):
 class ReportLink(Base):
     """A link to one generated report that works without signing in, until it expires or is
     revoked. Only the token's SHA-256 is stored. Like `api_tokens`, no RLS: following the link is
-    what tells Bulwark the organization, so the lookup by hash cannot need it first; every other
+    what tells Sekurova the organization, so the lookup by hash cannot need it first; every other
     query filters by `org_id`, and the PDF itself is read from `report_runs` under RLS."""
 
     __tablename__ = "report_links"

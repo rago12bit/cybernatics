@@ -1,12 +1,12 @@
 """Week 75 against a REAL identity provider: Keycloak, running locally. A realm with one person,
 an OIDC client that requires PKCE and a SAML client that signs its assertions; then, as a browser
-would, through Keycloak's own sign-in page, both kinds of sign-in end with a Bulwark session for
+would, through Keycloak's own sign-in page, both kinds of sign-in end with a Sekurova session for
 that person. A wrong password signs nobody in.
 
-Needs `BULWARK_KEYCLOAK_URL` (e.g. http://localhost:8180) and `BULWARK_KEYCLOAK_ADMIN_PASSWORD`,
+Needs `SEKUROVA_KEYCLOAK_URL` (e.g. http://localhost:8180) and `SEKUROVA_KEYCLOAK_ADMIN_PASSWORD`,
 and xmlsec1 for SAML:
 
-    docker run -d --name bulwark-keycloak -p 127.0.0.1:8180:8080 \\
+    docker run -d --name sekurova-keycloak -p 127.0.0.1:8180:8080 \\
       -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=... \\
       -e KC_HOSTNAME=http://localhost:8180 quay.io/keycloak/keycloak:26.3 start-dev
 """
@@ -31,8 +31,8 @@ from tests.unit.test_api_ingest import (
     env,  # noqa: F401  (the fixture)
 )
 
-KC = os.environ.get("BULWARK_KEYCLOAK_URL", "").rstrip("/")
-PASSWORD = os.environ.get("BULWARK_KEYCLOAK_ADMIN_PASSWORD", "")
+KC = os.environ.get("SEKUROVA_KEYCLOAK_URL", "").rstrip("/")
+PASSWORD = os.environ.get("SEKUROVA_KEYCLOAK_ADMIN_PASSWORD", "")
 pytestmark = pytest.mark.skipif(not (KC and PASSWORD), reason="no Keycloak to sign in with")
 API = "http://localhost:8000"  # Settings' default api_public_url: what Keycloak redirects to
 
@@ -56,7 +56,7 @@ class Keycloak:
 
     def oidc_client(self) -> str:
         r = self.admin.post(f"/{self.realm}/clients", json={
-            "clientId": "bulwark", "protocol": "openid-connect", "publicClient": False,
+            "clientId": "sekurova", "protocol": "openid-connect", "publicClient": False,
             "standardFlowEnabled": True, "directAccessGrantsEnabled": False,
             "redirectUris": [f"{API}/auth/oidc/callback"],
             "attributes": {"pkce.code.challenge.method": "S256"}})  # fmt: skip
@@ -94,8 +94,8 @@ def _form(page: str) -> tuple[str, dict[str, str]]:
 
 
 def browser_sign_in(api: TestClient, start: str, password: str) -> httpx.Response:
-    """Follow redirects across Bulwark (in-process) and Keycloak (over HTTP) as a browser does,
-    filling in Keycloak's sign-in form, until Bulwark answers with where to land."""
+    """Follow redirects across Sekurova (in-process) and Keycloak (over HTTP) as a browser does,
+    filling in Keycloak's sign-in form, until Sekurova answers with where to land."""
     kc = httpx.Client(follow_redirects=False)
     jar: dict[str, str] = {}
 
@@ -144,7 +144,7 @@ def me(api: TestClient, r: Any) -> dict[str, Any] | None:
 def test_oidc_with_keycloak(env: Env, kc: Keycloak) -> None:  # noqa: F811
     secret = kc.oidc_client()
     r = env.client.post("/v2/sso/providers", headers=AUTH, json={
-        "kind": "oidc", "name": "Keycloak", "issuer": kc.issuer, "client_id": "bulwark",
+        "kind": "oidc", "name": "Keycloak", "issuer": kc.issuer, "client_id": "sekurova",
         "client_secret": secret, "email_domains": ["acme.test"], "auto_create": True})  # fmt: skip
     assert r.status_code == 201, r.text
     pid = r.json()["id"]

@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { DashboardScreen } from "@/components/dashboard/DashboardScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Dashboards · Bulwark" };
+export const metadata: Metadata = { title: "Dashboards · Sekurova" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ d?: string | string[] }> }) {
   const { d } = await searchParams;

@@ -6,7 +6,7 @@ implementations so far. core.runner.run_tool takes a runtime instance and defaul
 so choosing a backend is configuration, not a code change at any call site.
 
 core.sandbox.firecracker is not a scanner backend: it runs the fix agent's test step in a microVM
-(`BULWARK_TEST_SANDBOX=firecracker`, core.fixagent.sandbox.run_tests).
+(`SEKUROVA_TEST_SANDBOX=firecracker`, core.fixagent.sandbox.run_tests).
 """
 
 from __future__ import annotations

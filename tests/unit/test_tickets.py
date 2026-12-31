@@ -3,7 +3,7 @@ field, and issue groups on one ticket.
 
 No Jira site or GitHub repository was available, so these run against a recorder that answers in
 the documented response formats (Jira Cloud REST v3, GitHub REST 2022-11-28) and keeps every
-request, so the tests check what Bulwark sends as well as what it does with the answer."""
+request, so the tests check what Sekurova sends as well as what it does with the answer."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from tests.unit.test_api_ingest import (
 from tests.unit.test_risk_acceptance import token
 from tests.unit.test_sla import finding, scan
 
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 JIRA = "https://acme.atlassian.net"
 
 
@@ -214,16 +214,16 @@ def test_jira_both_ways_with_status_from_the_ticket(env: Env, rec: Recorder) -> 
     t = r.json()["ticket"]
     assert (t["id"], t["url"]) == ("PAY-1", f"{JIRA}/browse/PAY-1")
     sent = rec.calls[0][2]["fields"]
-    assert sent["summary"] == "[Bulwark] Problem 1" and sent["labels"] == [
-        "bulwark",
-        "bulwark-severity-high",
+    assert sent["summary"] == "[Sekurova] Problem 1" and sent["labels"] == [
+        "sekurova",
+        "sekurova-severity-high",
     ]
     assert sent["issuetype"] == {"name": "Bug"} and sent["project"] == {"key": "PAY"}
     # Filing again updates, never duplicates.
     env.client.post(f"/v2/issues/{issue.id}/ticket", headers=AUTH)
     assert len(rec.jira) == 1
 
-    # The ticket moves to "In Review" (mapped): Bulwark marks the issue ready for retest, as the
+    # The ticket moves to "In Review" (mapped): Sekurova marks the issue ready for retest, as the
     # ticket; it never marks it fixed.
     env.client.post(f"/v2/issues/{issue.id}/ticket/sync", headers=AUTH)  # first sight: To Do
     rec.jira["PAY-1"]["status"] = ("In Review", "indeterminate")
@@ -248,13 +248,17 @@ def test_jira_both_ways_with_status_from_the_ticket(env: Env, rec: Recorder) -> 
         s.commit()
         assert sync.push(s, DEFAULT_ORG_ID, "jira", "PAY-1") is True
         assert sync.push(s, DEFAULT_ORG_ID, "jira", "PAY-1") is False  # nothing new to say
-    assert rec.jira["PAY-1"]["labels"] == ["bulwark", "team-payments", "bulwark-severity-critical"]
+    assert rec.jira["PAY-1"]["labels"] == [
+        "sekurova",
+        "team-payments",
+        "sekurova-severity-critical",
+    ]
 
-    # A scan no longer finds it: with the ticket owning status, Bulwark comments, never closes.
+    # A scan no longer finds it: with the ticket owning status, Sekurova comments, never closes.
     scan(env, [finding(2, Severity.LOW)])
     with env.sessions() as s:
         drain(s, DEFAULT_ORG_ID)
-    assert rec.jira["PAY-1"]["comments"] == ["Bulwark no longer detects this issue."]
+    assert rec.jira["PAY-1"]["comments"] == ["Sekurova no longer detects this issue."]
     assert rec.jira["PAY-1"]["status"] == ("In Review", "indeterminate")
 
 
@@ -297,15 +301,15 @@ def test_a_group_is_one_github_ticket_and_watchers_hear_status(env: Env, rec: Re
     env.client.put(f"/v2/issues/{got['Problem 1'].id}/watch", headers=priya)
     v = env.client.post(f"/v2/issues/{got['Problem 1'].id}/ticket", headers=AUTH).json()
     assert v["ticket"]["id"] == "acme/payments#1" and v["group"]["count"] == 2
-    assert rec.gh[1]["title"] == "[Bulwark] jinja2 upgrade (2 issues)"
-    assert rec.gh[1]["labels"] == ["bulwark", "bulwark-severity-critical"]
+    assert rec.gh[1]["title"] == "[Sekurova] jinja2 upgrade (2 issues)"
+    assert rec.gh[1]["labels"] == ["sekurova", "sekurova-severity-critical"]
     # Another member joins later: same ticket, with a comment.
     env.client.put(
         f"/v2/issues/{got['Problem 2'].id}/group", json={"name": "jinja2 upgrade"}, headers=AUTH
     )
     v2 = env.client.post(f"/v2/issues/{got['Problem 2'].id}/ticket", headers=AUTH).json()
     assert v2["ticket"]["id"] == "acme/payments#1" and len(rec.gh) == 1
-    assert rec.gh[1]["title"] == "[Bulwark] jinja2 upgrade (3 issues)"
+    assert rec.gh[1]["title"] == "[Sekurova] jinja2 upgrade (3 issues)"
     assert "added 1 issue" in rec.gh[1]["comments"][0]
     group = env.client.get(f"/v2/groups/{v['group']['id']}", headers=AUTH).json()
     assert len(group["issues"]) == 3 and group["ticket"]["id"] == "acme/payments#1"
@@ -379,7 +383,7 @@ def test_a_rule_files_and_groups(env: Env, rec: Recorder) -> None:
     scan(env, [finding(1, Severity.HIGH), finding(2, Severity.LOW)])
     with env.sessions() as s:
         drain(s, DEFAULT_ORG_ID)
-    assert len(rec.jira) == 1 and rec.jira["PAY-1"]["summary"] == "[Bulwark] Upgrades (2 issues)"
+    assert len(rec.jira) == 1 and rec.jira["PAY-1"]["summary"] == "[Sekurova] Upgrades (2 issues)"
     assert {i.group_id for i in issues(env).values()} != {None}
 
 

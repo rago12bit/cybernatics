@@ -116,7 +116,7 @@ describe("signing in", () => {
     await flush();
     const patch = calls.find((c) => c.method === "PATCH")!;
     expect(patch.body).toEqual({ role: "viewer" });
-    expect(patch.headers.get("X-Bulwark-CSRF")).toBe("csrf-123");
+    expect(patch.headers.get("X-Sekurova-CSRF")).toBe("csrf-123");
     expect(patch.credentials).toBe("include");
     expect(patch.headers.get("Authorization")).toBeNull();
     expect(host.textContent).toContain("Meera S is now Viewer.");
@@ -125,7 +125,7 @@ describe("signing in", () => {
 
 describe("people and access", () => {
   it("turns someone off only after saying what that does", async () => {
-    sessionStorage.setItem("bulwark.token", "t".repeat(24));
+    sessionStorage.setItem("sekurova.token", "t".repeat(24));
     const calls = api({
       "GET /v2/users": () => json([person(), person({ id: "u3", email: "gone@acme.test", name: "Gone", active: false, deprovisioned_at: "2026-10-05T00:00:00Z" })]),
       "PATCH /v2/users/u2": (b) => json(person(b as Partial<UserView>)),
@@ -156,7 +156,7 @@ describe("people and access", () => {
   });
 
   it("links a GitHub account for /fix, and unlinks it", async () => {
-    sessionStorage.setItem("bulwark.token", "t".repeat(24));
+    sessionStorage.setItem("sekurova.token", "t".repeat(24));
     const calls = api({
       "GET /v2/users": () => json([person()]),
       "PATCH /v2/users/u2": (b) => json(person(b as Partial<UserView>)),
@@ -184,16 +184,16 @@ describe("people and access", () => {
 
 describe("sign-in settings", () => {
   it("adds an OIDC provider and shows what to give the provider; makes a SCIM token once", async () => {
-    sessionStorage.setItem("bulwark.token", "t".repeat(24));
+    sessionStorage.setItem("sekurova.token", "t".repeat(24));
     const provider = { id: "p1", kind: "oidc", name: "Acme SSO", enabled: true, email_domains: ["acme.test"], auto_create: false,
       default_role: "member", secret_store: "database", has_secret: true, updated_at: "", updated_by: "",
-      oidc: { issuer: "https://idp.acme.test", client_id: "bulwark", trust_email: false, redirect_uri: "https://api.acme.test/auth/oidc/callback" } };
+      oidc: { issuer: "https://idp.acme.test", client_id: "sekurova", trust_email: false, redirect_uri: "https://api.acme.test/auth/oidc/callback" } };
     let providers: unknown[] = [];
     const calls = api({
       "GET /v2/sso/providers": () => json(providers),
       "POST /v2/sso/providers": () => { providers = [provider]; return json(provider, 201); },
       "GET /v2/scim/tokens": () => json({ base_url: "https://api.acme.test/scim/v2", tokens: [] }),
-      "POST /v2/scim/tokens": () => json({ id: "t1", name: "Okta", prefix: "bwk_", token: "bulwark_secret_once", base_url: "", created_at: "", expires_at: null, last_used_at: null, revoked_at: null }, 201),
+      "POST /v2/scim/tokens": () => json({ id: "t1", name: "Okta", prefix: "bwk_", token: "sekurova_secret_once", base_url: "", created_at: "", expires_at: null, last_used_at: null, revoked_at: null }, 201),
     });
     const host = await mount(<SignInSettings />);
     expect(host.textContent).toContain("No identity provider yet");
@@ -202,27 +202,27 @@ describe("sign-in settings", () => {
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
     await type(byLabel(dialog, "Name people see"), "Acme SSO");
     await type(byLabel(dialog, "Issuer"), "https://idp.acme.test");
-    await type(byLabel(dialog, "Client ID"), "bulwark");
+    await type(byLabel(dialog, "Client ID"), "sekurova");
     await type(byLabel(dialog, "Client secret"), "s3cret");
     await type(byLabel(dialog, "Email domains"), "acme.test, acme.co.uk");
     expect((await axe.run(dialog, AXE)).violations).toEqual([]);
     await act(async () => button(dialog, "Save").click());
     await flush();
     expect(calls.find((c) => c.method === "POST" && c.path === "/v2/sso/providers")!.body).toMatchObject({
-      kind: "oidc", name: "Acme SSO", issuer: "https://idp.acme.test", client_id: "bulwark", client_secret: "s3cret",
+      kind: "oidc", name: "Acme SSO", issuer: "https://idp.acme.test", client_id: "sekurova", client_secret: "s3cret",
       email_domains: ["acme.test", "acme.co.uk"] });
     expect(byLabel(host, "Redirect URI").value).toBe("https://api.acme.test/auth/oidc/callback");
     expect(host.textContent).toContain("not encrypted");
     await type(byLabel(host, "New token for"), "Okta");
     await act(async () => button(host, "Make a SCIM token").click());
     await flush();
-    expect(byLabel(host, "The token").value).toBe("bulwark_secret_once");
+    expect(byLabel(host, "The token").value).toBe("sekurova_secret_once");
     await act(async () => button(host, "I have copied it").click());
-    expect(host.textContent).not.toContain("bulwark_secret_once");
+    expect(host.textContent).not.toContain("sekurova_secret_once");
   });
 
   it("signs in any Google account with *, but never with automatic accounts", async () => {
-    sessionStorage.setItem("bulwark.token", "t".repeat(24));
+    sessionStorage.setItem("sekurova.token", "t".repeat(24));
     const google = { id: "g1", kind: "oidc", name: "Google", enabled: true, email_domains: ["*"], auto_create: false,
       default_role: "member", secret_store: "database", has_secret: true, updated_at: "", updated_by: "",
       oidc: { issuer: "https://accounts.google.com", client_id: "123.apps.googleusercontent.com", trust_email: false, redirect_uri: "http://localhost:8000/auth/oidc/callback" } };
@@ -257,11 +257,11 @@ describe("sign-in settings", () => {
 
 describe("my API tokens", () => {
   it("makes a token with chosen scopes, shows it once, and revokes it", async () => {
-    sessionStorage.setItem("bulwark.token", "t".repeat(24));
+    sessionStorage.setItem("sekurova.token", "t".repeat(24));
     let tokens: unknown[] = [];
     const calls = api({
       "GET /v2/me/tokens": () => json(tokens),
-      "POST /v2/me/tokens": (b) => { tokens = [{ id: "k1", name: "CI", prefix: "bwk_ab", scopes: (b as { scopes: string[] }).scopes, created_at: "", expires_at: "2027-01-05T00:00:00Z", last_used_at: null, revoked_at: null }]; return json({ ...(tokens[0] as object), token: "bulwark_once" }, 201); },
+      "POST /v2/me/tokens": (b) => { tokens = [{ id: "k1", name: "CI", prefix: "bwk_ab", scopes: (b as { scopes: string[] }).scopes, created_at: "", expires_at: "2027-01-05T00:00:00Z", last_used_at: null, revoked_at: null }]; return json({ ...(tokens[0] as object), token: "sekurova_once" }, 201); },
       "DELETE /v2/me/tokens/k1": () => new Response(null, { status: 204 }),
     });
     const host = await mount(<MyTokens />);
@@ -272,7 +272,7 @@ describe("my API tokens", () => {
     await act(async () => button(host, "Make a token").click());
     await flush();
     expect(calls.find((c) => c.method === "POST")!.body).toEqual({ name: "CI", scopes: ["scans:read", "scans:write"], days: 90 });
-    expect(byLabel(host, "Your token").value).toBe("bulwark_once");
+    expect(byLabel(host, "Your token").value).toBe("sekurova_once");
     // The first click only asks: nothing is revoked until the dialog's own button is pressed.
     await act(async () => button(host, "Revoke CI").click());
     await flush();

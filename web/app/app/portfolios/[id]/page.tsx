@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { UnitOverviewScreen } from "@/components/home/UnitOverviewScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Business unit · Bulwark" };
+export const metadata: Metadata = { title: "Business unit · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

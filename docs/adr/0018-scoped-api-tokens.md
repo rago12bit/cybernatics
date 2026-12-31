@@ -5,8 +5,8 @@ docs/v2-week29-backfill-verification.md.
 
 ## Context
 
-v1.0/Week 29 authenticated every request with one shared `BULWARK_API_TOKEN` — "the whole
-deployment," full access, org selected only by a client-suppliable `X-Bulwark-Org` header
+v1.0/Week 29 authenticated every request with one shared `SEKUROVA_API_TOKEN` — "the whole
+deployment," full access, org selected only by a client-suppliable `X-Sekurova-Org` header
 (ADR-0013). ADR-0013 documented this as a known limitation, not a finished access-control story: a
 caller who knows the token can claim any org id that exists.
 
@@ -15,7 +15,7 @@ own token format), shown once, stored only as a hash, carrying scopes, and expir
 
 ## Decision
 
-`core/tokens.py` (pure logic) generates `bulwark_<40 hex chars>_<6-char base62 checksum>`:
+`core/tokens.py` (pure logic) generates `sekurova_<40 hex chars>_<6-char base62 checksum>`:
 
 - The checksum (CRC32-derived) is a typo/truncation check, not a security property — it lets a
   clearly-malformed token be rejected before it ever reaches a database lookup.
@@ -34,8 +34,8 @@ actually restrict, not ahead of it.
 carries `org_id` and `scopes` from whichever credential authenticated the request:
 
 - The legacy shared token: `org_id=None, scopes=None` — "the whole deployment," exactly ADR-0013's
-  existing behavior, `X-Bulwark-Org` still selects scope as before.
-- A real scoped token: `org_id` fixed to the token's own org, `X-Bulwark-Org` **ignored entirely**
+  existing behavior, `X-Sekurova-Org` still selects scope as before.
+- A real scoped token: `org_id` fixed to the token's own org, `X-Sekurova-Org` **ignored entirely**
   for it. Trusting a client-suppliable header over what the token actually authenticated as would
   defeat the entire point of scoping the token — this is the concrete fix for the exact limitation
   ADR-0013 named.
@@ -45,10 +45,10 @@ carries `org_id` and `scopes` from whichever credential authenticated the reques
 org context in the first place, so the lookup that does it can't itself require org context to
 already exist. It's a directory/credential table, not tenant-owned content.
 
-**Token management is CLI-only** (`bulwark token create/list/revoke`), not a self-service API
+**Token management is CLI-only** (`sekurova token create/list/revoke`), not a self-service API
 endpoint. There is no per-user identity yet for a "your tokens" page to belong to (that's the
 deferred piece below) — an operator with direct database/container access mints tokens for now, the
-same trust boundary `bulwark kb load` already operates at.
+same trust boundary `sekurova kb load` already operates at.
 
 ## Alternatives considered
 
@@ -65,7 +65,7 @@ same trust boundary `bulwark kb load` already operates at.
   asking for one ("the scanner protects its own credentials"). This needs mounting a custom
   `.gitleaks.toml` into the gitleaks scanner container, but the sandboxed runner
   (`core/runner.py`) launches sibling containers via the *host's* Docker daemon (Docker-outside-
-  of-Docker, the same reason `BULWARK_WORKDIR` must be host-visible) — a bind mount path has to
+  of-Docker, the same reason `SEKUROVA_WORKDIR` must be host-visible) — a bind mount path has to
   exist on the host, not just inside the api/worker container, and no such mechanism exists yet
   for a one-off config file. A real, small follow-up (extend `ToolSpec` with a read-only mount,
   materialize the config into `scratch_dir()`), deliberately not rushed into the sandboxing code
@@ -76,7 +76,7 @@ same trust boundary `bulwark kb load` already operates at.
 
 ## Consequences
 
-- `AuthContext.actor` (e.g. `"token:bulwark_5c83e8"`) is available for audit-log attribution
+- `AuthContext.actor` (e.g. `"token:sekurova_5c83e8"`) is available for audit-log attribution
   (ADR-0019) wherever an authenticated API request should be logged — not wired into every
   endpoint yet, since most of the plan's own example audit actions (role changes, triage, fix
   approvals) don't exist as features yet either.

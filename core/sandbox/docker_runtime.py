@@ -8,7 +8,7 @@ every existing call site keeps working with no behavior change: this is a pure r
 
 One ephemeral container per tool: no network, read-only rootfs, all caps dropped, non-root,
 resource caps, wall-clock timeout. The target is mounted read-only; the only writable path is the
-output directory. This is the boundary Bulwark has run on since v1 and the only one available on
+output directory. This is the boundary Sekurova has run on since v1 and the only one available on
 macOS -- runc enforces it via the host's real kernel (namespaces + cgroups), unlike the gvisor
 backend (core.sandbox.gvisor_runtime), which interposes a userspace kernel in front of it.
 """
@@ -24,8 +24,8 @@ from core.adapters.base import RepoContext, ToolAdapter
 CONTAINER_TARGET = "/target"
 CONTAINER_OUT = "/out"
 
-#: Images Bulwark builds from this repository (docker/<tool>/Dockerfile) and never publishes.
-LOCAL_NAMESPACE = "bulwark/"
+#: Images Sekurova builds from this repository (docker/<tool>/Dockerfile) and never publishes.
+LOCAL_NAMESPACE = "sekurova/"
 
 
 def image_tag(image: str) -> str:
@@ -34,9 +34,9 @@ def image_tag(image: str) -> str:
 
 
 def pull_policy(image: str) -> list[str]:
-    """`--pull=never` for an image Bulwark builds itself: with Docker's default (`missing`), an
-    image not built here is fetched as `docker.io/bulwark/<tool>` -- a Docker Hub namespace
-    Bulwark does not own, so whoever registers it would have their image run as a scanner. Never
+    """`--pull=never` for an image Sekurova builds itself: with Docker's default (`missing`), an
+    image not built here is fetched as `docker.io/sekurova/<tool>` -- a Docker Hub namespace
+    Sekurova does not own, so whoever registers it would have their image run as a scanner. Never
     pulling makes it a "No such image" error instead. Other images keep the default: those pinned
     by digest (cosign, the PDF renderer) cannot change, and a plugin's image is pulled after its
     publisher's signature is checked (core.plugins.signing)."""
@@ -76,7 +76,7 @@ def build_docker_argv(
         f"--memory={spec.memory_limit}",
         f"--cpus={effective_cpus:g}",
         "--pids-limit=256",
-        "--label=bulwark.managed=1",
+        "--label=sekurova.managed=1",
         f"--tmpfs=/tmp:rw,noexec,nosuid,size={spec.tmp_size}",
         *[a for vol in spec.writable_volumes for a in ("-v", vol)],
         "-v",

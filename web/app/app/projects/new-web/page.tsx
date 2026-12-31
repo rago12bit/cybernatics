@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { WebAssetVerification } from "@/components/WebAssetVerification";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Add a web target · Bulwark" };
+export const metadata: Metadata = { title: "Add a web target · Sekurova" };
 
 export default function Page() {
   return (

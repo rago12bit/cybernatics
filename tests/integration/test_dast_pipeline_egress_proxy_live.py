@@ -16,7 +16,7 @@ outside a container: the proxy answered every request with an error, ZAP reporte
 those error pages, and the test passed without one request reaching the target. It now asserts
 that the target was reached.
 
-Needs `BULWARK_RLS_TEST_DATABASE_URL` pointed at a real Postgres already migrated to head (same
+Needs `SEKUROVA_RLS_TEST_DATABASE_URL` pointed at a real Postgres already migrated to head (same
 convention as this repo's other Docker-dependent integration tests) and a working Docker daemon.
 """
 
@@ -43,7 +43,7 @@ from core.tenancy import set_session_org
 
 
 def _rls_test_db_url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _postgres_ready() -> bool:
@@ -69,7 +69,7 @@ def _docker_available() -> bool:
 pytestmark = [
     pytest.mark.skipif(
         not _postgres_ready(),
-        reason="BULWARK_RLS_TEST_DATABASE_URL not set or not reachable -- see "
+        reason="SEKUROVA_RLS_TEST_DATABASE_URL not set or not reachable -- see "
         ".github/workflows/ci.yml's tenancy-rls job",
     ),
     pytest.mark.skipif(not _docker_available(), reason="docker is not available"),

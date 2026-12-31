@@ -107,7 +107,7 @@ def test_extract_routes_from_workspace_walks_every_python_file(tmp_path: Path) -
     assert {h.route for h in handlers} == {"/a", "/b"}
 
 
-def test_live_against_bulwark_s_own_api_main_finds_the_real_new_routes() -> None:
+def test_live_against_sekurova_s_own_api_main_finds_the_real_new_routes() -> None:
     """A real, checkable example rather than a synthetic one: this project's own api/main.py has
     well over a thousand lines and dozens of real FastAPI routes, including the ones this very week
     added (/assets/web, /assets/{id}/verify, /assets/{id}/campaigns) -- extracting them for real is

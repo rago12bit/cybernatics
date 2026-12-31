@@ -20,7 +20,7 @@ set for arbitrary language ecosystems' build tooling is real, ecosystem-specific
 doesn't attempt -- default Docker capabilities (not `--privileged`, still namespaced, still not
 `--cap-drop=ALL`'s opposite) is the honest, disclosed floor here, not a guessed-at middle ground.
 This is exactly the gap ADR-0015/ADR-0027 point at Firecracker to close properly; on a host with
-KVM, `BULWARK_TEST_SANDBOX=firecracker` does (`core.sandbox.firecracker`, below).
+KVM, `SEKUROVA_TEST_SANDBOX=firecracker` does (`core.sandbox.firecracker`, below).
 
 Week 46 task 3 (plan §22.1) adds network-layer egress denial, on by default
 (`TestRunSpec.deny_internal_egress`): the target container is started detached and held behind a
@@ -51,7 +51,7 @@ DEFAULT_MEMORY = "2g"
 DEFAULT_CPUS = 2.0
 DEFAULT_PIDS_LIMIT = 512
 DEFAULT_TIMEOUT_S = 300  # 5 minutes: a slice of the per-attempt budget (core/fixagent/limits.py)
-_BARRIER_MOUNT = "/bulwark-egress"
+_BARRIER_MOUNT = "/sekurova-egress"
 _BARRIER_FILE = "ready"
 
 
@@ -76,7 +76,7 @@ def _argv(spec: TestRunSpec, checkout: Path, container_name: str) -> list[str]:
         "docker", "run", "--rm", "--name", container_name,
         "--security-opt=no-new-privileges",
         f"--memory={spec.memory}", f"--cpus={spec.cpus:g}", f"--pids-limit={DEFAULT_PIDS_LIMIT}",
-        "--label=bulwark.managed=1", "--label=bulwark.fixagent=1",
+        "--label=sekurova.managed=1", "--label=sekurova.fixagent=1",
         "-v", f"{checkout.resolve()}:/work",
         "-w", "/work",
         spec.image, "sh", "-c", spec.command,
@@ -96,7 +96,7 @@ def _argv_with_egress_barrier(
         "docker", "run", "-d", "--name", container_name,
         "--security-opt=no-new-privileges",
         f"--memory={spec.memory}", f"--cpus={spec.cpus:g}", f"--pids-limit={DEFAULT_PIDS_LIMIT}",
-        "--label=bulwark.managed=1", "--label=bulwark.fixagent=1",
+        "--label=sekurova.managed=1", "--label=sekurova.fixagent=1",
         "-v", f"{checkout.resolve()}:/work",
         "-v", f"{barrier_dir.resolve()}:{_BARRIER_MOUNT}:ro",
         "-w", "/work",
@@ -111,10 +111,10 @@ def run_tests(checkout: Path, spec: TestRunSpec) -> VerificationStep:
     when `spec.deny_internal_egress` is True -- a failure to apply the egress policy itself, which
     must never be silently skipped in favor of running the target unprotected.
 
-    `BULWARK_TEST_SANDBOX=firecracker` runs it in a microVM instead (`core.sandbox.firecracker`):
+    `SEKUROVA_TEST_SANDBOX=firecracker` runs it in a microVM instead (`core.sandbox.firecracker`):
     its own kernel, and no network at all, so the image must already hold the dependencies. A host
     that cannot run one raises `SandboxError` rather than falling back to Docker."""
-    if os.environ.get("BULWARK_TEST_SANDBOX", "docker") == "firecracker":
+    if os.environ.get("SEKUROVA_TEST_SANDBOX", "docker") == "firecracker":
         return _run_tests_in_microvm(checkout, spec)
     if not spec.deny_internal_egress:
         return _run_tests_without_egress_policy(checkout, spec)
@@ -143,7 +143,7 @@ def _run_tests_in_microvm(checkout: Path, spec: TestRunSpec) -> VerificationStep
 
 
 def _run_tests_without_egress_policy(checkout: Path, spec: TestRunSpec) -> VerificationStep:
-    name = f"bulwark-fixagent-{uuid.uuid4().hex[:8]}"
+    name = f"sekurova-fixagent-{uuid.uuid4().hex[:8]}"
     argv = _argv(spec, checkout, name)
     try:
         proc = subprocess.run(argv, capture_output=True, timeout=spec.timeout_s, check=False)
@@ -159,8 +159,8 @@ def _run_tests_without_egress_policy(checkout: Path, spec: TestRunSpec) -> Verif
 
 
 def _run_tests_with_egress_policy(checkout: Path, spec: TestRunSpec) -> VerificationStep:
-    name = f"bulwark-fixagent-{uuid.uuid4().hex[:8]}"
-    with tempfile.TemporaryDirectory(prefix="bulwark-egress-", dir=scratch_dir()) as tmp:
+    name = f"sekurova-fixagent-{uuid.uuid4().hex[:8]}"
+    with tempfile.TemporaryDirectory(prefix="sekurova-egress-", dir=scratch_dir()) as tmp:
         barrier_dir = Path(tmp)
         start_argv = _argv_with_egress_barrier(spec, checkout, name, barrier_dir)
         try:

@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { CostDashboard } from "@/components/CostDashboard";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Costs · Bulwark" };
+export const metadata: Metadata = { title: "Costs · Sekurova" };
 
 export default function Page() {
   return (

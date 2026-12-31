@@ -45,8 +45,8 @@ SECRET_PLACEHOLDER = "[secret redacted]"  # what the Gitleaks adapter writes at 
 
 
 def redact_secret_findings(findings: list[Finding]) -> list[Finding]:
-    """For a report Bulwark did not produce: a secret finding's own snippet, and any quoted value in
-    its title or description, may contain the secret itself.
+    """For a report Sekurova did not produce: a secret finding's own snippet, and any quoted value
+    in its title or description, may contain the secret itself.
 
     Native Gitleaks runs with `--redact`, so its output is already clean; an uploaded file carries
     no such guarantee, so it is applied here -- with the same placeholder, and *before* correlation,

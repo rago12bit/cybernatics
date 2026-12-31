@@ -67,7 +67,7 @@ Issue's "Why it's ranked here" lists each factor with its weight and the multipl
 
 ## Feeds
 
-`bulwark update-feeds` downloads both files into `<workdir>/feeds` (about 4 MB). The worker also refreshes
+`sekurova update-feeds` downloads both files into `<workdir>/feeds` (about 4 MB). The worker also refreshes
 them daily (Celery beat) and before a scan when the cache is missing or over 48 hours old.
 `GET /risk/feeds` (authenticated) reports the dates, sizes and last errors. Only the API/worker side needs
 the network; scanner containers still have none.

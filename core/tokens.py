@@ -11,7 +11,8 @@ import secrets
 import zlib
 from dataclasses import dataclass
 
-PREFIX = "bulwark_"
+PREFIX = "sekurova_"
+LEGACY_PREFIX = "bulwark_"  # tokens made before the rename in 3.2.0 keep working
 _SECRET_BYTES = 20  # 40 hex chars of entropy
 _CHECKSUM_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 _CHECKSUM_LEN = 6
@@ -74,7 +75,8 @@ def verify_checksum(raw: str) -> bool:
     """Cheap, pre-hash sanity check: does this even look like one of our tokens? Doesn't touch the
     database, so a copy-paste error or a clearly-foreign token never reaches a hash lookup at all.
     """
-    if not raw.startswith(PREFIX) or "_" not in raw[len(PREFIX) :]:
+    prefix = next((p for p in (PREFIX, LEGACY_PREFIX) if raw.startswith(p)), None)
+    if prefix is None or "_" not in raw[len(prefix) :]:
         return False
     body, _, checksum = raw.rpartition("_")
     return bool(body) and checksum == _checksum(body)

@@ -13,7 +13,7 @@ mkdir -p "$OUT"
 # CA
 openssl genrsa -out "$OUT/ca.key" 4096 >/dev/null 2>&1
 openssl req -x509 -new -nodes -key "$OUT/ca.key" -sha256 -days 3650 \
-  -out "$OUT/ca.crt" -subj "/CN=bulwark-internal-ca" >/dev/null 2>&1
+  -out "$OUT/ca.crt" -subj "/CN=sekurova-internal-ca" >/dev/null 2>&1
 
 # Server cert for the postgres container -- SAN must match how clients actually connect to it
 # (the compose service name "postgres"), since sslmode=verify-full checks this, not just the CA chain.

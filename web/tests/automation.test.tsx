@@ -69,7 +69,7 @@ export function rule(over: Partial<Rule> = {}): Rule {
     id: R, name: "Critical payments to on-call", description: null, project_id: null, project_name: null,
     enabled: true, trigger: "issue.created", trigger_label: "An issue is found", trigger_params: {},
     condition: 'input.issue.priority_band == "P1"', actions: [{ type: "assign", to: "priyan" }],
-    rego: "package bulwark.rule", confirm_over: 25, version: 2, template: null,
+    rego: "package sekurova.rule", confirm_over: 25, version: 2, template: null,
     summary: ["WHEN an issue is found in any project", 'IF input.issue.priority_band == "P1"', "THEN assign to @priyan"],
     created_by: "token:abc", created_at: "2026-10-06T08:00:00Z", updated_by: "token:abc",
     updated_at: "2026-10-06T08:00:00Z", last_fired_at: null, names: {}, ...over,

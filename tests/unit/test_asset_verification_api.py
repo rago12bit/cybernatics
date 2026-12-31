@@ -46,8 +46,8 @@ def test_register_web_asset_returns_dns_instructions(
     body = r.json()
     assert body["domain"] == "example.com"
     assert body["status"] == "pending"
-    assert body["record_name"] == "_bulwark-challenge.example.com"
-    assert body["record_value"].startswith("bulwark-site-verification=")
+    assert body["record_name"] == "_sekurova-challenge.example.com"
+    assert body["record_value"].startswith("sekurova-site-verification=")
     assert body["well_known_url"] is None
 
 
@@ -58,7 +58,7 @@ def test_register_web_asset_returns_well_known_instructions(
         "/assets/web", headers=AUTH, json={"domain": "example.com", "method": "well_known"}
     )
     body = r.json()
-    assert body["well_known_url"] == "https://example.com/.well-known/bulwark-verification.txt"
+    assert body["well_known_url"] == "https://example.com/.well-known/sekurova-verification.txt"
     assert body["file_content"]
     assert body["record_name"] is None
 
@@ -220,4 +220,4 @@ def test_a_web_target_given_as_an_address_is_registered_by_its_host(
         json={"domain": "https://Example.com:8443/shop?x=1", "method": "well_known"},
     )  # fmt: skip
     assert r.status_code == 200 and r.json()["domain"] == "example.com"
-    assert r.json()["well_known_url"] == "https://example.com/.well-known/bulwark-verification.txt"
+    assert r.json()["well_known_url"] == "https://example.com/.well-known/sekurova-verification.txt"

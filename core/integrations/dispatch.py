@@ -112,7 +112,7 @@ def notify_scan_result(
 def _finding_title(findings_by_id: dict[str, Finding], finding_id: str) -> tuple[str, str]:
     f = findings_by_id.get(finding_id)
     if f is None:
-        return "Bulwark finding", ""
+        return "Sekurova finding", ""
     return f.title, f"{f.location.path}:{f.location.start_line}\n\n{f.description}"
 
 
@@ -132,7 +132,11 @@ def _sync_github(
             continue  # already filed on a prior scan (shouldn't happen for is_new_issue, but safe)
         title, body = _finding_title(findings_by_id, update.finding_id)
         created = github_issues.create_issue(
-            target_repo, f"[Bulwark] {title}", body or title, token, labels=("bulwark", "security")
+            target_repo,
+            f"[Sekurova] {title}",
+            body or title,
+            token,
+            labels=("sekurova", "security"),
         )
         repo.create_external_link(
             s, issue_id=update.issue_id, org_id=org_id, provider="github",
@@ -173,7 +177,7 @@ def _sync_jira(
             continue
         title, body = _finding_title(findings_by_id, update.finding_id)
         created = jira.create_ticket(
-            base, email, token, project, f"[Bulwark] {title}", body or title
+            base, email, token, project, f"[Sekurova] {title}", body or title
         )
         repo.create_external_link(
             s, issue_id=update.issue_id, org_id=org_id, provider="jira",
@@ -189,7 +193,7 @@ def _sync_jira(
                 email,
                 token,
                 link.external_id,
-                f"Bulwark no longer detects this issue as of scan {scan_id}.",
+                f"Sekurova no longer detects this issue as of scan {scan_id}.",
             )
         except JiraError:
             continue

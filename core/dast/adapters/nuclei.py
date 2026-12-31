@@ -22,7 +22,7 @@ Nuclei registers with a public interactsh server (`oast.me` and friends) and pla
 payloads, so the target is asked to call a third party -- and the registration went straight out of
 the container, around the proxy. The OAST templates are excluded with it; blind, out-of-band issues
 are not found. And the upstream image ships no templates: every run downloaded ~86 MB from GitHub,
-also around the proxy. `bulwark/nuclei` (docker/nuclei) bakes in a pinned template release, and
+also around the proxy. `sekurova/nuclei` (docker/nuclei) bakes in a pinned template release, and
 `-duc` stops the update check.
 """
 
@@ -40,7 +40,7 @@ from core.dast.proxy import ProxyConfig
 from core.models import Finding
 from core.sandbox.docker_runtime import pull_policy
 
-NUCLEI_IMAGE = "bulwark/nuclei:3.11.1"  # docker/nuclei: engine v3.11.1, templates v10.5.0 baked in
+NUCLEI_IMAGE = "sekurova/nuclei:3.11.1"  # docker/nuclei: engine v3.11.1, templates v10.5.0 baked in
 
 # Never run, regardless of what the caller asks for -- see the module docstring.
 EXCLUDED_TAGS = ("dos", "fuzz", "intrusive", "bruteforce")
@@ -86,11 +86,11 @@ def run_nuclei(
     concluded the Issue was fixed. A target that does not answer is not an error to Nuclei (it exits
     0 with no results); the campaign's egress proxy tells that apart instead
     (`BackgroundProxy.target_unreached`)."""
-    name = f"bulwark-nuclei-{uuid.uuid4().hex[:8]}"
+    name = f"sekurova-nuclei-{uuid.uuid4().hex[:8]}"
     # No capabilities, no way to gain privileges, and the label the orphan reaper finds a
     # container by (core.maintenance.cleanup_containers): see core.dast.adapters.zap.
     argv = ["docker", "run", "--rm", "--name", name, "--cap-drop=ALL",
-            "--security-opt=no-new-privileges", "--label=bulwark.managed=1"]  # fmt: skip
+            "--security-opt=no-new-privileges", "--label=sekurova.managed=1"]  # fmt: skip
     if proxy is not None:
         # host.docker.internal needs this explicit mapping on Linux too (Docker Engine >= 20.10);
         # macOS Docker Desktop already resolves it without the flag, but passing it unconditionally

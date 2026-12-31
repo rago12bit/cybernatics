@@ -60,7 +60,7 @@ export function Blueprint({ shape = "a", uid }: { shape?: keyof typeof SHAPES; u
 /** Two scanners' reports converging into one merged finding: what the product does. */
 export function DedupDiagram() {
   return (
-    <svg className="art-svg" viewBox="0 0 560 400" role="img" aria-label="Bandit reports a SQL injection at line 6 and Semgrep at line 7; Bulwark merges them into one finding flagged by 2 of 2 code scanners.">
+    <svg className="art-svg" viewBox="0 0 560 400" role="img" aria-label="Bandit reports a SQL injection at line 6 and Semgrep at line 7; Sekurova merges them into one finding flagged by 2 of 2 code scanners.">
       <title>Two scanner reports merged into one finding</title>
       <g>
         <rect className="f-wash s-mint" x="30" y="70" width="220" height="92" strokeWidth="1" />

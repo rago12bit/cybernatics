@@ -40,7 +40,7 @@ of line breaks; a notification's title is collapsed to one line, so an issue tit
 email header or fake a line in a digest. Slack text is escaped and Discord mentions are off (Week
 65); Teams cards escape the Markdown characters that make links and emphasis.
 
-**Email goes through the operator's SMTP server**, configured for the deployment (`BULWARK_SMTP_*`)
+**Email goes through the operator's SMTP server**, configured for the deployment (`SEKUROVA_SMTP_*`)
 because it is a server the operator runs or rents, not something an organization should point
 anywhere. No host: email is off and the settings page says so; digest items that cannot be sent are
 marked skipped, not retried forever. An address is stored per person, set by that person; the audit
@@ -48,20 +48,20 @@ log records that it changed, not what it is.
 
 **Tickets: one source of truth per field.** A project's ticket settings name Jira (project key) or
 GitHub Issues (repository), using the organization's stored credentials.
-- *Summary, severity, description:* Bulwark's. Severity is a `bulwark-severity-*` label; labels
+- *Summary, severity, description:* Sekurova's. Severity is a `sekurova-severity-*` label; labels
   someone added by hand are kept (Jira by `add`/`remove` verbs, GitHub by merging). A sync writes only
-  when what Bulwark owns changed (a digest of what it last pushed).
+  when what Sekurova owns changed (a digest of what it last pushed).
 - *Status:* the ticket's, by default. Each ticket status maps to nothing or to "ready for retest"
   (defaults: Jira's `done` category and GitHub's `closed` -> ready for retest; `closed (not
-  planned)` -> nothing). **Bulwark never marks an Issue fixed because a ticket closed**: a scan, a
+  planned)` -> nothing). **Sekurova never marks an Issue fixed because a ticket closed**: a scan, a
   targeted retest or a tester decides, as before. When the Issues on a ticket are all fixed or one
-  comes back, Bulwark comments. A project may instead give the status to Bulwark: then it closes
+  comes back, Sekurova comments. A project may instead give the status to Sekurova: then it closes
   and reopens the ticket (Jira by status category, so no per-workflow transition ids) and ignores
   what the ticket says.
 - *Assignee:* the ticket's, shown on the Issue, never written. Mapping Jira or GitHub accounts to
-  Bulwark people waits for real user accounts (Week 75).
+  Sekurova people waits for real user accounts (Week 75).
 Changes arrive by the existing webhooks and by a poll every ten minutes of tickets not synced for
-ten minutes, so a Bulwark that Jira cannot reach still syncs. Every call to Jira passes the SSRF
+ten minutes, so a Sekurova that Jira cannot reach still syncs. Every call to Jira passes the SSRF
 guard first (its address is an operator setting, now also checked when saved); GitHub is always
 api.github.com. A project with ticket settings is no longer filed issue by issue by the Week 51 path.
 

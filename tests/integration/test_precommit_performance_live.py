@@ -1,6 +1,6 @@
 """Live proof of the pre-commit hook's two-second budget (plan §23, Week 51 task 4) -- not a mock
 or a synthetic fixture, but this project's own real `core/` source tree (240+ real Python files),
-copied into a fresh git repository, staged in full, and run through the real `bulwark precommit
+copied into a fresh git repository, staged in full, and run through the real `sekurova precommit
 run` CLI command (`typer`'s CliRunner -- in-process, so this excludes Python interpreter start-up;
 `PrecommitResult.elapsed_seconds`, asserted separately below, is the pure scan-logic number and is
 what the plan's two-second figure is actually about).

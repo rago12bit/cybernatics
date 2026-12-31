@@ -1,7 +1,7 @@
 """SARIF 2.1.0 export, shaped for GitHub Code Scanning (`github/codeql-action/upload-sarif`).
 
 One result per merged finding. Rules carry `security-severity` (GitHub's 0-10 scale) so alerts sort the
-way Bulwark ranks them, and `partialFingerprints` reuse Bulwark's stable fingerprint so re-uploads track
+way Sekurova ranks them, and `partialFingerprints` reuse Sekurova's stable fingerprint so re-uploads track
 the same alert. Snippets were already redacted by the pipeline; secrets never appear here.
 """
 
@@ -26,7 +26,7 @@ def _rule_id(f: dict[str, Any]) -> str:
     for tool, rules in f["evidence"]["rule_ids"].items():
         if rules:
             return f"{tool}/{rules[0]}"
-    return f"bulwark/{tax['category']}"
+    return f"sekurova/{tax['category']}"
 
 
 def _tags(f: dict[str, Any]) -> list[str]:
@@ -121,13 +121,13 @@ def to_sarif(report: ReportData) -> dict[str, Any]:
             {
                 "tool": {
                     "driver": {
-                        "name": "Bulwark",
+                        "name": "Sekurova",
                         "informationUri": TOOL_URI,
                         "semanticVersion": _version(),
                         "rules": list(rules.values()),
                     }
                 },
-                "automationDetails": {"id": f"bulwark/{report.scan_id}"},
+                "automationDetails": {"id": f"sekurova/{report.scan_id}"},
                 "originalUriBaseIds": {
                     "%SRCROOT%": {"description": {"text": "Root of the scanned source."}}
                 },
@@ -147,6 +147,6 @@ def _version() -> str:
     from importlib.metadata import PackageNotFoundError, version
 
     try:
-        return version("bulwark-scan")
+        return version("sekurova-scan")
     except PackageNotFoundError:  # running from a source tree without an install
         return "0.0.0"

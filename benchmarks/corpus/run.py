@@ -24,7 +24,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = Path(__file__).with_name("corpus.json")
-CACHE = Path.home() / ".cache" / "bulwark-benchmarks" / "corpus"
+CACHE = Path.home() / ".cache" / "sekurova-benchmarks" / "corpus"
 FAILED = {"error", "timeout"}
 
 

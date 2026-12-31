@@ -15,7 +15,7 @@ class GosecAdapter(JsonAdapter):
     # Taint analysis (G7xx) silently vanishes when the Go build cache does not fit in /tmp.
     spec = ToolSpec(
         "gosec",
-        "bulwark/gosec:2.29.0",
+        "sekurova/gosec:2.29.0",
         frozenset({"sast"}),
         frozenset({"go"}),
         600,

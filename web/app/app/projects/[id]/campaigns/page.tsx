@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { CampaignsView } from "@/components/CampaignsView";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "DAST campaigns · Bulwark" };
+export const metadata: Metadata = { title: "DAST campaigns · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

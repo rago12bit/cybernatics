@@ -39,7 +39,7 @@ python benchmarks/remediation/run.py generate --dry-run
 #    50 calls, about 87,000 input tokens in total, output capped at 1,500 tokens per call
 
 # 2. Generate answers. This SENDS finding text and code snippets to your model provider.
-export BULWARK_LLM_ENABLED=1 BULWARK_LLM_API_KEY=...   # never commit or paste a key into a chat
+export SEKUROVA_LLM_ENABLED=1 SEKUROVA_LLM_API_KEY=...   # never commit or paste a key into a chat
 python benchmarks/remediation/run.py generate
 
 # 3. Score them: open the page, judge each item, click "Download scores.json"

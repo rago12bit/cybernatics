@@ -68,7 +68,7 @@ export function Recording() {
           <h2 id="recording-h">{provenance.app} {provenance.version}, scanned twice</h2>
           <p className="lede">
             The same release, scanned as source by the default scanners and as a running container by a passive web
-            campaign. Every number here is what Bulwark reported on {provenance.recorded_on}.
+            campaign. Every number here is what Sekurova reported on {provenance.recorded_on}.
           </p>
         </div>
         <Link href="/sample" className="btn primary">Explore the recorded scan →</Link>
@@ -104,7 +104,7 @@ export function Recording() {
         <span>Commit <b>{provenance.commit.slice(0, 12)}</b></span>
         <span>Image <b>{shortDigest(provenance.image)}</b></span>
         <span>Recorded <b>{provenance.recorded_on}</b></span>
-        <span>Bulwark <b>{provenance.bulwark_version}</b></span>
+        <span>Sekurova <b>{provenance.sekurova_version}</b></span>
         <span>Made by <b>{provenance.made_by}</b></span>
       </div>
       <details className="rec-caveats">

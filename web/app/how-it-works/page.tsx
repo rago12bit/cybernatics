@@ -6,8 +6,8 @@ import "@/components/site/sections.css";
 import { counts } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
-  title: "How it works · Bulwark",
-  description: "How a finding travels through Bulwark: in, sandboxed, normalised, matched, ranked, tracked and reported.",
+  title: "How it works · Sekurova",
+  description: "How a finding travels through Sekurova: in, sandboxed, normalised, matched, ranked, tracked and reported.",
 };
 
 export default function HowItWorks() {
@@ -16,7 +16,7 @@ export default function HowItWorks() {
     <SitePage
       eyebrow="How it works"
       title="From a scan to a fixed Issue"
-      lede="Bulwark does not detect vulnerabilities itself. It runs mature open-source scanners, reads the reports of the ones you already run, and turns all of it into one list of Issues that each have an owner, a deadline and a history."
+      lede="Sekurova does not detect vulnerabilities itself. It runs mature open-source scanners, reads the reports of the ones you already run, and turns all of it into one list of Issues that each have an owner, a deadline and a history."
       actions={<>
         <Link href="#story" className="btn primary sm">Follow one finding ↓</Link>
         <Link href="/#recording" className="btn sm">See it on a real app →</Link>

@@ -46,7 +46,7 @@ def _wait_until_ready(client: OpenBaoClient, timeout: float = 20.0) -> None:
 
 @pytest.fixture
 def openbao_client() -> Iterator[OpenBaoClient]:
-    name = f"bulwark-openbao-test-{uuid.uuid4().hex[:8]}"
+    name = f"sekurova-openbao-test-{uuid.uuid4().hex[:8]}"
     subprocess.run(
         [
             "docker", "run", "-d", "--name", name, "-p", "127.0.0.1::8200",

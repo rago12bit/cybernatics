@@ -7,7 +7,7 @@ docs/v2-week29-backfill-verification.md for exactly what was and wasn't verified
 
 ## Context
 
-Nothing in Bulwark records *that* a security-relevant action happened in a way that survives
+Nothing in Sekurova records *that* a security-relevant action happened in a way that survives
 someone with database access editing or deleting the record afterward. The plan's §19.3 (and its
 own ADR-008 slot) asks for a hash-chained log with periodic checkpoints signed and published to
 Sigstore's Rekor transparency log — "the original blockchain idea done properly": tamper-evidence
@@ -51,14 +51,14 @@ setup `core/attest` already documents, in a **new, separate module** rather than
 `core/attest/cosign.py`: that module signs scan artifacts completely offline (`--network=none`,
 `--tlog-upload=false`) by design, and a checkpoint's entire purpose is the opposite of offline.
 
-`bulwark audit verify` walks the whole chain and recomputes every hash; `bulwark audit checkpoint`
+`sekurova audit verify` walks the whole chain and recomputes every hash; `sekurova audit checkpoint`
 signs the current head and publishes it. Neither runs automatically yet (see below).
 
 ## Alternatives considered
 
 - **Keyless (Fulcio-issued, OIDC-bound) signing**, as the plan's diagram suggests. Rejected for
   now: no OIDC identity provider integration exists for a long-running server outside GitHub
-  Actions' own workflow context. Revisit if/when Bulwark runs *as* a GitHub Actions-triggered job
+  Actions' own workflow context. Revisit if/when Sekurova runs *as* a GitHub Actions-triggered job
   for this specific purpose, or integrates a real OIDC provider for other reasons first.
 - **A DB-level lock (advisory lock or `SELECT ... FOR UPDATE`) around `append_audit_entry`**,
   instead of an optimistic retry loop. Rejected for this week: more moving parts (and a dialect
@@ -77,7 +77,7 @@ signs the current head and publishes it. Neither runs automatically yet (see bel
   against actual data, not by inspection — and confirmed fixed against both SQLite and real
   Postgres afterward.
 - **Automatic checkpointing (every hour or every N entries, per the plan) is not wired up.**
-  `bulwark audit checkpoint` exists and works, run by hand or from external cron/CI, but nothing in
+  `sekurova audit checkpoint` exists and works, run by hand or from external cron/CI, but nothing in
   `core/tasks.py`'s Celery beat schedule calls it yet. A deliberate Week 30 scope cut: wiring a
   scheduled task is small, but this ADR's job was proving the checkpoint mechanism itself works
   (including a real, deliberately-confirmed publish to the public Rekor instance) before automating
@@ -95,7 +95,7 @@ signs the current head and publishes it. Neither runs automatically yet (see bel
 - Every future feature the plan lists as auditable (risk acceptance, policy changes, fix approvals,
   DAST authorization) should call `repo.append_audit_entry` when it ships, not retrofit it later —
   this ADR is the checklist a reviewer should hold new security-relevant actions to.
-- A real Rekor checkpoint, once published, is permanent and public. `bulwark audit checkpoint`
+- A real Rekor checkpoint, once published, is permanent and public. `sekurova audit checkpoint`
   should not be run against production data without deliberately intending that — there's no
   `--undo`.
 - `audit_entries`/`audit_checkpoints` carry no `org_id` and no RLS; if this ever needs to become

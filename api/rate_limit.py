@@ -20,7 +20,7 @@ limit across a window boundary, which is fine for a brake on abuse.
 
 If Redis cannot be reached the limits are not applied (fail open) and a warning is logged at most
 once a minute: an outage of the limiter should not become an outage of the API. `0` turns a limit
-off. Load tests that run one token flat out (k6/) need `BULWARK_RATE_LIMIT_PER_MINUTE=0`.
+off. Load tests that run one token flat out (k6/) need `SEKUROVA_RATE_LIMIT_PER_MINUTE=0`.
 
 Registered inside the CORS middleware (`api.main.create_app`), so a browser can read the 429.
 WebSockets and `/healthz` are not counted.
@@ -43,12 +43,12 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from api.deps import AUTHENTICATED
 from core.identity.sessions import COOKIE
 
-log = logging.getLogger("bulwark.api.rate_limit")
+log = logging.getLogger("sekurova.api.rate_limit")
 
 REQUEST_WINDOW = 60  # seconds
 FAILURE_WINDOW = 600  # seconds
 KNOWN_GOOD_TTL = 3600  # seconds a credential stays "seen to work"
-_PREFIX = "bulwark:rl:"
+_PREFIX = "sekurova:rl:"
 _UNCOUNTED = frozenset({"/healthz"})
 _now = time.time  # the clock; tests move it
 

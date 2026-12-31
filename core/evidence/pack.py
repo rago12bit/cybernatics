@@ -6,8 +6,8 @@ with its hash-chain check and Rekor checkpoints.
 
 One bundle (a zip): `evidence.pdf` to read, `evidence.json` and `audit-extract.json` to process,
 `verify.py` (standard library only) to check the files and the audit chain without trusting
-Bulwark, and `manifest.json` with every file's SHA-256 -- signed with the deployment's cosign key
-when one is configured (`BULWARK_EVIDENCE_SIGNING_KEY`), and plainly marked unsigned when not.
+Sekurova, and `manifest.json` with every file's SHA-256 -- signed with the deployment's cosign key
+when one is configured (`SEKUROVA_EVIDENCE_SIGNING_KEY`), and plainly marked unsigned when not.
 
 Definitions (also printed in the PDF):
 - SLA adherence: Issues whose SLA deadline fell in the period, under the SLA policy in force at the
@@ -63,13 +63,13 @@ from core.persistence.models import (
 from core.sla.policy import evaluate, from_row
 
 log = logging.getLogger(__name__)
-FORMAT = "bulwark-evidence-pack/1"
-ADVISORY_TOOL = "bulwark-advisories"
+FORMAT = "sekurova-evidence-pack/1"
+ADVISORY_TOOL = "sekurova-advisories"
 MAX_DAYS = 400
 MAX_ROWS = 5000
-KEY_ENV = "BULWARK_EVIDENCE_SIGNING_KEY"
-PUB_ENV = "BULWARK_AUDIT_CHECKPOINT_PUB"
-ROOT_ENV = "BULWARK_REKOR_TRUSTED_ROOT"
+KEY_ENV = "SEKUROVA_EVIDENCE_SIGNING_KEY"
+PUB_ENV = "SEKUROVA_AUDIT_CHECKPOINT_PUB"
+ROOT_ENV = "SEKUROVA_REKOR_TRUSTED_ROOT"
 
 
 class PackError(ValueError):
@@ -132,8 +132,8 @@ def scan_coverage(
                 Scan.source_type != "import",
             )
         )  # fmt: skip
-        # Bulwark's own bookkeeping (the Advisories Test re-imported as matching changes) is not a
-        # scan of anything; other imported reports are counted, but apart from Bulwark's scans.
+        # Sekurova's own bookkeeping (the Advisories Test re-imported as matching changes) is not a
+        # scan of anything; other imported reports are counted, but apart from Sekurova's scans.
         scans = [x for x in scans if (x.tools or []) != [ADVISORY_TOOL]]
         imported = [x for x in scans if x.source_type == "import"]
         own = [x for x in scans if x.source_type != "import"]
@@ -485,7 +485,7 @@ def collect(
         "format": FORMAT, "organization": {"id": org_id, "name": org.name if org else ""},
         "period": {"start": start.isoformat(), "end": end.isoformat(),
                    "from": lo.isoformat(), "until": hi.isoformat()},
-        "generated_at": datetime.now(timezone.utc).isoformat(), "bulwark_version": _version(),
+        "generated_at": datetime.now(timezone.utc).isoformat(), "sekurova_version": _version(),
         "disclaimer": compliance.DISCLAIMER,
         "scan_coverage": scan_coverage(s, org_id, assets, lo, hi),
         "sla": sla_adherence(s, assets, lo, hi),
@@ -536,7 +536,7 @@ def _sign(manifest: bytes) -> bytes | None:
     from core.attest.cosign import AttestError, sign_blob
     from core.config import scratch_dir
 
-    with tempfile.TemporaryDirectory(prefix="bulwark-evidence-", dir=scratch_dir()) as tmp:
+    with tempfile.TemporaryDirectory(prefix="sekurova-evidence-", dir=scratch_dir()) as tmp:
         work = Path(tmp)
         (work / "manifest.json").write_bytes(manifest)
         try:
@@ -546,7 +546,7 @@ def _sign(manifest: bytes) -> bytes | None:
         return (work / "manifest.json.sig").read_bytes()
 
 
-README = """Bulwark evidence pack
+README = """Sekurova evidence pack
 =====================
 
 {org} -- {start} to {end}. Generated {generated} by {by}.

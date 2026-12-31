@@ -2,19 +2,19 @@
 """The blind review of VEX proposals (plan §60: "100 proposals reviewed blind"; share of proposed
 `vulnerable_code_not_in_execute_path` claims a reviewer confirms, and wrong claims found).
 
-    # 1. Make the sheet: every use Bulwark proposed VEX for, mixed with as many uses it did not
+    # 1. Make the sheet: every use Sekurova proposed VEX for, mixed with as many uses it did not
     #    (it found the code using it, or could not tell), shuffled, with the tool's answer hidden.
     python scripts/vex-review-kit.py make --org ORG --out review/ [--proposals 100]
         [--controls 25] [--seed 69] [--sources projects.json]
 
-    # 2. A reviewer who has not seen Bulwark's answers fills in review/sheet.csv: for each row,
+    # 2. A reviewer who has not seen Sekurova's answers fills in review/sheet.csv: for each row,
     #    does the project's code execute the vulnerable code? yes / no / unsure.
 
     # 3. Score it against the hidden key.
     python scripts/vex-review-kit.py score review/
 
-`make` reads the database in BULWARK_DATABASE_URL as the organization ORG (under RLS on Postgres).
-The sheet gives the reviewer what they need and nothing of Bulwark's verdict: the project, its
+`make` reads the database in SEKUROVA_DATABASE_URL as the organization ORG (under RLS on Postgres).
+The sheet gives the reviewer what they need and nothing of Sekurova's verdict: the project, its
 repository (with `--sources`, a link to the exact tagged source: {asset id: {"repo": "owner/name",
 "tag": "v1.2.3"}}), the package and version, the vulnerability, the vulnerable functions the
 advisory names, and the advisory's own text. Rows are sorted by project and package -- which says

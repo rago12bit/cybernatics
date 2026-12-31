@@ -1,9 +1,9 @@
 {
-  "name": "bulwark-vscode",
-  "displayName": "Bulwark",
-  "description": "Security findings from the Bulwark CLI as native VS Code diagnostics.",
+  "name": "sekurova-vscode",
+  "displayName": "Sekurova",
+  "description": "Security findings from the Sekurova CLI as native VS Code diagnostics.",
   "version": "1.0.0",
-  "publisher": "bulwark-scan",
+  "publisher": "sekurova-scan",
   "license": "Apache-2.0",
   "private": true,
   "engines": {
@@ -18,38 +18,38 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "Bulwark runs a local program over the workspace and must not run in an untrusted folder."
+      "description": "Sekurova runs a local program over the workspace and must not run in an untrusted folder."
     }
   },
   "contributes": {
     "commands": [
       {
-        "command": "bulwark.scanWorkspace",
-        "title": "Bulwark: Scan Workspace"
+        "command": "sekurova.scanWorkspace",
+        "title": "Sekurova: Scan Workspace"
       },
       {
-        "command": "bulwark.clearFindings",
-        "title": "Bulwark: Clear Findings"
+        "command": "sekurova.clearFindings",
+        "title": "Sekurova: Clear Findings"
       },
       {
-        "command": "bulwark.showOutput",
-        "title": "Bulwark: Show Output"
+        "command": "sekurova.showOutput",
+        "title": "Sekurova: Show Output"
       },
       {
-        "command": "bulwark.scanChangedSinceBase",
-        "title": "Bulwark: Scan (new since base branch)"
+        "command": "sekurova.scanChangedSinceBase",
+        "title": "Sekurova: Scan (new since base branch)"
       }
     ],
     "configuration": {
-      "title": "Bulwark",
+      "title": "Sekurova",
       "properties": {
-        "bulwark.cliPath": {
+        "sekurova.cliPath": {
           "type": "string",
-          "default": "bulwark",
+          "default": "sekurova",
           "scope": "machine",
-          "markdownDescription": "Path to the `bulwark` command. Machine-scoped on purpose: a workspace cannot choose which program runs."
+          "markdownDescription": "Path to the `sekurova` command. Machine-scoped on purpose: a workspace cannot choose which program runs."
         },
-        "bulwark.tools": {
+        "sekurova.tools": {
           "type": "array",
           "items": {
             "type": "string",
@@ -71,7 +71,7 @@
           ],
           "description": "Which scanners to run. An empty list runs all of them."
         },
-        "bulwark.minimumSeverity": {
+        "sekurova.minimumSeverity": {
           "type": "string",
           "enum": [
             "INFO",
@@ -83,21 +83,21 @@
           "default": "INFO",
           "description": "Hide findings below this severity."
         },
-        "bulwark.timeoutSeconds": {
+        "sekurova.timeoutSeconds": {
           "type": "number",
           "default": 1800,
           "minimum": 30,
           "description": "Stop a scan that runs longer than this."
         },
-        "bulwark.cache": {
+        "sekurova.cache": {
           "type": "boolean",
           "default": true,
           "description": "Reuse cached results for files this workspace hasn't changed since the last scan (plan §20.1), instead of rescanning the whole tree every time."
         },
-        "bulwark.baseBranch": {
+        "sekurova.baseBranch": {
           "type": "string",
           "default": "main",
-          "description": "Branch \"Bulwark: Scan (new since base branch)\" compares HEAD against."
+          "description": "Branch \"Sekurova: Scan (new since base branch)\" compares HEAD against."
         }
       }
     }
@@ -106,7 +106,7 @@
     "build": "tsc -p .",
     "typecheck": "tsc -p . --noEmit",
     "test": "vitest run",
-    "package": "vsce package --no-dependencies --out bulwark-vscode.vsix"
+    "package": "vsce package --no-dependencies --out sekurova-vscode.vsix"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

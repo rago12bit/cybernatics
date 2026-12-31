@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { ThreatModelEditor } from "@/components/ThreatModelEditor";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Threat model · Bulwark" };
+export const metadata: Metadata = { title: "Threat model · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

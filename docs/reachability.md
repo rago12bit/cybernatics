@@ -1,6 +1,6 @@
 # Reachability (v1)
 
-For dependency (SCA) findings, Bulwark asks one question: **does the application's own code import this
+For dependency (SCA) findings, Sekurova asks one question: **does the application's own code import this
 package?** The answer is stored in `scoring.reachable` and explained in `scoring.risk_factors` ("Why this ranks
 here" in the UI, `risk_factors` in JSON and SARIF).
 

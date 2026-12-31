@@ -3,7 +3,7 @@
 OpenVEX v0.2.0 (https://github.com/openvex/spec), whose justifications are CISA's "Vulnerability
 Exploitability eXchange (VEX) -- Status Justifications" (June 2022). CycloneDX 1.6's
 `vulnerabilities[].analysis` (https://cyclonedx.org/docs/1.6/json/#vulnerabilities_items_analysis).
-The justification mapping below is Bulwark's own reading of the two vocabularies (neither
+The justification mapping below is Sekurova's own reading of the two vocabularies (neither
 specification defines one); `vulnerable_code_cannot_be_controlled_by_adversary` has no exact
 CycloneDX counterpart and is exported as `requires_environment`, and every CycloneDX statement
 keeps the OpenVEX value in its detail and properties, so nothing is lost.

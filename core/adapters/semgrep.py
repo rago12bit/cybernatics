@@ -31,7 +31,7 @@ def _rule_dirs(ctx: RepoContext | None) -> list[str]:
 class SemgrepAdapter(ToolAdapter):
     spec = ToolSpec(
         name="semgrep",
-        image="bulwark/semgrep:1.90.0",
+        image="sekurova/semgrep:1.90.0",
         categories=frozenset({"sast"}),
         languages=frozenset({"python", "javascript", "go", "java"}),
         timeout_seconds=900,

@@ -128,7 +128,7 @@ class IngestParser(ABC):
     # `fingerprint_v2` until a project chooses otherwise through a previewed change (ADR-0042).
     default_dedup: str = "fingerprint_v2"
     ported_from: str = ""
-    ported_into: tuple[str, ...] = ()  # other Bulwark files the port lives in (a shared mapper)
+    ported_into: tuple[str, ...] = ()  # other Sekurova files the port lives in (a shared mapper)
 
     @abstractmethod
     def sniff(self, head: bytes) -> float:

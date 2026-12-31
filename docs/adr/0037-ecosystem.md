@@ -4,7 +4,7 @@ Status: Implemented (2026-10-02), Week 51 (plan §23).
 
 ## Context
 
-Week 51 is the plan's own "Ecosystem" week: four tasks that each extend *where* Bulwark's findings
+Week 51 is the plan's own "Ecosystem" week: four tasks that each extend *where* Sekurova's findings
 can come from or go to, rather than changing scanning or scoring itself -- a third-party scanner
 (Plugin SDK), an organization's existing tools (Integrations), the moment before a commit even
 happens (pre-commit hook), and a real documentation site instead of scattered markdown files. The
@@ -13,9 +13,9 @@ four were built.
 
 ## Decisions
 
-### Plugin SDK: entry points, not a registry Bulwark controls
+### Plugin SDK: entry points, not a registry Sekurova controls
 
-A plugin is an ordinary pip-installable package declaring a `bulwark.scanner_adapters` entry point
+A plugin is an ordinary pip-installable package declaring a `sekurova.scanner_adapters` entry point
 (`importlib.metadata.entry_points()` -- the first use of entry-point discovery anywhere in this
 codebase; `[project.scripts]` was the only prior packaging mechanism). It runs through the identical
 sandboxed `docker run` a built-in scanner does, proves itself with the same four golden-file
@@ -32,7 +32,7 @@ publisher's identity, not trust in a one-time image hash.
 Webhook destinations (Slack, Discord, generic outbound) pass through the exact DNS-resolve-and-reject
 logic `core.gitfetch.validate_git_url` already uses for cloning -- extracted into `core/netsafety.py`
 so the two call sites provably share one security-critical primitive rather than two similar-looking
-ones. GitHub Issues and Jira sync is deliberately asymmetric: Bulwark's own scan-derived state
+ones. GitHub Issues and Jira sync is deliberately asymmetric: Sekurova's own scan-derived state
 (`IssueRow.state`) is the only thing that can mark an issue fixed; closing or reopening the external
 ticket by hand only updates sync metadata (`ExternalIssueLinkRow.external_status`), never the
 authoritative state. The alternative -- trusting the external system's status both ways -- would let
@@ -78,7 +78,7 @@ drifting apart from each other.
 
 - **A plugin with no row in `core/scoring/severity.py`'s matrix has every finding normalize to
   `INFO`** regardless of the tool's own severity label -- registering a plugin's severities still
-  means a change to Bulwark's own source, not something a plugin declares for itself.
+  means a change to Sekurova's own source, not something a plugin declares for itself.
 - **No per-org private plugin registry.** A plugin is whatever's installed in the worker's Python
   environment; the allowlist is the only "org A can, org B can't" mechanism, not package visibility.
 - **GitHub Issue and Jira ticket creation are unit-tested against a mocked transport, not live.**
@@ -90,7 +90,7 @@ drifting apart from each other.
   assume) -- it closes via a comment, not a real status change.
 - **The pre-commit hook's SAST checks are Python-only.** Secrets patterns apply to any file; the
   `ast`-based checks do not generalize to JavaScript/Go/Terraform the way Semgrep/gosec/Checkov do in
-  `bulwark scan` itself.
+  `sekurova scan` itself.
 - **No GitHub Pages deployment for the documentation site.** `mkdocs build` runs in CI; publishing it
   needs Pages enabled in the repository's own settings, a repository-owner action this ADR doesn't
   take on its own.

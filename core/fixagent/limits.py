@@ -43,8 +43,8 @@ class WorkflowLimits:
     def from_env() -> WorkflowLimits:
         env = os.environ
         return WorkflowLimits(
-            per_attempt_timeout_s=int(env.get("BULWARK_FIXAGENT_PER_ATTEMPT_TIMEOUT_S", "600")),
-            overall_timeout_s=int(env.get("BULWARK_FIXAGENT_OVERALL_TIMEOUT_S", "1800")),
-            max_attempts=int(env.get("BULWARK_FIXAGENT_MAX_ATTEMPTS", "3")),
-            max_concurrent_per_org=int(env.get("BULWARK_FIXAGENT_MAX_CONCURRENT_PER_ORG", "3")),
+            per_attempt_timeout_s=int(env.get("SEKUROVA_FIXAGENT_PER_ATTEMPT_TIMEOUT_S", "600")),
+            overall_timeout_s=int(env.get("SEKUROVA_FIXAGENT_OVERALL_TIMEOUT_S", "1800")),
+            max_attempts=int(env.get("SEKUROVA_FIXAGENT_MAX_ATTEMPTS", "3")),
+            max_concurrent_per_org=int(env.get("SEKUROVA_FIXAGENT_MAX_CONCURRENT_PER_ORG", "3")),
         )

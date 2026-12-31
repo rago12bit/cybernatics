@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { byKind, counts } from "@/lib/catalogue";
 
-/* Where Bulwark sits: what comes in, what it decides, what goes out. Every name below comes from the
+/* Where Sekurova sits: what comes in, what it decides, what goes out. Every name below comes from the
    integrations catalogue (lib/integrations.json, generated from the code's own registries), so the
-   diagram cannot list something Bulwark does not do. HTML, not SVG: it reflows to a column on a phone. */
+   diagram cannot list something Sekurova does not do. HTML, not SVG: it reflows to a column on a phone. */
 
 type Part = { title: string; detail: string };
 
@@ -80,7 +80,7 @@ export function WhereItSits() {
         <div className="brackets" aria-hidden="true"><i /><i /><i /><i /></div>
         <Column id="in" label="Comes in" parts={inputs} />
         <div className="wis-core">
-          <span className="wis-label" id="wis-core">Bulwark · on your servers</span>
+          <span className="wis-label" id="wis-core">Sekurova · on your servers</span>
           <ol aria-labelledby="wis-core">
             {decides.map((d, i) => <li key={d}><span className="wis-n">{String(i + 1).padStart(2, "0")}</span>{d}</li>)}
           </ol>

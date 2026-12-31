@@ -31,7 +31,7 @@ def test_predicate_has_counts_tools_artifact_digests_and_no_findings(tmp_path: P
     f = tmp_path / "scan.json"
     f.write_text('{"x":1}')
     p = build_predicate(
-        SCAN, {"scan.json": f}, {"bandit": "bulwark/bandit:1", "trivy": "bulwark/trivy:1"},
+        SCAN, {"scan.json": f}, {"bandit": "sekurova/bandit:1", "trivy": "sekurova/trivy:1"},
         {"label": "o/r", "commit": "abc", "ref": ""}, datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc),
         resolve_image=lambda i: f"sha256:{i[-1] * 4}",
     )  # fmt: skip
@@ -42,7 +42,7 @@ def test_predicate_has_counts_tools_artifact_digests_and_no_findings(tmp_path: P
         "name": "bandit",
         "status": "ok",
         "findings": 2,
-        "image": "bulwark/bandit:1",
+        "image": "sekurova/bandit:1",
         "imageId": "sha256:1111",
     }
     assert p["artifacts"] == [{"name": "scan.json", "sha256": sha256_file(f), "bytes": 7}]

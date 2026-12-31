@@ -8,9 +8,9 @@ PostgreSQL. This page describes only the retrieval half, which calls no LLM; see
 ## Use
 
 ```bash
-bulwark kb load                           # build the index from the committed corpus (about a second)
-bulwark kb stats                          # embedder, counts, backend (pgvector or json)
-bulwark kb search "prototype pollution" -k 3 --kind cheatsheet
+sekurova kb load                           # build the index from the committed corpus (about a second)
+sekurova kb stats                          # embedder, counts, backend (pgvector or json)
+sekurova kb search "prototype pollution" -k 3 --kind cheatsheet
 ```
 
 In code:
@@ -26,7 +26,7 @@ ctx.guidance       # up to k cheat-sheet sections, each with source URL and simi
 ```
 
 `docker compose up` runs the migration that creates the tables and enables the pgvector extension; run
-`docker compose exec worker bulwark kb load` once afterwards.
+`docker compose exec worker sekurova kb load` once afterwards.
 
 ## What is in the corpus
 

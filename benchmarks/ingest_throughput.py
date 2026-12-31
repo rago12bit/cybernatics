@@ -167,7 +167,7 @@ def main() -> int:
         child(args.child[0], args.child[1], Path(args.child[2]), args.db)
         return 0
 
-    work = Path(tempfile.mkdtemp(prefix="bulwark-ingest-bench-"))
+    work = Path(tempfile.mkdtemp(prefix="sekurova-ingest-bench-"))
     results = []
     for label, parser, build, name in (
         ("Nessus XML", "nessus", build_nessus, "big.nessus"),

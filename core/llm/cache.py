@@ -43,7 +43,7 @@ def rule_id(f: Finding) -> str:
     for tool, rules in f.evidence.rule_ids.items():
         if rules:
             return f"{tool}/{rules[0]}"
-    return f"bulwark/{f.taxonomy.category.value}"
+    return f"sekurova/{f.taxonomy.category.value}"
 
 
 def cache_key(f: Finding, model: str) -> str | None:

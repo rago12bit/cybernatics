@@ -2,7 +2,7 @@
 organization cannot see or write a request or the runs it started; someone limited to some projects
 sees only those projects' requests and runs -- including a run with no Issue, reached only through
 its request; a run must name an Issue or a request; a GitHub login is linked to at most one person
-per organization, without case. Needs `BULWARK_RLS_TEST_DATABASE_URL`."""
+per organization, without case. Needs `SEKUROVA_RLS_TEST_DATABASE_URL`."""
 
 from __future__ import annotations
 

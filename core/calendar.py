@@ -1,5 +1,5 @@
 """The calendar (plan §49): "a calendar of engagements, SLA due dates, and expiring risk
-acceptances" -- one list of dated entries for a range, from data Bulwark already has.
+acceptances" -- one list of dated entries for a range, from data Sekurova already has.
 
 - **Engagements:** each assessment (not the standing CI and import ones) from its start to its
   close, or its planned end, or just its start day.

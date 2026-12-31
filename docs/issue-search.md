@@ -73,7 +73,7 @@ lists what the view shows when the report is generated, and `me` is the report's
 
 ## Columns and density
 
-Choose the columns and their order, and comfortable or compact rows. Bulwark remembers your choice
+Choose the columns and their order, and comfortable or compact rows. Sekurova remembers your choice
 for you, on any device.
 
 ## Changing many Issues at once

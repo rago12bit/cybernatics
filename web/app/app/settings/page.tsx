@@ -4,7 +4,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { RetentionSettings } from "@/components/RetentionSettings";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Settings · Bulwark" };
+export const metadata: Metadata = { title: "Settings · Sekurova" };
 
 export default function Page() {
   return (

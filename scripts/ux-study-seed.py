@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare a Bulwark instance for the third usability study (Week 74, docs/ux-study-v3-protocol.md).
+"""Prepare a Sekurova instance for the third usability study (Week 74, docs/ux-study-v3-protocol.md).
 
 Through the public API only, so it works against the throwaway `scripts/e2e_server.py` the protocol
 uses or against a real deployment:
@@ -12,7 +12,7 @@ uses or against a real deployment:
   - in `--out`: the Nessus export J6 imports, and J9's five findings as a printed list.
 
     python scripts/ux-study-seed.py                       # the e2e server on localhost:8800
-    BULWARK_TOKEN=... python scripts/ux-study-seed.py --api https://bulwark.example.com
+    SEKUROVA_TOKEN=... python scripts/ux-study-seed.py --api https://sekurova.example.com
 
 Run it once per participant, on a fresh instance: every participant must start from the same data.
 """
@@ -32,7 +32,7 @@ import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
 E2E_TOKEN = "e2e-test-token-not-a-real-secret-0123456789"  # scripts/e2e_server.py's; fake
-E2E_APPROVER = "bulwark_e2e0approver0not0a0real0secret0000000000_0XGUOc"  # its "Priya N."; fake
+E2E_APPROVER = "sekurova_e2e0approver0not0a0real0secret0000000000_2aYPrD"  # its "Priya N."; fake
 NESSUS = ROOT / "tests/golden/ingest/defectdojo/nessus/nessus_many_vuln2-default.csv"
 J9_FINDINGS = """\
 Five findings from the storefront pen test (J9). Record each one.
@@ -91,15 +91,15 @@ class Api:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    # Not 8000: a developer's own Bulwark (docker compose) usually has it, and seeding that by
+    # Not 8000: a developer's own Sekurova (docker compose) usually has it, and seeding that by
     # mistake would write the study's scenario into their real data.
     ap.add_argument("--api", default="http://localhost:8800")
     ap.add_argument("--out", default="ux-study-files", help="where to put J6's file and J9's list")
     args = ap.parse_args()
     e2e = args.api.rstrip("/") in ("http://localhost:8800", "http://127.0.0.1:8800")
-    token = os.environ.get("BULWARK_TOKEN") or (E2E_TOKEN if e2e else "")
+    token = os.environ.get("SEKUROVA_TOKEN") or (E2E_TOKEN if e2e else "")
     if not token:
-        sys.exit("set BULWARK_TOKEN to a token that may scan, import and change settings")
+        sys.exit("set SEKUROVA_TOKEN to a token that may scan, import and change settings")
     api = Api(args.api, token)
 
     payments = api.project("https://github.com/acme/payments-api")

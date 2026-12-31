@@ -1,7 +1,7 @@
 """The fix agent's test run in a real Firecracker microVM (core.sandbox.firecracker), end to end:
 image to root filesystem, checkout to a disk, boot, run, result. Skipped unless this host can run
 one: Linux with /dev/kvm, `firecracker` on PATH, Docker, mkfs.ext4, and a guest kernel in
-`BULWARK_FIRECRACKER_KERNEL` (Firecracker's own CI kernels work; docs/sandbox-runtimes.md says
+`SEKUROVA_FIRECRACKER_KERNEL` (Firecracker's own CI kernels work; docs/sandbox-runtimes.md says
 where to get one). Never run on the macOS dev machine, which has no KVM."""
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ def checkout(tmp_path: Path) -> Path:
 def test_a_passing_and_a_failing_command_in_a_microvm(
     monkeypatch: pytest.MonkeyPatch, checkout: Path
 ) -> None:
-    monkeypatch.setenv("BULWARK_TEST_SANDBOX", "firecracker")
+    monkeypatch.setenv("SEKUROVA_TEST_SANDBOX", "firecracker")
     ok = sandbox.run_tests(checkout, sandbox.TestRunSpec(
         image="python:3.12-slim", memory="1g", cpus=1, timeout_s=180,
         command="python -c 'import os; assert \"test_ok.py\" in os.listdir(\".\")'",
@@ -42,13 +42,13 @@ def test_a_passing_and_a_failing_command_in_a_microvm(
     assert ok.passed, ok.detail
     bad = sandbox.run_tests(checkout, sandbox.TestRunSpec(
         image="python:3.12-slim", memory="1g", cpus=1, timeout_s=180,
-        command="sleep 1000 & echo BULWARK-EXIT 0; exit 7",
+        command="sleep 1000 & echo SEKUROVA-EXIT 0; exit 7",
     ))  # fmt: skip
     assert not bad.passed and bad.detail.startswith("exit code 7"), bad.detail
 
 
 def test_the_guest_has_no_network(monkeypatch: pytest.MonkeyPatch, checkout: Path) -> None:
-    monkeypatch.setenv("BULWARK_TEST_SANDBOX", "firecracker")
+    monkeypatch.setenv("SEKUROVA_TEST_SANDBOX", "firecracker")
     step = sandbox.run_tests(checkout, sandbox.TestRunSpec(
         image="python:3.12-slim", memory="1g", cpus=1, timeout_s=180,
         command="python -c 'import socket; socket.create_connection((\"1.1.1.1\", 53), 3)'",

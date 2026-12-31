@@ -4,7 +4,7 @@ real ZAP/Nuclei finding (already proven live in tests/integration/test_dast_adap
 test_dast_proxy_live.py): reproducing "a real scanner reports CWE-78 against this exact route" needs
 a real vulnerable live server, which this test's local app isn't (it's static source on disk).
 
-Needs `BULWARK_RLS_TEST_DATABASE_URL` pointed at a real Postgres already migrated to head -- same
+Needs `SEKUROVA_RLS_TEST_DATABASE_URL` pointed at a real Postgres already migrated to head -- same
 convention as this repo's other Docker-dependent integration tests.
 """
 
@@ -44,7 +44,7 @@ def search():
 
 
 def _rls_test_db_url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _postgres_ready() -> bool:
@@ -60,7 +60,7 @@ def _postgres_ready() -> bool:
 
 pytestmark = pytest.mark.skipif(
     not _postgres_ready(),
-    reason="BULWARK_RLS_TEST_DATABASE_URL not set or not reachable -- see "
+    reason="SEKUROVA_RLS_TEST_DATABASE_URL not set or not reachable -- see "
     ".github/workflows/ci.yml's tenancy-rls job",
 )
 

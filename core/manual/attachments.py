@@ -12,7 +12,7 @@ Content-Disposition: attachment; never rendered inline").
 - **Only ever downloaded.** A short-lived link signed for one attachment and one organization
   (`sign`/`verify`) is served with `Content-Disposition: attachment`, `nosniff`, a sandboxing CSP
   and no caching. The link needs no cookie or bearer token, so it can be served from a separate
-  origin (`BULWARK_ATTACHMENTS_ORIGIN`) that has none.
+  origin (`SEKUROVA_ATTACHMENTS_ORIGIN`) that has none.
 """
 
 from __future__ import annotations
@@ -206,9 +206,9 @@ def get(s: Session, attachment_id: str, org_id: str) -> EvidenceAttachment | Non
 
 
 def link_key(api_token: str) -> bytes:
-    """The HMAC key for download links: `BULWARK_LINK_SECRET` when set (share it across API
+    """The HMAC key for download links: `SEKUROVA_LINK_SECRET` when set (share it across API
     replicas), else derived from the deployment's API token -- never the token itself."""
-    explicit = os.environ.get("BULWARK_LINK_SECRET", "")
+    explicit = os.environ.get("SEKUROVA_LINK_SECRET", "")
     if explicit:
         return hashlib.sha256(b"bulwark-link-secret|" + explicit.encode()).digest()
     return hashlib.sha256(b"bulwark-attachment-links|" + api_token.encode()).digest()

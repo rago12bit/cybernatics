@@ -56,7 +56,7 @@ def markdown_comment(
     policy_denials: tuple[str, ...] = (),
 ) -> str:
     shown = cmp.new if cmp.baseline_available else cmp.head.findings
-    lines = [COMMENT_MARKER, "## Bulwark security scan", ""]
+    lines = [COMMENT_MARKER, "## Sekurova security scan", ""]
     if not shown:
         lines.append(
             "No new findings introduced by this change."
@@ -73,8 +73,10 @@ def markdown_comment(
         tail = " introduced by this change" if cmp.baseline_available else ""
         lines.append(f"**{n} {noun}{tail}** ({_counts(shown)})")
     if cmp.baseline_available:
+        moved = f" ({cmp.moved} of them in renamed files)" if cmp.moved else ""
         lines.append(
-            f"{cmp.existing} existing finding(s) were already present and {cmp.fixed} were fixed."
+            f"{cmp.existing} existing finding(s) were already present{moved} "
+            f"and {cmp.fixed} were fixed."
         )
     elif cmp.baseline_incomplete:
         lines.append(
@@ -91,7 +93,7 @@ def markdown_comment(
         why = ", ".join(md(t, 40) + f" ({md(_failure_reason(v), 160)})" for t, v in failing)
         lines.append(f"> Scanner(s) that did not complete: {why}. Results may be incomplete.")
     if cmp.head.ignored:
-        lines.append(f"{cmp.head.ignored} finding(s) hidden by `.bulwarkignore`.")
+        lines.append(f"{cmp.head.ignored} finding(s) hidden by `.sekurovaignore`.")
     if fail_on != "none":
         lines.append(
             f"\nThreshold: fail on **{fail_on}** or higher. "
@@ -115,7 +117,7 @@ def markdown_comment(
             lines.append(
                 f"\n…and {len(top) - MAX_LISTED} more. See the Security tab or the run summary."
             )
-    lines += ["", "<sub>Scanner output ranked by Bulwark, not a guarantee of security."]
+    lines += ["", "<sub>Scanner output ranked by Sekurova, not a guarantee of security."]
     if run_url.startswith("https://"):
         lines[-1] += f" [Workflow run]({run_url})"
     lines[-1] += "</sub>"

@@ -10,8 +10,8 @@ cursor, reporting p50 and p95 against a 300 ms budget per page. Then a bulk chan
 of one business unit's open Issues, the most one batch may take (10,000) when there are that many:
 preview, apply (one audit entry per Issue, one commit) and undo, each timed once.
 
-    BULWARK_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \
-    BULWARK_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \
+    SEKUROVA_BENCH_OWNER_URL=postgresql+psycopg://bulwark:...@localhost:55432/bulwark \
+    SEKUROVA_BENCH_APP_URL=postgresql+psycopg://bulwark_worker:...@localhost:55432/bulwark \
     python scripts/bench-issue-search.py --projects 200 --issues 500 [--out results.json]
 
 It deletes the organization afterwards unless --keep.
@@ -116,8 +116,8 @@ def main() -> int:
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
-    owner = create_engine(os.environ["BULWARK_BENCH_OWNER_URL"])
-    app = sessionmaker(create_engine(os.environ["BULWARK_BENCH_APP_URL"]), expire_on_commit=False)
+    owner = create_engine(os.environ["SEKUROVA_BENCH_OWNER_URL"])
+    app = sessionmaker(create_engine(os.environ["SEKUROVA_BENCH_APP_URL"]), expire_on_commit=False)
     org = f"bench-s-{uuid.uuid4().hex[:8]}"
     result: dict[str, Any] = {"projects": args.projects, "issues_per_project": args.issues,
                               "date": time.strftime("%Y-%m-%d"), "machine": platform.platform(),

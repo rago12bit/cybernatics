@@ -48,7 +48,7 @@ def spans() -> Iterator[InMemorySpanExporter]:
 
 
 def line(msg: str = "hello", level: int = logging.INFO, **extra: object) -> dict[str, object]:
-    rec = logging.LogRecord("bulwark.test", level, __file__, 1, msg, (), None)
+    rec = logging.LogRecord("sekurova.test", level, __file__, 1, msg, (), None)
     for k, v in extra.items():
         setattr(rec, k, v)
     from core.observability.logs import ContextFilter
@@ -64,7 +64,7 @@ def line(msg: str = "hello", level: int = logging.INFO, **extra: object) -> dict
 
 def test_json_line_has_time_level_logger_message_and_no_scan_id_outside_a_scan() -> None:
     d = line()
-    assert d["level"] == "INFO" and d["logger"] == "bulwark.test" and d["message"] == "hello"
+    assert d["level"] == "INFO" and d["logger"] == "sekurova.test" and d["message"] == "hello"
     assert str(d["ts"]).endswith("+00:00") and "scan_id" not in d
 
 
@@ -114,11 +114,11 @@ def test_configure_logging_writes_json_to_stderr_and_supports_text(
     try:
         configure_logging("json", "INFO")
         with bind_scan("abc"):
-            logging.getLogger("bulwark.x").info("hi")
+            logging.getLogger("sekurova.x").info("hi")
         assert json.loads(buf.getvalue().splitlines()[-1])["scan_id"] == "abc"
         buf.truncate(0)
         configure_logging("text", "INFO")
-        logging.getLogger("bulwark.x").info("plain")
+        logging.getLogger("sekurova.x").info("plain")
         assert "plain" in buf.getvalue() and not buf.getvalue().startswith("{")
     finally:
         root.handlers[:] = old_handlers
@@ -306,8 +306,8 @@ def test_scan_and_tool_outcomes_are_counted_with_bounded_labels() -> None:
         'status="other",tool="other"' in text and "mystery-tool" not in text and "bogus" not in text
     )
     assert (
-        "bulwark_scan_duration_seconds_bucket" in text
-        and 'bulwark_findings_total{severity="HIGH"}' in text
+        "sekurova_scan_duration_seconds_bucket" in text
+        and 'sekurova_findings_total{severity="HIGH"}' in text
     )
 
 
@@ -331,7 +331,7 @@ def test_queue_depth_is_read_from_redis_at_scrape_time(monkeypatch: pytest.Monke
     monkeypatch.setattr(redis, "Redis", FakeRedis)
     reg = CollectorRegistry()
     reg.register(obs.QueueDepth("redis://x"))
-    assert "bulwark_queue_depth 7.0" in generate_latest(reg).decode()
+    assert "sekurova_queue_depth 7.0" in generate_latest(reg).decode()
 
 
 def test_an_unreachable_broker_omits_the_gauge_instead_of_failing_the_scrape(
@@ -347,7 +347,7 @@ def test_an_unreachable_broker_omits_the_gauge_instead_of_failing_the_scrape(
     monkeypatch.setattr(redis, "Redis", Broken)
     reg = CollectorRegistry()
     reg.register(obs.QueueDepth("redis://x"))
-    assert "bulwark_queue_depth" not in generate_latest(reg).decode()
+    assert "sekurova_queue_depth" not in generate_latest(reg).decode()
 
 
 def test_cost_summary_sums_compute_and_llm_cost_for_the_default_org(
@@ -370,7 +370,7 @@ def test_cost_summary_sums_compute_and_llm_cost_for_the_default_org(
     reg.register(obs.CostSummary(sessions))
     families = {m.name: m for m in reg.collect()}
     samples = {
-        s.labels["component"]: s.value for s in families["bulwark_estimated_cost_usd"].samples
+        s.labels["component"]: s.value for s in families["sekurova_estimated_cost_usd"].samples
     }
     assert samples["compute"] == pytest.approx(0.003)  # 10s * 0.0003 $/s
     assert samples["llm"] == pytest.approx(0.012)  # 2000 tok * 0.006 $/1k
@@ -384,7 +384,7 @@ def test_cost_summary_omits_the_gauge_instead_of_failing_the_scrape_when_the_db_
 
     reg = CollectorRegistry()
     reg.register(obs.CostSummary(broken_factory))
-    assert "bulwark_estimated_cost_usd" not in generate_latest(reg).decode()
+    assert "sekurova_estimated_cost_usd" not in generate_latest(reg).decode()
 
 
 def test_metrics_server_can_be_disabled_and_reports_a_busy_port() -> None:
@@ -408,7 +408,7 @@ def test_metrics_are_served_on_loopback_by_default_and_answer_scrapes() -> None:
     probe.close()
     assert obs.start_metrics_server(port=port) == port
     body = urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics", timeout=5).read().decode()
-    assert "bulwark_tool_runs_total" in body and "# TYPE bulwark_scans_total counter" in body
+    assert "sekurova_tool_runs_total" in body and "# TYPE sekurova_scans_total counter" in body
 
 
 def test_a_finished_scan_updates_the_scan_metrics_and_releases_the_in_progress_gauge(
@@ -465,7 +465,7 @@ def test_tracing_setup_is_a_no_op_without_an_endpoint(monkeypatch: pytest.Monkey
     from core.observability import setup_tracing
 
     monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
-    assert setup_tracing("bulwark-test") is False
+    assert setup_tracing("sekurova-test") is False
     with span("still-works"):  # spans are harmless without an exporter
         pass
 
@@ -474,11 +474,11 @@ def test_the_dashboard_only_uses_metrics_the_worker_exports() -> None:
     import re
 
     dash = (
-        Path(__file__).resolve().parents[2] / "observability/grafana/dashboards/bulwark.json"
+        Path(__file__).resolve().parents[2] / "observability/grafana/dashboards/sekurova.json"
     ).read_text()
-    used = set(re.findall(r"bulwark_[a-z_]+", dash))
+    used = set(re.findall(r"sekurova_[a-z_]+", dash))
     exported = (
-        generate_latest(obs.REGISTRY).decode() + "bulwark_queue_depth bulwark_estimated_cost_usd"
+        generate_latest(obs.REGISTRY).decode() + "sekurova_queue_depth sekurova_estimated_cost_usd"
     )
     for name in used:
         base = re.sub(r"_(bucket|count|sum|total|created)$", "", name)

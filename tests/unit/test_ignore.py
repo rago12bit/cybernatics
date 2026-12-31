@@ -110,7 +110,7 @@ def _executor(paths: list[str]):  # type: ignore[no-untyped-def]
 
 def test_scan_reads_the_ignore_file_from_the_target_unless_told_otherwise(tmp_path: Path) -> None:
     (tmp_path / "a.py").write_text("x=1\n")
-    (tmp_path / ".bulwarkignore").write_text("tests/\n")
+    (tmp_path / ".sekurovaignore").write_text("tests/\n")
     ex = _executor(["a.py", "tests/t.py"])
     auto = scan(tmp_path, ["bandit"], ex)
     assert [x.location.path for x in auto.findings] == ["a.py"] and auto.ignored == 1
@@ -133,7 +133,7 @@ def test_cli_ignore_file_option_overrides_the_files_in_the_source(
     src = tmp_path / "src"
     src.mkdir()
     (src / "a.py").write_text("x=1\n")
-    (src / ".bulwarkignore").write_text("a.py\n")  # the change under review tries to hide a.py
+    (src / ".sekurovaignore").write_text("a.py\n")  # the change under review tries to hide a.py
     trusted = tmp_path / "trusted-ignore"
     trusted.write_text("tests/\n")
     out = tmp_path / "o.json"

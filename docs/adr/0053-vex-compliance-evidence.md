@@ -18,7 +18,7 @@ trust". M15: "VEX exports carry call-graph evidence."
 (931 of OSV's Go records; none of its PyPI, npm or Maven records). So there are two kinds of
 evidence, and they are labelled as different things:
 
-- *symbols* (Go): at scan time Bulwark parses the project's Go source (tree-sitter; never built or
+- *symbols* (Go): at scan time Sekurova parses the project's Go source (tree-sitter; never built or
   run) and keeps, per imported package, the names the code uses from it, and every method or field
   name it selects anywhere (`code_usage`). A Go vulnerability is proposed as not in the execute path
   when no vulnerable function of any affected package is referred to. Matching is by name and
@@ -33,7 +33,7 @@ evidence, and they are labelled as different things:
 "Call-graph evidence" in the plan is therefore, for Go, use of the vulnerable functions in the
 application's own code; neither kind follows calls into other dependencies, and both say so in the
 statement. No evidence, no proposal: Maven, uncertain versions, malicious packages (their code runs
-at install), projects never scanned by Bulwark.
+at install), projects never scanned by Sekurova.
 
 **A proposal is not a claim.** "Draft VEX for the others" writes `vex_statements` in state
 `proposed`; nothing is exported until a person confirms it, with a personal token (the shared token
@@ -47,13 +47,13 @@ confirmed statement (`not_affected`, its justification, the evidence and its lim
 reason, exported as the impact statement), else `affected` with the fix, or `under_investigation`
 when the version could not be compared. A confirmed statement the latest scan contradicts is
 exported as `under_investigation`, never as still true. OpenVEX v0.2.0 and CycloneDX 1.6; the
-justification mapping is Bulwark's own (neither specification defines one), and CycloneDX statements
+justification mapping is Sekurova's own (neither specification defines one), and CycloneDX statements
 keep the OpenVEX value and the evidence in properties.
 
 **Compliance as cited data.** One file per framework in `core/compliance/frameworks/`, each with its
-source, version, terms and a mapping version; each control maps to kinds of evidence Bulwark holds.
+source, version, terms and a mapping version; each control maps to kinds of evidence Sekurova holds.
 OWASP Top 10 and ASVS reuse OWASP's own data already shipped (CC BY-SA 4.0). PCI DSS, ISO 27001 and
-SOC 2 are copyrighted: requirement numbers and Bulwark's paraphrases only. Every surface says a
+SOC 2 are copyrighted: requirement numbers and Sekurova's paraphrases only. Every surface says a
 mapping is not a certification.
 
 **ASVS: only a person says "met".** Without a person's status a requirement shows what the evidence
@@ -73,7 +73,7 @@ checked by link.
 **Evidence packs.** A zip: the PDF, `evidence.json`, the audit extract (reaching to the first Rekor
 checkpoint after the period, so the period is anchored when one exists), each checkpoint's Sigstore
 bundle, `verify.py` (standard library only: manifest hashes, the chain, the checkpoints' positions)
-and `manifest.json`, signed with the deployment's cosign key when `BULWARK_EVIDENCE_SIGNING_KEY` is
+and `manifest.json`, signed with the deployment's cosign key when `SEKUROVA_EVIDENCE_SIGNING_KEY` is
 set; marked unsigned otherwise, and never produced unsigned when signing was asked for and failed.
 Checkpoints can go to a private Rekor (`--rekor-url`) and be verified offline against its trusted
 root.

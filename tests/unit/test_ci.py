@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -10,10 +11,19 @@ import pytest
 from typer.testing import CliRunner
 
 from cli.main import app
-from core.ci import COMMENT_MARKER, breaches, compare, load_scan, markdown_comment
+from core.ci import (
+    COMMENT_MARKER,
+    breaches,
+    compare,
+    load_renames,
+    load_scan,
+    markdown_comment,
+)
 from core.ci.compare import Scan
 from core.ci.github import BOT, CommentError, upsert_comment
 from core.ci.report import md
+from core.correlation import fingerprint
+from core.models import Category, Evidence, Finding, Location, Scoring, Severity, Taxonomy
 
 runner = CliRunner()
 
@@ -89,8 +99,103 @@ def test_load_scan_validates(tmp_path: Path) -> None:
         "wrong.json": '{"findings": [1]}',
     }.items():
         (tmp_path / name).write_text(text)
-        with pytest.raises(ValueError, match="not valid Bulwark scan output"):
+        with pytest.raises(ValueError, match="not valid Sekurova scan output"):
             load_scan(tmp_path / name)
+
+
+# ---- renamed files --------------------------------------------------------------------------------
+
+
+def real(path: str, snippet: str = "subprocess.run(cmd, shell=True)", rule: str = "B602") -> Any:
+    """A finding as `sekurova scan` writes it, with the fingerprint correlation gives it."""
+    f = Finding(
+        id=f"{path}-{rule}", title="t", description="", location=Location(path, 3, 3, snippet),
+        taxonomy=Taxonomy(Category.SAST, cwe=("CWE-78",)),
+        scoring=Scoring(normalized_severity=Severity.HIGH),
+        evidence=Evidence(["bandit"], 1, {"bandit": [rule]}),
+    )  # fmt: skip
+    f.fingerprint = fingerprint(f)
+    return f.to_dict()
+
+
+def test_an_old_finding_in_a_renamed_file_is_not_new() -> None:
+    base, head = scan_of(real("old/a.py")), scan_of(real("new/a.py"))
+    assert len(compare(head, base).new) == 1  # without the rename it cannot be told apart
+    c = compare(head, base, {"new/a.py": "old/a.py"})
+    assert (c.new, c.existing, c.moved, c.fixed) == ([], 1, 1, 0)
+    assert "1 existing finding(s) were already present (1 of them in renamed files)" in (
+        markdown_comment(c, "high", False)
+    )
+
+
+def test_a_really_new_finding_in_a_renamed_file_still_counts() -> None:
+    base = scan_of(real("old/a.py"), real("old/b.py", rule="B999"))
+    head = scan_of(
+        real("new/a.py"),
+        real("new/a.py", rule="B605"),  # another rule
+        real("new/a.py", snippet="os.system(a + b)"),  # the same rule on other code
+        real("new/a.py", rule="B999"),  # was there before, but in a different file
+        real("other/a.py"),  # the same defect copied into a file that was not renamed
+    )
+    c = compare(head, base, {"new/a.py": "old/a.py"})
+    assert c.new == head.findings[1:]
+    assert (c.moved, c.fixed) == (1, 1)
+
+
+def test_a_redacted_finding_in_a_renamed_file_counts_as_new() -> None:
+    # Redaction hides which secret it was, so a changed one cannot be ruled out.
+    for shown in ("[secret redacted]", "key = one"):  # whatever the redacted text looks like
+        before, after = real("old/a.py", "key = one"), real("new/a.py", "key = one + two")
+        after["location"]["snippet"] = shown
+        c = compare(scan_of(after), scan_of(before), {"new/a.py": "old/a.py"})
+        assert c.new == [after]
+
+
+def test_renames_are_read_from_real_git_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for who in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{who}_NAME", "t")
+        monkeypatch.setenv(f"GIT_{who}_EMAIL", "t@example.com")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")  # no signing, whoever runs this
+    monkeypatch.chdir(tmp_path)
+    odd = "old/sp ace\n\u00e9.py"
+    (tmp_path / "old").mkdir()
+    for name in ("old/a.py", odd, "old/gone.py"):
+        (tmp_path / name).write_text("".join(f"{name!r} line {i}\n" for i in range(20)))
+    subprocess.run(["git", "init", "-q"], check=True)
+    subprocess.run(["git", "add", "-A"], check=True)
+    subprocess.run(["git", "commit", "-qm", "base"], check=True)
+    (tmp_path / "old").rename(tmp_path / "new")
+    (tmp_path / "new/gone.py").write_text("something else entirely\n")
+    subprocess.run(["git", "add", "-A"], check=True)
+    subprocess.run(["git", "commit", "-qm", "move"], check=True)
+    diff = subprocess.run(
+        ["git", "diff", "--name-status", "--diff-filter=R", "-M40%", "-z", "HEAD~1", "HEAD"],
+        check=True,
+        capture_output=True,
+    )
+    out = tmp_path / "renames"
+    out.write_bytes(diff.stdout)
+    assert load_renames(out) == {"new/a.py": "old/a.py", odd.replace("old/", "new/"): odd}
+
+    base = write(tmp_path / "base.json", scan_of(real("old/a.py")))
+    moved = write(tmp_path / "head.json", scan_of(real("new/a.py")))
+    args = ["ci", "compare", "--base", str(base), "--fail-on", "high", "--head"]
+    assert runner.invoke(app, [*args, str(moved)]).exit_code == 1
+    assert runner.invoke(app, [*args, str(moved), "--renames", str(out)]).exit_code == 0
+    added = write(tmp_path / "head2.json", scan_of(real("new/a.py"), real("new/a.py", rule="B605")))
+    assert runner.invoke(app, [*args, str(added), "--renames", str(out)]).exit_code == 1
+
+
+def test_an_unreadable_rename_list_is_an_error_not_a_pass(tmp_path: Path) -> None:
+    out = tmp_path / "renames"
+    for bad in (b"R100\0old.py\0", b"M\0a\0b\0", b"R100\0old.py\0new.py"):
+        out.write_bytes(bad)
+        with pytest.raises(ValueError, match="is not `git diff"):
+            load_renames(out)
+    out.write_bytes(b"")
+    assert load_renames(out) == {}
 
 
 # ---- gate ---------------------------------------------------------------------------------------
@@ -459,7 +564,7 @@ def test_cli_rejects_bad_input_with_exit_2(tmp_path: Path) -> None:
     bad = tmp_path / "b.json"
     bad.write_text("nope")
     r = runner.invoke(app, ["ci", "compare", "--head", str(bad)])
-    assert r.exit_code == 2 and "not valid Bulwark scan output" in r.output
+    assert r.exit_code == 2 and "not valid Sekurova scan output" in r.output
     ok = write(tmp_path / "ok.json", scan_of())
     assert (
         runner.invoke(app, ["ci", "compare", "--head", str(ok), "--fail-on", "severe"]).exit_code

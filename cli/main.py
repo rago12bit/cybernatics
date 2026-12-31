@@ -1,4 +1,4 @@
-"""Bulwark CLI: `bulwark scan <path> --tools bandit --format json`."""
+"""Sekurova CLI: `sekurova scan <path> --tools bandit --format json`."""
 
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ from core.scan import ADAPTERS, DEFAULT_TOOLS, scan
 from core.source import materialize
 from core.tenancy import DEFAULT_ORG_ID
 
-app = typer.Typer(help="Bulwark: unified security scanning.", no_args_is_help=True)
+app = typer.Typer(help="Sekurova: unified security scanning.", no_args_is_help=True)
 
 
 @app.callback()
 def _root() -> None:
-    """Bulwark: unified security scanning."""
+    """Sekurova: unified security scanning."""
 
 
 @app.command("scan")
@@ -208,7 +208,7 @@ def llm_status() -> None:
 @llm_app.command("prompt")
 def llm_prompt(
     finding_json: Path = typer.Argument(
-        ..., help="A finding, or the output of `bulwark scan` (use --index)."
+        ..., help="A finding, or the output of `sekurova scan` (use --index)."
     ),
     source: Path | None = typer.Option(
         None, help="The source file the finding is in (adds +/-20 lines of code)."
@@ -230,7 +230,7 @@ def llm_prompt(
     ):  # noqa: BLE001 - no knowledge base yet: show the prompt without reference text
         ctx = RemediationContext(basis="none")
         typer.echo(
-            "(knowledge base not loaded: reference text omitted; run `bulwark kb load`)", err=True
+            "(knowledge base not loaded: reference text omitted; run `sekurova kb load`)", err=True
         )
     p = build_prompt(finding, ctx, _code_for(finding, source))
     typer.echo(f"### SYSTEM\n{p.system}\n\n### USER\n{p.user}")
@@ -250,7 +250,7 @@ def llm_suggest(
         False,
         "--privacy",
         help="Force a local model (Ollama) and refuse to use a hosted one, even if configured: "
-        "the code never leaves this machine. Same as BULWARK_LLM_PRIVACY_MODE=1 for this command.",
+        "the code never leaves this machine. Same as SEKUROVA_LLM_PRIVACY_MODE=1 for this command.",
     ),
 ) -> None:
     """Ask the routed model for a suggestion (sends data off this machine, unless --privacy); else
@@ -272,8 +272,8 @@ def llm_suggest(
         raise typer.Exit(1) from None
     if client is None:
         typer.echo(
-            "No model routed for this task: set BULWARK_LLM_ENABLED=1 (+key) for hosted, or "
-            "BULWARK_LLM_LOCAL_ENABLED=1 for local. Falling back to static text.",
+            "No model routed for this task: set SEKUROVA_LLM_ENABLED=1 (+key) for hosted, or "
+            "SEKUROVA_LLM_LOCAL_ENABLED=1 for local. Falling back to static text.",
             err=True,
         )
     finding = _load_finding(finding_json, index)
@@ -314,9 +314,16 @@ def _gh_output(path: Path | None, values: dict[str, str]) -> None:
 
 @ci_app.command("compare")
 def ci_compare(
-    head: Path = typer.Option(..., help="`bulwark scan --format json` output for the change."),
+    head: Path = typer.Option(..., help="`sekurova scan --format json` output for the change."),
     base: Path | None = typer.Option(
         None, help="The same for the base branch (for new-findings-only)."
+    ),
+    renames: Path | None = typer.Option(
+        None,
+        help=(
+            "`git diff --name-status --diff-filter=R -z` output, base to head. A finding the base "
+            "scan already had in a file's old place is then not new in its new one."
+        ),
     ),
     fail_on: str = typer.Option("none", help="none, low, medium, high or critical."),
     label: str = typer.Option("repository", help="Name shown in reports."),
@@ -336,14 +343,21 @@ def ci_compare(
     sbom: Path | None = typer.Option(
         None,
         help=(
-            "A CycloneDX SBOM (`bulwark sbom` output, plan §20.5). Joins each finding's package "
+            "A CycloneDX SBOM (`sekurova sbom` output, plan §20.5). Joins each finding's package "
             "license onto it before policy evaluation, so a policy testing issue.license has "
             "something real to match against. No effect without --policy."
         ),
     ),
 ) -> None:
     """Exit 0 if the change passes the threshold and policy, 1 if it does not, 2 on unusable input."""
-    from core.ci import breaches, compare, load_scan, markdown_comment, report_data
+    from core.ci import (
+        breaches,
+        compare,
+        load_renames,
+        load_scan,
+        markdown_comment,
+        report_data,
+    )
     from core.export import render
     from core.policy import evaluate_gate
     from core.sbom import SbomError, summarize
@@ -351,7 +365,7 @@ def ci_compare(
     try:
         head_scan = load_scan(head)
         base_scan = load_scan(base) if base and base.exists() else None
-        cmp = compare(head_scan, base_scan)
+        cmp = compare(head_scan, base_scan, load_renames(renames) if renames else None)
         bad = breaches(cmp.gate_set(), fail_on)
     except (ValueError, OSError) as exc:
         typer.echo(f"error: {exc}", err=True)
@@ -402,13 +416,13 @@ def ci_compare(
 
 @ci_app.command("comment")
 def ci_comment(
-    body: Path = typer.Option(..., help="Markdown file from `bulwark ci compare --comment-out`."),
+    body: Path = typer.Option(..., help="Markdown file from `sekurova ci compare --comment-out`."),
     repo: str = typer.Option(..., help="owner/name"),
     pr: int = typer.Option(..., help="Pull request number."),
     api_url: str = typer.Option("https://api.github.com", help="GitHub API base URL (Enterprise)."),
     strict: bool = typer.Option(False, help="Fail if the comment cannot be posted."),
 ) -> None:
-    """Create or update the one Bulwark comment (token: GITHUB_TOKEN; forks cannot comment)."""
+    """Create or update the one Sekurova comment (token: GITHUB_TOKEN; forks cannot comment)."""
     import os
 
     from core.ci.github import CommentError, upsert_comment
@@ -446,7 +460,7 @@ def scan_image_cmd(
         raise typer.BadParameter("use json or sarif", param_hint="--format")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/:@-]{0,200}", image):
         raise typer.BadParameter("not a valid image reference", param_hint="IMAGE")
-    with tempfile.TemporaryDirectory(prefix="bulwark-image-", dir=scratch_dir()) as tmp:
+    with tempfile.TemporaryDirectory(prefix="sekurova-image-", dir=scratch_dir()) as tmp:
         saved = subprocess.run(
             ["docker", "save", "--output", str(Path(tmp) / IMAGE_ARCHIVE), "--", image],
             capture_output=True,
@@ -508,7 +522,7 @@ app.add_typer(supply_chain_app, name="supply-chain")
 
 @supply_chain_app.command("analyze")
 def supply_chain_analyze(
-    sbom: Path = typer.Option(..., help="A CycloneDX SBOM (`bulwark sbom` output)."),
+    sbom: Path = typer.Option(..., help="A CycloneDX SBOM (`sekurova sbom` output)."),
     output: Path = typer.Option(..., "--output", "-o", help="Where to write the JSON report."),
     scorecard: bool = typer.Option(
         True,
@@ -516,7 +530,7 @@ def supply_chain_analyze(
             "Also fetch OpenSSF Scorecard results for direct dependencies (network: "
             "api.deps.dev to resolve a source repo, api.securityscorecards.dev for its score). "
             "Malicious-package flags are not here -- they already show up as CRITICAL findings "
-            "from `bulwark scan`'s own osv-scanner (plan §20.5); this SBOM alone carries no "
+            "from `sekurova scan`'s own osv-scanner (plan §20.5); this SBOM alone carries no "
             "vulnerability data to check them against."
         ),
     ),
@@ -591,7 +605,7 @@ def attest_provenance(
         ..., exists=True, dir_okay=False, help="The artifact the attestation is about."
     ),
     scan_json: Path = typer.Option(
-        ..., "--scan", exists=True, help="`bulwark scan --format json` output."
+        ..., "--scan", exists=True, help="`sekurova scan --format json` output."
     ),
     key: Path = typer.Option(..., help="cosign private key (password in COSIGN_PASSWORD)."),
     artifact: list[str] = typer.Option(
@@ -601,7 +615,7 @@ def attest_provenance(
     commit: str = typer.Option("", help="Commit that was scanned."),
     bundle: Path | None = typer.Option(None, help="Output (default: FILE.provenance.bundle)."),
 ) -> None:
-    """Sign an in-toto attestation: which Bulwark and scanner images produced FILE, and the result counts."""
+    """Sign an in-toto attestation: which Sekurova and scanner images produced FILE, and the result counts."""
     import json
 
     from core.attest import PREDICATE_TYPE, attest_blob, build_predicate
@@ -771,7 +785,7 @@ def token_create(
             payload={"org_id": org_id, "name": name, "scopes": sorted(scopes)},
         )  # fmt: skip
     typer.echo(f"token: {raw}")
-    typer.echo("(shown once -- store it now; Bulwark never displays it again)")
+    typer.echo("(shown once -- store it now; Sekurova never displays it again)")
     typer.echo(json.dumps({"id": token_id, "display_prefix": display_prefix, "scopes": sorted(scopes)}))  # fmt: skip
 
 
@@ -829,11 +843,11 @@ app.add_typer(secrets_app, name="secrets")
 # only five call sites (core/config.py x3, core/llm/client.py, core/secrets/fields.py), not worth a
 # shared registry yet.
 _MIGRATABLE_SECRETS = {
-    "bulwark/api-token": "BULWARK_API_TOKEN",
-    "bulwark/github-webhook-secret": "BULWARK_GITHUB_WEBHOOK_SECRET",
-    "bulwark/github-app-private-key": "BULWARK_GITHUB_APP_PRIVATE_KEY",
-    "bulwark/llm-api-key": "BULWARK_LLM_API_KEY",
-    "bulwark/secrets-key": "BULWARK_SECRETS_KEY",
+    "bulwark/api-token": "SEKUROVA_API_TOKEN",
+    "bulwark/github-webhook-secret": "SEKUROVA_GITHUB_WEBHOOK_SECRET",
+    "bulwark/github-app-private-key": "SEKUROVA_GITHUB_APP_PRIVATE_KEY",
+    "bulwark/llm-api-key": "SEKUROVA_LLM_API_KEY",
+    "bulwark/secrets-key": "SEKUROVA_SECRETS_KEY",
 }
 
 
@@ -841,18 +855,18 @@ _MIGRATABLE_SECRETS = {
 def secrets_migrate_env() -> None:
     """Copies every secret core.secrets.resolve.resolve_secret knows about from its current
     environment variable into OpenBao, so it can be removed from .env / plain deployment config
-    afterwards. Requires BULWARK_OPENBAO_ADDR/BULWARK_OPENBAO_TOKEN already set in this shell --
+    afterwards. Requires SEKUROVA_OPENBAO_ADDR/SEKUROVA_OPENBAO_TOKEN already set in this shell --
     this command only writes TO OpenBao, it never configures access to one."""
     import os
 
     from core.secrets.openbao import OpenBaoClient, OpenBaoError
 
-    addr, token = os.environ.get("BULWARK_OPENBAO_ADDR", ""), os.environ.get(
-        "BULWARK_OPENBAO_TOKEN", ""
+    addr, token = os.environ.get("SEKUROVA_OPENBAO_ADDR", ""), os.environ.get(
+        "SEKUROVA_OPENBAO_TOKEN", ""
     )
     if not addr or not token:
         typer.echo(
-            "error: BULWARK_OPENBAO_ADDR and BULWARK_OPENBAO_TOKEN must both be set", err=True
+            "error: SEKUROVA_OPENBAO_ADDR and SEKUROVA_OPENBAO_TOKEN must both be set", err=True
         )
         raise typer.Exit(1)
     client = OpenBaoClient(addr=addr, token=token)
@@ -879,7 +893,7 @@ def secrets_migrate_env() -> None:
 @secrets_app.command("encrypt-stored")
 def secrets_encrypt_stored() -> None:
     """Encrypt the integration secrets (webhook URLs, GitHub and Jira tokens, webhook secrets) that
-    were saved before BULWARK_SECRETS_KEY was set. Safe to run again: encrypted values are
+    were saved before SEKUROVA_SECRETS_KEY was set. Safe to run again: encrypted values are
     re-encrypted, plain ones are encrypted."""
     from sqlalchemy import select
 
@@ -973,7 +987,7 @@ def audit_checkpoint(
     ),
     rekor_url: str | None = typer.Option(
         None,
-        envvar="BULWARK_REKOR_URL",
+        envvar="SEKUROVA_REKOR_URL",
         help="A private or local Rekor; default: Sigstore's public instance.",
     ),
 ) -> None:
@@ -1078,7 +1092,7 @@ def asset_add_web(
     ),
 ) -> None:
     """Register a web target and print the proof-of-control instructions for the chosen method.
-    Scanning it (Week 49 task 3) is blocked until `bulwark asset verify` passes."""
+    Scanning it (Week 49 task 3) is blocked until `sekurova asset verify` passes."""
     from core.dast.ownership import METHODS
     from core.persistence import repo
     from core.persistence.db import get_session_factory
@@ -1272,11 +1286,13 @@ precommit_app = typer.Typer(
 )
 app.add_typer(precommit_app, name="precommit")
 
-_PRECOMMIT_HOOK_MARKER = "# installed by `bulwark precommit install` (plan §23)"
+_PRECOMMIT_HOOK_MARKER = "# installed by `sekurova precommit install` (plan §23)"
+# What the hook said before the rename in 3.2.0; still ours to remove.
+_LEGACY_HOOK_MARKER = "# installed by `bulwark precommit install` (plan §23)"
 _PRECOMMIT_HOOK_SCRIPT = f"""#!/bin/sh
 {_PRECOMMIT_HOOK_MARKER}
-# Edit or delete freely; `bulwark precommit install --force` recreates this file.
-exec bulwark precommit run
+# Edit or delete freely; `sekurova precommit install --force` recreates this file.
+exec sekurova precommit run
 """
 
 
@@ -1286,7 +1302,7 @@ def precommit_run(
         None,
         help="Files to scan, as the `pre-commit` framework passes them (read from disk). Omit "
         "to scan this git repository's currently staged files instead (what a native "
-        "`bulwark precommit install`'d hook does).",
+        "`sekurova precommit install`'d hook does).",
     ),
     repo: Path = typer.Option(
         Path("."), help="Repository root, for staged-file mode (ignored when FILES are given)."
@@ -1295,7 +1311,7 @@ def precommit_run(
         "HIGH", help="Minimum severity that blocks the commit: CRITICAL, HIGH, MEDIUM or LOW."
     ),
     ignore_file: Path | None = typer.Option(
-        None, "--ignore-file", help="Defaults to <repo>/.bulwarkignore."
+        None, "--ignore-file", help="Defaults to <repo>/.sekurovaignore."
     ),
     json_output: bool = typer.Option(
         False, "--json", help="Machine-readable report on stdout instead of human text."
@@ -1341,7 +1357,7 @@ def precommit_run(
     else:
         if not result.findings:
             typer.echo(
-                f"bulwark precommit: {result.files_scanned} file(s) scanned, no issues "
+                f"sekurova precommit: {result.files_scanned} file(s) scanned, no issues "
                 f"({result.elapsed_seconds:.2f}s)"
             )
         else:
@@ -1352,14 +1368,14 @@ def precommit_run(
                     f"{f.location.path}:{f.location.start_line}  {f.title}"
                 )
             typer.echo(
-                f"\nbulwark precommit: {len(result.findings)} finding(s) in "
+                f"\nsekurova precommit: {len(result.findings)} finding(s) in "
                 f"{result.files_scanned} file(s), {len(blocking)} blocking "
                 f"({result.elapsed_seconds:.2f}s)"
             )
         # Ignoring is never silent (core/ignore.py) even when it suppresses every finding there
         # was -- shown unconditionally, not only on the "there are findings left" branch above.
         if result.ignored_count:
-            typer.echo(f"({result.ignored_count} finding(s) ignored by .bulwarkignore)")
+            typer.echo(f"({result.ignored_count} finding(s) ignored by .sekurovaignore)")
     if blocking:
         raise typer.Exit(1)
 
@@ -1369,7 +1385,7 @@ def precommit_install(
     repo: Path = typer.Option(Path("."), help="Repository root to install the hook into."),
     force: bool = typer.Option(False, help="Overwrite an existing hooks/pre-commit script."),
 ) -> None:
-    """Writes a native `.git/hooks/pre-commit` that runs `bulwark precommit run` on the staged
+    """Writes a native `.git/hooks/pre-commit` that runs `sekurova precommit run` on the staged
     files. Repos using the `pre-commit` framework (pre-commit.com) instead should add this
     project's `.pre-commit-hooks.yaml` entry to their .pre-commit-config.yaml -- that framework
     manages hook installation itself and this command isn't needed there."""
@@ -1395,8 +1411,11 @@ def precommit_uninstall(
     if not hook_path.is_file():
         typer.echo("no pre-commit hook installed")
         return
-    if _PRECOMMIT_HOOK_MARKER not in hook_path.read_text(errors="replace"):
-        typer.echo(f"error: {hook_path} was not installed by `bulwark precommit install`", err=True)
+    hook = hook_path.read_text(errors="replace")
+    if _PRECOMMIT_HOOK_MARKER not in hook and _LEGACY_HOOK_MARKER not in hook:
+        typer.echo(
+            f"error: {hook_path} was not installed by `sekurova precommit install`", err=True
+        )
         raise typer.Exit(1)
     hook_path.unlink()
     typer.echo(f"Removed {hook_path}")
@@ -1405,7 +1424,7 @@ def precommit_uninstall(
 @app.command("mcp")
 def mcp_cmd(
     api_url: str = typer.Option(
-        "http://localhost:8000", envvar="BULWARK_API_URL", help="The Bulwark API to talk to."
+        "http://localhost:8000", envvar="SEKUROVA_API_URL", help="The Sekurova API to talk to."
     ),
     allow_scans: bool = typer.Option(
         False, "--allow-scans", help="Also offer run_scan, if the token may write scans."
@@ -1413,16 +1432,16 @@ def mcp_cmd(
 ) -> None:
     """An MCP server for your own agent, over stdio (plan §50). Read-only unless --allow-scans.
 
-    Your MCP client starts it, with your personal API token in BULWARK_MCP_TOKEN (never on the
+    Your MCP client starts it, with your personal API token in SEKUROVA_MCP_TOKEN (never on the
     command line, where other users of the machine could read it). See docs/mcp.md."""
     import asyncio
     import os
 
     from core.mcp_server import ApiError, serve
 
-    token = os.environ.get("BULWARK_MCP_TOKEN", "").strip()
+    token = os.environ.get("SEKUROVA_MCP_TOKEN", "").strip()
     if not token:
-        typer.echo("error: set BULWARK_MCP_TOKEN to a personal API token", err=True)
+        typer.echo("error: set SEKUROVA_MCP_TOKEN to a personal API token", err=True)
         raise typer.Exit(2)
     try:
         asyncio.run(serve(api_url, token, allow_scans=allow_scans))

@@ -129,9 +129,9 @@ def to_html(report: ReportData) -> str:
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{_e(CSP)}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bulwark report: {_e(report.source_label)}</title><style>{CSS}</style></head>
+<title>Sekurova report: {_e(report.source_label)}</title><style>{CSS}</style></head>
 <body><main>
-<span class="eyebrow">Bulwark security report</span>
+<span class="eyebrow">Sekurova security report</span>
 <h1>{_e(report.source_label)}</h1>
 <p class="mut">Scan {_e(report.scan_id)} · {_e(report.status)}{' · finished ' + _e(report.finished_at) if report.finished_at else ''}</p>
 <div class="cards">{counts or '<p class="mut">No findings.</p>'}</div>

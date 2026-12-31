@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a Bulwark evidence pack without trusting Bulwark (plan §47).
+"""Check a Sekurova evidence pack without trusting Sekurova (plan §47).
 
     python3 verify.py                 # in the unpacked pack's directory
     python3 verify.py path/to/pack    # a directory or the .zip
@@ -16,7 +16,7 @@ What it cannot check alone, and prints the commands for: the signature on `manif
 checkpoint's signature and its inclusion in the Rekor transparency log (both need cosign and the
 signer's public key).
 
-This file is copied into every pack as `verify.py`; Bulwark's own tests check that its hashes agree
+This file is copied into every pack as `verify.py`; Sekurova's own tests check that its hashes agree
 with `core/audit.py`'s.
 """
 

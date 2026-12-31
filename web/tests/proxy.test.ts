@@ -72,10 +72,10 @@ describe("proxy (Week 48 task 2, plan §22.3: headers a real ZAP baseline scan c
     expect(proxy(req()).headers.get("Strict-Transport-Security")).toBeNull();
   });
 
-  it("sets HSTS for a self-hosted deployment that opts in with BULWARK_FORCE_HTTPS", () => {
+  it("sets HSTS for a self-hosted deployment that opts in with SEKUROVA_FORCE_HTTPS", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_DEMO_ONLY", "0");
-    vi.stubEnv("BULWARK_FORCE_HTTPS", "1");
+    vi.stubEnv("SEKUROVA_FORCE_HTTPS", "1");
     expect(proxy(req()).headers.get("Strict-Transport-Security")).toContain("max-age=");
   });
 

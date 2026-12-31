@@ -2,7 +2,7 @@
 a worker job under Row-Level Security as the non-superuser `bulwark_worker` role, and the report
 parsed inside the real sandbox container -- the production path, with nothing mocked.
 
-Needs `BULWARK_RLS_TEST_DATABASE_URL` (a Postgres migrated to head) and Docker.
+Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (a Postgres migrated to head) and Docker.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ AUTH = {"Authorization": f"Bearer {TOKEN}"}
 
 
 def _url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _ready() -> bool:
@@ -103,7 +103,7 @@ class Rig:
             return repo.get_or_create_asset(s, source_type="git", source_label="a/b", org_id=org).id
 
     def headers(self, org: str) -> dict[str, str]:
-        return {**AUTH, "X-Bulwark-Org": org}
+        return {**AUTH, "X-Sekurova-Org": org}
 
     def drain(self) -> None:
         """What the Celery worker does: one scoped session per job, as that org."""

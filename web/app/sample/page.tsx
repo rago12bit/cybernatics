@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LiveJuiceShopDemo } from "@/components/LiveJuiceShopDemo";
 
 export const metadata: Metadata = {
-  title: "Recorded scan · Bulwark",
+  title: "Recorded scan · Sekurova",
   description: "A real scan of one release of OWASP Juice Shop, its code and its running app, so you can explore the report without running anything.",
 };
 

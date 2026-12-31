@@ -47,11 +47,11 @@ Hosted-only (tool-calling needs a provider's native tool-use protocol; only Anth
 see ADR-0027):
 
 ```bash
-pip install 'bulwark-scan[fixagent]'         # temporalio + anthropic
-export BULWARK_LLM_ENABLED=1
-export BULWARK_LLM_API_KEY=...
-export BULWARK_GITHUB_APP_ID=...             # to open real pull requests
-export BULWARK_GITHUB_APP_PRIVATE_KEY=...
+pip install 'sekurova-scan[fixagent]'         # temporalio + anthropic
+export SEKUROVA_LLM_ENABLED=1
+export SEKUROVA_LLM_API_KEY=...
+export SEKUROVA_GITHUB_APP_ID=...             # to open real pull requests
+export SEKUROVA_GITHUB_APP_PRIVATE_KEY=...
 docker compose --profile fixagent up -d      # temporal, temporal-ui (localhost:8081), fixagent-worker
 ```
 
@@ -77,17 +77,17 @@ sandbox than every scanner (`core/fixagent/sandbox.py`): network enabled (to ins
 a writable checkout, default Docker capabilities rather than the scanner sandbox's
 `--cap-drop=ALL`/read-only/no-network. This is the plan's own "hardened Docker runner, for now" —
 ADR-0015 named Firecracker as the properly-isolated version of this: on a Linux host with KVM,
-`BULWARK_TEST_SANDBOX=firecracker` runs the tests in a microVM with no network at all, so the image
+`SEKUROVA_TEST_SANDBOX=firecracker` runs the tests in a microVM with no network at all, so the image
 must already hold the dependencies ([sandbox-runtimes.md](sandbox-runtimes.md)).
 
 ## Limits (ADR-0015)
 
 | Limit | Value | Env var |
 |---|---|---|
-| Per attempt | 10 minutes | `BULWARK_FIXAGENT_PER_ATTEMPT_TIMEOUT_S` |
-| Overall (verification phase only — excludes the human-approval wait) | 30 minutes | `BULWARK_FIXAGENT_OVERALL_TIMEOUT_S` |
-| Attempts | 3 | `BULWARK_FIXAGENT_MAX_ATTEMPTS` |
-| Concurrent runs per organization | 3 | `BULWARK_FIXAGENT_MAX_CONCURRENT_PER_ORG` |
+| Per attempt | 10 minutes | `SEKUROVA_FIXAGENT_PER_ATTEMPT_TIMEOUT_S` |
+| Overall (verification phase only — excludes the human-approval wait) | 30 minutes | `SEKUROVA_FIXAGENT_OVERALL_TIMEOUT_S` |
+| Attempts | 3 | `SEKUROVA_FIXAGENT_MAX_ATTEMPTS` |
+| Concurrent runs per organization | 3 | `SEKUROVA_FIXAGENT_MAX_CONCURRENT_PER_ORG` |
 
 A run stopped by a timeout resolves to `inconclusive`, never `failed` — a timeout is evidence
 verification didn't finish in time, not evidence the patch was wrong (ADR-0015). `ended_reason` on

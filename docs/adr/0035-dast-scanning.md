@@ -6,9 +6,9 @@ plan's own M10 milestone claims "scope enforced at the network layer" and that w
 
 ## Context
 
-Everything Bulwark has scanned through Week 48 is something the user handed it directly -- a git
+Everything Sekurova has scanned through Week 48 is something the user handed it directly -- a git
 URL, an uploaded archive. A web target is different: it's someone's live, internet-reachable site,
-and nothing about possessing a domain name proves the person asking Bulwark to scan it actually
+and nothing about possessing a domain name proves the person asking Sekurova to scan it actually
 controls it. Scanning it without permission is not a scanning feature, it's an attack. Week 49 is
 the whole DAST feature, built around that constraint from the start rather than bolted on after.
 
@@ -17,7 +17,7 @@ the whole DAST feature, built around that constraint from the start rather than 
 ### Ownership verification is a live gate, never a cached status
 
 `core/dast/ownership.py` supports two standard proof-of-control methods -- a DNS TXT record at
-`_bulwark-challenge.<domain>`, or a fixed file at `/.well-known/bulwark-verification.txt` -- the
+`_sekurova-challenge.<domain>`, or a fixed file at `/.well-known/sekurova-verification.txt` -- the
 same mechanisms CDNs and cert issuers use for the same reason. The critical design choice: a
 "verified" status stored in `asset_verifications` is never trusted on its own. Every place that
 gates on it -- `POST /assets/{id}/campaigns`, the CLI's `campaign-start`, and the worker's own
@@ -149,7 +149,7 @@ Measured against OWASP Juice Shop v17.3.0 with Nuclei v3.11.1:
   straight from the container. That is a third party, and the target is asked to call it. Every run
   now passes `-ni`; the OAST templates are excluded with it, so blind out-of-band issues are not found.
 - **Templates came from GitHub on every run, also around the proxy.** The upstream image ships none
-  (about 86 MB, 14,036 files, fetched each time). `bulwark/nuclei:3.11.1` (docker/nuclei) bakes in
+  (about 86 MB, 14,036 files, fetched each time). `sekurova/nuclei:3.11.1` (docker/nuclei) bakes in
   templates v10.5.0 and runs with `-duc`; it lists 11,278 HTTP templates with networking off.
 - **A timeout lost everything.** `run_nuclei` now reads output as it comes; a run that hits its
   deadline raises `NucleiTimeout` carrying the findings reported so far, the campaign keeps them and
@@ -190,7 +190,7 @@ Measured against OWASP Juice Shop v17.3.0 with Nuclei v3.11.1:
   `core.fixagent.egress`.
 - A web asset's link to its source project (`linked_source_asset_id`) is set when the site is
   registered, or later on its verification page, by `PUT /assets/{id}/source` or by
-  `bulwark asset link-source` (since 2026-10-12), which keep its verification; each change is an
+  `sekurova asset link-source` (since 2026-10-12), which keep its verification; each change is an
   audit entry. The source must be a git or archive project of the same organization, not a site.
 - Route extraction (since 2026-10-12) reads the HTTP entrypoints code intelligence finds for
   FastAPI, Flask, Django (the view a urls.py entry names), Express, Next.js and Go's net/http, and

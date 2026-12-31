@@ -12,7 +12,7 @@ import "./threat-model-editor.css";
  * text; the app's CSP (proxy.ts) refuses both, so in production the diagram was unstyled and
  * unreadable. The frame has a policy that allows them; it draws whatever source this page posts it
  * and replies with the drawing's size. */
-type FrameReply = { type: "bulwark-diagram"; request: number; ok: boolean; width?: number; height?: number };
+type FrameReply = { type: "sekurova-diagram"; request: number; ok: boolean; width?: number; height?: number };
 
 function DiagramView({ mermaidText }: { mermaidText: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -25,7 +25,7 @@ function DiagramView({ mermaidText }: { mermaidText: string }) {
     function onMessage(event: MessageEvent) {
       const data = event.data as FrameReply | undefined;
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
-      if (data?.type !== "bulwark-diagram" || data.request !== request.current) return; // an older draw
+      if (data?.type !== "sekurova-diagram" || data.request !== request.current) return; // an older draw
       if (data.ok) {
         setError(null);
         setSize(data.width && data.height ? { width: data.width, height: data.height } : null);

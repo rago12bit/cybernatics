@@ -1,4 +1,4 @@
-"""High-level policy gate (plan §20.4): what both `bulwark ci compare` and the policy editor's
+"""High-level policy gate (plan §20.4): what both `sekurova ci compare` and the policy editor's
 live evaluation call -- build the OPA input from findings, evaluate the gate, return denials.
 """
 

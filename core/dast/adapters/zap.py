@@ -39,14 +39,14 @@ ZAP_IMAGE = (  # 2.17.0, what `stable` pointed to on 2026-10-14
 #: A baseline report is a few hundred kilobytes; this is far above one.
 MAX_REPORT_BYTES = 64 * 1024 * 1024
 
-#: What every container Bulwark starts carries (core.sandbox.docker_runtime), as far as a scanner
+#: What every container Sekurova starts carries (core.sandbox.docker_runtime), as far as a scanner
 #: that needs the network and a writable home can: no capabilities, no way to gain privileges, and
 #: the label `core.maintenance.cleanup_containers` finds an orphan by -- without it a ZAP container
 #: whose worker was killed was never cleaned up.
 CONTAINER_FLAGS = (
     "--cap-drop=ALL",
     "--security-opt=no-new-privileges",
-    "--label=bulwark.managed=1",
+    "--label=sekurova.managed=1",
 )
 
 
@@ -63,10 +63,10 @@ def run_zap_baseline(
     "failed," the campaign's finding list is the actual result, not ZAP's own pass/fail verdict."""
     # Under the scratch directory, like every other path a container is given: the host's Docker
     # daemon mounts it, so it must be a path the worker's container and the host both have.
-    with tempfile.TemporaryDirectory(prefix="bulwark-zap-", dir=scratch_dir()) as tmp:
+    with tempfile.TemporaryDirectory(prefix="sekurova-zap-", dir=scratch_dir()) as tmp:
         tmp_path = Path(tmp)
         tmp_path.chmod(0o777)  # the zap container runs as its own non-root user, not this one
-        name = f"bulwark-zap-{uuid.uuid4().hex[:8]}"
+        name = f"sekurova-zap-{uuid.uuid4().hex[:8]}"
         argv = ["docker", "run", "--rm", "--name", name, *CONTAINER_FLAGS]
         if proxy is not None:
             # See core.dast.adapters.nuclei.run_nuclei for why this flag is unconditional whenever

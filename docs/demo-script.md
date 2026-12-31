@@ -6,7 +6,7 @@ Recording needs a person (screen capture and voiceover), so this is the plan, no
 
 | Time | Screen | Say |
 |---|---|---|
-| 0:00-0:10 | http://localhost:3000, the sample report | "Security scanners each find a slice, and running four or five leaves you with duplicates and noise. Bulwark merges them into one list." |
+| 0:00-0:10 | http://localhost:3000, the sample report | "Security scanners each find a slice, and running four or five leaves you with duplicates and noise. Sekurova merges them into one list." |
 | 0:10-0:25 | Scroll the numbers under the header | "This is a real scan: five scanners, raw findings on one side, unique findings after merging on the other." |
 | 0:25-0:45 | Filter to High, click a finding, show the panel | "Open a finding: which scanners flagged it, each one's own severity, the code, the fix, and its CWE and OWASP category." |
 | 0:45-1:00 | `j` / `k` through findings, then Export JSON | "Keyboard-friendly, and you can export exactly what you filtered." |

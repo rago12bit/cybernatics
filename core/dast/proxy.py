@@ -38,7 +38,7 @@ _START_TIMEOUT = 5.0
 # the status line and then waits for 5 more bytes, to skip a repeated status line some devices send.
 # A bare "200 ...\r\n\r\n" leaves 2, and the target says nothing until the client speaks, so every
 # raw template hung there with no deadline: Nuclei through this proxy stalled at ~93% for good.
-_CONNECT_ESTABLISHED = b"HTTP/1.1 200 Connection Established\r\nProxy-Agent: bulwark\r\n\r\n"
+_CONNECT_ESTABLISHED = b"HTTP/1.1 200 Connection Established\r\nProxy-Agent: sekurova\r\n\r\n"
 
 
 class ProxyError(Exception):

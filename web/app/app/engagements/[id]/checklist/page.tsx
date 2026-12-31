@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { ChecklistScreen } from "@/components/ChecklistScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Checklist · Bulwark" };
+export const metadata: Metadata = { title: "Checklist · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

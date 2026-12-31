@@ -1,6 +1,6 @@
 # Security policy
 
-Bulwark scans code you do not trust, so its own security matters. Thank you for reporting problems.
+Sekurova scans code you do not trust, so its own security matters. Thank you for reporting problems.
 
 ## Reporting a vulnerability
 
@@ -15,7 +15,7 @@ best effort, but every credible report gets a written answer.
 
 Only the latest release and `main` (currently `3.x`). There are no backports yet.
 
-## What Bulwark defends against
+## What Sekurova defends against
 
 The full threat model, with the status of every threat, is in [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
 The main controls that exist today:
@@ -37,7 +37,7 @@ The main controls that exist today:
   ([docs/identity.md](docs/identity.md#rate-limits)). Behind a reverse proxy, tell uvicorn which proxy
   to trust (`FORWARDED_ALLOW_IPS`), or every caller without a credential shares the proxy's address and
   one budget. The limits fail open if Redis is down.
-- **The shared token can do everything.** `BULWARK_API_TOKEN` is the deployment's own key: every
+- **The shared token can do everything.** `SEKUROVA_API_TOKEN` is the deployment's own key: every
   organization, every permission, no person's name in the audit log. Keep it for automation you
   control, and give people accounts or scoped tokens.
 - **Docker socket proxy.** The worker reaches Docker through `docker-socket-proxy`. That is much narrower
@@ -46,7 +46,7 @@ The main controls that exist today:
   ([ADR-002 amendment](docs/adr/0002-docker-isolation-strategy.md)).
 - **Semgrep rules licence.** Do not offer a hosted service built on the bundled Semgrep rules
   ([ADR-006](docs/adr/0006-semgrep-rules-licensing.md)).
-- **Findings are not verdicts.** Scanners produce false positives and miss things. Bulwark measures
+- **Findings are not verdicts.** Scanners produce false positives and miss things. Sekurova measures
   duplicate reduction, not accuracy.
 
 ## Scope

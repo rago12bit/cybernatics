@@ -66,14 +66,14 @@ def run_tool(
 
     `runtime` selects the isolation backend (core.sandbox.docker_runtime.DockerRuntime,
     core.sandbox.gvisor_runtime.GvisorRuntime, ...) and defaults to Docker -- the only backend
-    available on macOS and the one Bulwark has always used. Every backend is still launched
+    available on macOS and the one Sekurova has always used. Every backend is still launched
     through the host `docker` CLI (gVisor integrates via `docker run --runtime=runsc`), so the
     timeout/kill/output-reading logic below is shared and backend-agnostic.
     """
     active_runtime: SandboxRuntime = runtime if runtime is not None else _DEFAULT_RUNTIME
     spec = adapter.spec
-    name = f"bulwark-{spec.name}-{uuid.uuid4().hex[:8]}"
-    with tempfile.TemporaryDirectory(prefix="bulwark-out-", dir=scratch_dir()) as tmp:
+    name = f"sekurova-{spec.name}-{uuid.uuid4().hex[:8]}"
+    with tempfile.TemporaryDirectory(prefix="sekurova-out-", dir=scratch_dir()) as tmp:
         out_dir = Path(tmp)
         out_dir.chmod(0o777)  # container runs as a non-root uid
         argv = active_runtime.build_argv(adapter, target, out_dir, name, ctx)

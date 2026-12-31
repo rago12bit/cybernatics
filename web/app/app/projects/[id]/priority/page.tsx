@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { PriorityScreen } from "@/components/PriorityScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Priority · Bulwark" };
+export const metadata: Metadata = { title: "Priority · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

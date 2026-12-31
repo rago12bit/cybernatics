@@ -1,5 +1,5 @@
 """The evidence pack's PDF (plan §47), from `pack.collect`'s evidence, with ReportLab like every
-other Bulwark PDF (`core/export/pdf.py`): every string escaped and Latin-1 only."""
+other Sekurova PDF (`core/export/pdf.py`): every string escaped and Latin-1 only."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def to_pdf(ev: dict[str, Any], *, signed: bool) -> bytes:
     period = f"{ev['period']['start']} to {ev['period']['end']}"
     doc = SimpleDocTemplate(
         buf, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=16 * mm,
-        bottomMargin=16 * mm, title=f"Evidence pack: {_t(org, 100)}, {period}", author="Bulwark",
+        bottomMargin=16 * mm, title=f"Evidence pack: {_t(org, 100)}, {period}", author="Sekurova",
     )  # fmt: skip
     ss = getSampleStyleSheet()
     body = ParagraphStyle("b", parent=ss["BodyText"], fontSize=9.5, leading=13)
@@ -62,10 +62,10 @@ def to_pdf(ev: dict[str, Any], *, signed: bool) -> bytes:
 
     a = ev["audit_check"]
     story: list[Any] = [
-        p("BULWARK EVIDENCE PACK", small),
+        p("SEKUROVA EVIDENCE PACK", small),
         p(org, h1, 200),
-        p(f"Period {period} (UTC). Generated {ev['generated_at'][:19]}Z by Bulwark "
-          f"{ev['bulwark_version']}.", small),  # fmt: skip
+        p(f"Period {period} (UTC). Generated {ev['generated_at'][:19]}Z by Sekurova "
+          f"{ev['sekurova_version']}.", small),  # fmt: skip
         Spacer(1, 6),
         p(ev["disclaimer"], body),
         p(
@@ -181,7 +181,7 @@ def to_pdf(ev: dict[str, Any], *, signed: bool) -> bytes:
         story.append(Paragraph(_t(fw["name"], 200), h2))
         src = fw["source"]
         story.append(p(f"{src['title']}. {src['publisher']}, {src['url']}. {src['terms']} "
-                       f"Bulwark mapping version {fw['mapping_version']} "
+                       f"Sekurova mapping version {fw['mapping_version']} "
                        f"({fw['mapping_date']}).", small, 2000))  # fmt: skip
         story.append(p(ev["disclaimer"], small))
         if fw.get("projects"):
@@ -193,7 +193,7 @@ def to_pdf(ev: dict[str, Any], *, signed: bool) -> bytes:
                 [50 * mm] + [(w - 50 * mm) / len(keys)] * len(keys),
             ))  # fmt: skip
             story.append(p("Met is set by a person only. Each project's requirement-by-requirement "
-                           "checklist is in Bulwark and evidence.json.", small))  # fmt: skip
+                           "checklist is in Sekurova and evidence.json.", small))  # fmt: skip
             continue
         story.append(grid(
             ["Control", "Title", "Evidence in this pack"],

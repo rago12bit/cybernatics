@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { AsvsScreen } from "@/components/AsvsScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "ASVS · Bulwark" };
+export const metadata: Metadata = { title: "ASVS · Sekurova" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

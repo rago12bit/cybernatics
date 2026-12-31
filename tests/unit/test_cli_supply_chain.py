@@ -1,4 +1,4 @@
-"""`bulwark supply-chain analyze` (plan §20.5): typosquat detection and OpenSSF Scorecard for
+"""`sekurova supply-chain analyze` (plan §20.5): typosquat detection and OpenSSF Scorecard for
 direct dependencies, run over a previously-generated SBOM."""
 
 from __future__ import annotations

@@ -39,7 +39,7 @@ Robustness (metric 5): **5 / 5** repositories completed with no scanner failing 
 
 The rate above is not accuracy. `python -m benchmarks.merge_study` is the study that measures it:
 `collect` scans the pinned corpus and keeps every raw report, `sample` draws the pairs to label and
-writes a labelling page that does not say what Bulwark did with a pair, and `score` turns one or two
+writes a labelling page that does not say what Sekurova did with a pair, and `score` turns one or two
 raters' answers into merge precision and the missed-merge rate among look-alikes, with 95%
 intervals. Protocol and codebook: [docs/evaluation-merge-accuracy.md](../docs/evaluation-merge-accuracy.md).
 **No labels have been collected yet**, so there is no result file.

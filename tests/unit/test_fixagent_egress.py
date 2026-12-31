@@ -71,7 +71,7 @@ def test_apply_egress_policy_runs_the_sidecar_against_the_targets_netns(
     assert "--cap-add=NET_ADMIN" in seen["argv"]
     assert seen["argv"][-3] == EGRESS_SIDECAR_IMAGE
     assert seen["argv"][-4] == "--pull=never"  # built here, never fetched from Docker Hub
-    assert b"table inet bulwark_egress" in seen["input"]
+    assert b"table inet sekurova_egress" in seen["input"]
 
 
 def test_apply_egress_policy_raises_on_sidecar_failure(monkeypatch: pytest.MonkeyPatch) -> None:

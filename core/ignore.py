@@ -1,4 +1,4 @@
-""".bulwarkignore: paths whose findings should not be reported (test fixtures, vendored code).
+""".sekurovaignore: paths whose findings should not be reported (test fixtures, vendored code).
 
 One glob per line, `#` starts a comment. A pattern without a slash matches a file or directory name anywhere;
 with a slash it is anchored at the project root. A trailing slash means "this directory and everything under
@@ -6,7 +6,7 @@ it". `*` does not cross `/`; `**` does. Ignored findings are dropped from the re
 count is shown, so ignoring is never silent.
 
 Trust: a change can add an ignore file to hide its own findings. CI therefore passes the file from the base
-branch explicitly (`bulwark scan --ignore-file`) instead of trusting the one in the code under review.
+branch explicitly (`sekurova scan --ignore-file`) instead of trusting the one in the code under review.
 """
 
 from __future__ import annotations
@@ -17,7 +17,8 @@ from pathlib import Path
 
 from core.models import Finding
 
-IGNORE_FILE = ".bulwarkignore"
+IGNORE_FILE = ".sekurovaignore"
+LEGACY_IGNORE_FILE = ".bulwarkignore"  # its name before the rename in 3.2.0; read if it is alone
 MAX_BYTES = 64 * 1024
 MAX_PATTERNS = 500
 
@@ -62,6 +63,8 @@ class IgnoreRules:
     @staticmethod
     def load(path: Path) -> IgnoreRules:
         """Read an ignore file. A missing file is no rules; an oversized one is an error, not a guess."""
+        if not path.is_file() and path.name == IGNORE_FILE:
+            path = path.with_name(LEGACY_IGNORE_FILE)
         if not path.is_file():
             return IgnoreRules()
         if path.stat().st_size > MAX_BYTES:

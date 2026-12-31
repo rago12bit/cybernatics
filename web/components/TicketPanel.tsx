@@ -11,8 +11,8 @@ import "./collab.css";
 import { formatDateTime } from "@/lib/format";
 
 /** Plan §49 on the issue page: watching it, its group, and its ticket in Jira or GitHub Issues --
- * whose status comes from the ticket (or from Bulwark, if the project says so), and whose summary
- * and severity label come from Bulwark. */
+ * whose status comes from the ticket (or from Sekurova, if the project says so), and whose summary
+ * and severity label come from Sekurova. */
 
 const ago = (iso: string | null) => (iso ? formatDateTime(iso) : "never");
 const PROVIDER = { jira: "Jira", github: "GitHub Issues" } as const;
@@ -84,7 +84,7 @@ export function TicketPanel({ issueId, assetId, onChange }: { issueId: string; a
             {tk.assignee && <> · {tk.assignee}</>}
           </p>
           <p className="ds-rt-meta">
-            Status comes from {t.status_source === "platform" ? "Bulwark (it closes and reopens the ticket)" : "the ticket"}; the summary and severity label from Bulwark. Synced {ago(tk.synced_at)}.
+            Status comes from {t.status_source === "platform" ? "Sekurova (it closes and reopens the ticket)" : "the ticket"}; the summary and severity label from Sekurova. Synced {ago(tk.synced_at)}.
           </p>
           <div className="ds-rt-actions">
             <Button disabled={busy} onClick={() => run(() => syncIssueTicket(issueId), "Could not sync the ticket.")}>Sync now</Button>

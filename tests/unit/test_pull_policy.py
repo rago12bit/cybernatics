@@ -1,8 +1,8 @@
-"""Images Bulwark builds itself are never pulled (core.sandbox.docker_runtime.pull_policy).
+"""Images Sekurova builds itself are never pulled (core.sandbox.docker_runtime.pull_policy).
 
 They are built from docker/<tool>/Dockerfile and never published, so with Docker's default pull
-policy a missing one would be fetched as `docker.io/bulwark/<tool>` -- a Docker Hub namespace
-Bulwark does not own (no public repository there on 2026-10-14). A missing image is now Docker's
+policy a missing one would be fetched as `docker.io/sekurova/<tool>` -- a Docker Hub namespace
+Sekurova does not own (no public repository there on 2026-10-14). A missing image is now Docker's
 "No such image" error, reported as the tool's error. Images that are meant to be pulled are left
 alone: digest-pinned ones, official ones, and a plugin's own image, checked by signature first."""
 
@@ -78,8 +78,8 @@ def test_nuclei_runs_with_pull_never(monkeypatch: pytest.MonkeyPatch) -> None:
         PDF_IMAGE,
         ZAP_IMAGE,  # ZAP's own registry namespace, pinned by digest
         "python:3.12-slim",  # the fix agent's language images, Docker official images
-        "ghcr.io/acme/bulwark-plugin-demo:1.0",  # a plugin's image, signature-checked before use
-        "docker.io/bulwark/semgrep:1.90.0",  # not a reference Bulwark itself uses
+        "ghcr.io/acme/sekurova-plugin-demo:1.0",  # a plugin's image, signature-checked before use
+        "docker.io/sekurova/semgrep:1.90.0",  # not a reference Sekurova itself uses
     ],
 )
 def test_images_meant_to_be_pulled_keep_dockers_default(image: str) -> None:

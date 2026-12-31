@@ -3,6 +3,6 @@ global:
   evaluation_interval: 15s
 
 scrape_configs:
-  - job_name: bulwark-worker
+  - job_name: sekurova-worker
     static_configs:
       - targets: ["worker:9101"]

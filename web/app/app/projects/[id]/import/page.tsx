@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { ImportScreen } from "@/components/ImportScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Import a report · Bulwark" };
+export const metadata: Metadata = { title: "Import a report · Sekurova" };
 
 export default async function Page({
   params,

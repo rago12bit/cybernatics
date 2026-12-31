@@ -2,7 +2,7 @@
 same reason as `test_tenancy_rls_docker.py`: this table has no `org_id` column of its own, so its
 join-based policy (through `assets.org_id`) needs a real Postgres planner to prove, not SQLite.
 
-Needs `BULWARK_RLS_TEST_DATABASE_URL` pointed at a real Postgres already migrated to head, connected
+Needs `SEKUROVA_RLS_TEST_DATABASE_URL` pointed at a real Postgres already migrated to head, connected
 as `bulwark_worker` -- exactly `.github/workflows/ci.yml`'s `tenancy-rls` job's own setup. Skips
 everywhere else.
 """
@@ -22,7 +22,7 @@ from core.tenancy import set_session_org
 
 
 def _rls_test_db_url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _postgres_ready() -> bool:
@@ -38,7 +38,7 @@ def _postgres_ready() -> bool:
 
 pytestmark = pytest.mark.skipif(
     not _postgres_ready(),
-    reason="BULWARK_RLS_TEST_DATABASE_URL not set or not reachable -- see "
+    reason="SEKUROVA_RLS_TEST_DATABASE_URL not set or not reachable -- see "
     ".github/workflows/ci.yml's tenancy-rls job",
 )
 

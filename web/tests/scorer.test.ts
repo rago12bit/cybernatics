@@ -87,11 +87,11 @@ describe("scoring page", () => {
     next(d);
     expect(d.getElementById("item")!.textContent).toContain("finding b");
     expect((d.getElementById("next") as HTMLButtonElement).disabled).toBe(true);
-    const saved = w.localStorage.getItem("bulwark-scoring-t1");
+    const saved = w.localStorage.getItem("sekurova-scoring-t1");
     expect(JSON.parse(saved).a.fix_correct).toBe(1);
     // a second load of the same page (same origin storage) restores it
     const dom2 = new JSDOM(TEMPLATE.replace("__DATA__", JSON.stringify({ run: "t1", items: [item("a"), item("b")], static: { a: { explanation: "r", fix_summary: "r" }, b: { explanation: "r", fix_summary: "r" } } })), { runScripts: "dangerously", url: "https://scoring.test/" });
-    dom2.window.localStorage.setItem("bulwark-scoring-t1", saved);
+    dom2.window.localStorage.setItem("sekurova-scoring-t1", saved);
     expect(saved).toContain('"fix_correct":1');
   });
 
@@ -117,6 +117,6 @@ describe("scoring page", () => {
     const ta = d.querySelector("textarea")!;
     ta.value = "the fix uses an API that does not exist";
     ta.dispatchEvent(new w.Event("input", { bubbles: true }));
-    expect(JSON.parse(w.localStorage.getItem("bulwark-scoring-t1")!).a.notes).toContain("does not exist");
+    expect(JSON.parse(w.localStorage.getItem("sekurova-scoring-t1")!).a.notes).toContain("does not exist");
   });
 });

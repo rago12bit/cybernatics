@@ -279,7 +279,7 @@ def _kb(s: Session) -> KnowledgeBase:
         return KnowledgeBase(s)
     except RuntimeError as exc:
         raise HTTPException(
-            503, "the remediation knowledge base is not loaded (run `bulwark kb load`)"
+            503, "the remediation knowledge base is not loaded (run `sekurova kb load`)"
         ) from exc
 
 
@@ -361,14 +361,14 @@ def _host_of(origin: str) -> str:
 def create_app(app_state: AppState) -> FastAPI:
     if len(app_state.settings.api_token) < MIN_TOKEN_LEN:
         raise RuntimeError(
-            f"BULWARK_API_TOKEN must be set (>= {MIN_TOKEN_LEN} chars); refusing to start"
+            f"SEKUROVA_API_TOKEN must be set (>= {MIN_TOKEN_LEN} chars); refusing to start"
         )
     app = FastAPI(
-        title="Bulwark API",
+        title="Sekurova API",
         version="0.1.0",
         description="Unified security scanning: submit a scan, watch progress, read findings.",
     )
-    app.state.bulwark = app_state
+    app.state.sekurova = app_state
 
     # First, so innermost: every body is capped as it is read, sign-in or not (api.body_limit says
     # why), and the 413 still passes through CORS below on its way out.
@@ -388,7 +388,7 @@ def create_app(app_state: AppState) -> FastAPI:
 
     # Registered before CORSMiddleware, so it runs inside it: a route that crashes still gets the
     # CORS headers. Without them the browser could not read the 500 at all, and the web app told the
-    # user it "cannot reach the Bulwark API" when the API had answered.
+    # user it "cannot reach the Sekurova API" when the API had answered.
     @app.middleware("http")
     async def unhandled_error(request: Request, call_next: Any) -> Response:
         try:
@@ -421,7 +421,7 @@ def create_app(app_state: AppState) -> FastAPI:
         # threat model, SLA, connectors). With GET and POST only, a browser on another origin --
         # the default, web and API on different ports -- had every such save refused at preflight.
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Authorization", "Content-Type", "X-Bulwark-CSRF"],
+        allow_headers=["Authorization", "Content-Type", "X-Sekurova-CSRF"],
         # Week 75: the web app signs in with a session cookie, so its requests carry credentials.
         # Safe only because the origins above are an explicit list (never "*").
         allow_credentials=True,
@@ -448,8 +448,8 @@ def create_app(app_state: AppState) -> FastAPI:
         return response
 
     def _startup() -> None:
-        configure_logging()  # JSON lines with scan_id; BULWARK_LOG_FORMAT=text for humans
-        setup_tracing("bulwark-api")
+        configure_logging()  # JSON lines with scan_id; SEKUROVA_LOG_FORMAT=text for humans
+        setup_tracing("sekurova-api")
 
     app.router.add_event_handler("startup", _startup)
 
@@ -616,9 +616,9 @@ def create_app(app_state: AppState) -> FastAPI:
     @app.post("/integrations/github/webhook", include_in_schema=False)
     async def github_webhook(request: Request, st: AppState = Depends(state)) -> dict[str, str]:
         """GitHub App webhook receiver (Week 30, ADR-0017). Not `Depends(require_auth)`: a webhook
-        carries no Bulwark bearer token, only GitHub's own HMAC signature -- a *different* trust
+        carries no Sekurova bearer token, only GitHub's own HMAC signature -- a *different* trust
         mechanism, checked explicitly below rather than reused from the rest of the API. Also not
-        `Depends(db)`: that resolves org context from the `X-Bulwark-Org` header, which a GitHub
+        `Depends(db)`: that resolves org context from the `X-Sekurova-Org` header, which a GitHub
         webhook never sends -- org context here comes from the installation instead (see
         `core.tenancy.set_session_org`'s docstring). Async to read the body; every event's work
         then runs in a worker thread (`_github_app_event`, `_github_fix_comment`).
@@ -1469,7 +1469,7 @@ def create_app(app_state: AppState) -> FastAPI:
         from core.ingest import IngestError
 
         app_state.limiter.acquire()
-        checkout = Path(tempfile.mkdtemp(prefix="bulwark-hypotheses-"))
+        checkout = Path(tempfile.mkdtemp(prefix="sekurova-hypotheses-"))
         try:
             try:
                 git_clone_repo(scan.source_ref, checkout, ref=scan.ref)
@@ -1704,7 +1704,7 @@ def create_app(app_state: AppState) -> FastAPI:
     def list_plugins_endpoint(
         s: Session = Depends(db), org: str = Depends(current_org)
     ) -> list[PluginView]:
-        """Every plugin discovered via the `bulwark.scanner_adapters` entry point (Week 51 task 1,
+        """Every plugin discovered via the `sekurova.scanner_adapters` entry point (Week 51 task 1,
         plan §23), whether or not this organization has allowlisted it yet. `allowed` is this org's
         allowlist row right now -- `core.plugins.signing` still re-verifies the image's Sigstore
         signature at the moment a scan actually uses it, so `allowed=True` is not itself a guarantee
@@ -2305,7 +2305,7 @@ def create_app(app_state: AppState) -> FastAPI:
             render(format, report),
             media_type=media,
             headers={
-                "Content-Disposition": f'attachment; filename="bulwark-{scan.id[:8]}.{ext}"',
+                "Content-Disposition": f'attachment; filename="sekurova-{scan.id[:8]}.{ext}"',
                 "X-Content-Type-Options": "nosniff",
                 "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
             },
@@ -2315,7 +2315,7 @@ def create_app(app_state: AppState) -> FastAPI:
     async def scan_ws(ws: WebSocket, scan_id: str) -> None:
         """Live progress. The first client message is {"token": "<bearer token>"} for a token
         (shared or scoped), or {} from a browser signed in with a session cookie."""
-        st: AppState = ws.app.state.bulwark
+        st: AppState = ws.app.state.sekurova
         await ws.accept()
         try:
             # Anyone can open this socket, so a malformed first message closes it (the ValueError
@@ -2331,7 +2331,7 @@ def create_app(app_state: AppState) -> FastAPI:
                 await ws.close(code=4401, reason="unauthorized")
                 return
             # A scoped token or a person has an organization of their own; only the shared token
-            # picks one, as the X-Bulwark-Org header does on every other route.
+            # picks one, as the X-Sekurova-Org header does on every other route.
             org = auth.org_id or str(hello.get("org") or "").strip() or DEFAULT_ORG_ID
             projects = auth.access.visible_projects() if auth.access is not None else None
             # No FastAPI `Depends(db)` on a WebSocket route, so each session below declares its

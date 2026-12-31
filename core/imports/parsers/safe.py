@@ -228,8 +228,8 @@ def iter_csv(stream: BinaryIO, ctx: ParseContext) -> Iterator[list[str]]:
     if tail is not first and not tail.endswith(("\n", "\r")):
         ctx.can_close_missing = False
         ctx.warn(
-            "The file's last row has no line break after it, so Bulwark cannot tell it was not cut "
-            "off; it will not close any Issue"
+            "The file's last row has no line break after it, so Sekurova cannot tell it was not "
+            "cut off; it will not close any Issue"
         )
 
 

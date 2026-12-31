@@ -1,7 +1,7 @@
-/** The subset of `bulwark scan --format json` this extension reads. Everything is validated at runtime. */
+/** The subset of `sekurova scan --format json` this extension reads. Everything is validated at runtime. */
 export type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "INFO";
 
-export interface BulwarkFinding {
+export interface SekurovaFinding {
   id: string;
   /** Stable defect identity (core.correlation.fingerprint) -- what "new since the base branch"
    * (plan §36) matches on, since a finding's `id` alone isn't guaranteed stable across scans. */
@@ -27,7 +27,7 @@ export interface BulwarkFinding {
 }
 
 export interface ScanOutput {
-  findings: BulwarkFinding[];
+  findings: SekurovaFinding[];
   toolStatus: Record<string, string>;
   skipped: number; // findings in the output that could not be read
 }

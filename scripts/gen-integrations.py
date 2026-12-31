@@ -3,7 +3,7 @@
 "Integrations catalogue generated from parser and connector metadata").
 
 Nothing here is typed by hand that the code already knows. Each entry is read from the registry
-that decides what Bulwark actually does:
+that decides what Sekurova actually does:
 
 * scanners: `core.scan.ADAPTERS` (image, categories, languages; default or opt-in from
   `DEFAULT_TOOLS`) and the DAST campaign's tools (`core.dast.campaign.TOOLS_FOR_MODE`);
@@ -48,8 +48,11 @@ DAST_TOOLS = {
     "nuclei": ("Nuclei", "Template checks against a verified target; active campaigns only."),
 }
 TICKET_PROVIDERS = {
-    "jira": ("Jira", "Tickets both ways: severity from Bulwark, status from the ticket."),
-    "github": ("GitHub Issues", "Tickets both ways: severity from Bulwark, status from the issue."),
+    "jira": ("Jira", "Tickets both ways: severity from Sekurova, status from the ticket."),
+    "github": (
+        "GitHub Issues",
+        "Tickets both ways: severity from Sekurova, status from the issue.",
+    ),
 }
 TEAM_CHANNELS = {
     "slack": ("Slack", "Incoming webhook."),
@@ -107,7 +110,7 @@ def scanners() -> list[dict[str, Any]]:
                 "languages": [],
                 "version": image_tag(images[tool]),
                 "mode": "passive" if tool in TOOLS_FOR_MODE["passive"] else "active",
-                "how": how + " Egress only to the target, through Bulwark's proxy.",
+                "how": how + " Egress only to the target, through Sekurova's proxy.",
             }
         )
     return out
@@ -189,13 +192,13 @@ def agents() -> list[dict[str, Any]]:
     reading = offered_tools(everyone, allow_scans=False)
     extra = [t for t in offered_tools(everyone, allow_scans=True) if t not in reading]
     return [
-        {"id": "agent:mcp", "name": "MCP server (bulwark mcp)", "kind": "agents",
-         "how": f"Your own agent asks Bulwark as you: {', '.join(reading)}; "
+        {"id": "agent:mcp", "name": "MCP server (sekurova mcp)", "kind": "agents",
+         "how": f"Your own agent asks Sekurova as you: {', '.join(reading)}; "
                 f"{', '.join(extra)} only with --allow-scans. Scanned text comes back labelled "
                 "untrusted.",
          "permissions": "A personal API token; the shared token is refused"},
         {"id": "agent:github-fix", "name": "/fix on GitHub pull requests", "kind": "agents",
-         "how": f"A member comments /fix: Bulwark previews up to {MAX_FINDINGS} new findings and "
+         "how": f"A member comments /fix: Sekurova previews up to {MAX_FINDINGS} new findings and "
                 "the most it may spend; once confirmed, each verified patch is posted as a "
                 "comment. Never for a fork.",
          "permissions": "The GitHub App: pull requests (read and write), the issue comment "

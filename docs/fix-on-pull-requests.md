@@ -1,8 +1,8 @@
 # `/fix` on pull requests
 
-A member comments `/fix` on a pull request. Bulwark replies with what the verified-fix agent would
+A member comments `/fix` on a pull request. Sekurova replies with what the verified-fix agent would
 try and the most it may spend. Nothing runs until someone allowed to replies `/fix confirm <code>`.
-Each verified patch is then posted as a comment for a person to apply; Bulwark never pushes to the
+Each verified patch is then posted as a comment for a person to apply; Sekurova never pushes to the
 branch. Design: [ADR-0059](adr/0059-mcp-server-and-fix-on-pull-requests.md). The agent itself:
 [verified-fix-agent.md](verified-fix-agent.md).
 
@@ -12,7 +12,7 @@ branch. Design: [ADR-0059](adr/0059-mcp-server-and-fix-on-pull-requests.md). The
    addition to Pull request and Installation). Its "Pull requests: Read & write" permission covers
    reading the pull request and commenting.
 2. The verified-fix agent runs: a Temporal server and `python -m core.fixagent.worker`, with a hosted
-   model configured (`BULWARK_LLM_ENABLED=1` and a key). The worker needs the App's id and key too,
+   model configured (`SEKUROVA_LLM_ENABLED=1` and a key). The worker needs the App's id and key too,
    to post results.
 3. An admin links each person's GitHub username under **Settings → People and access → GitHub
    account**. Only an admin can: a person naming their own could name someone else's.
@@ -21,10 +21,10 @@ Limits you can set:
 
 | Setting | Default | What it does |
 |---|---|---|
-| `BULWARK_FIX_TOKENS_PER_FINDING` | 60000 | The cap per finding; the preview's total is this times the findings. |
-| `BULWARK_LLM_MAX_TOKENS_PER_ORG_MONTH` | 2000000 | The organization's monthly budget; every fix-agent token counts. |
-| `BULWARK_LLM_COST_PER_1K_TOKENS_USD` | unset | When set, the preview shows a price. |
-| `BULWARK_FIXAGENT_MAX_CONCURRENT_PER_ORG` | 3 | Runs at once per organization; a confirm that would pass it is refused. |
+| `SEKUROVA_FIX_TOKENS_PER_FINDING` | 60000 | The cap per finding; the preview's total is this times the findings. |
+| `SEKUROVA_LLM_MAX_TOKENS_PER_ORG_MONTH` | 2000000 | The organization's monthly budget; every fix-agent token counts. |
+| `SEKUROVA_LLM_COST_PER_1K_TOKENS_USD` | unset | When set, the preview shows a price. |
+| `SEKUROVA_FIXAGENT_MAX_CONCURRENT_PER_ORG` | 3 | Runs at once per organization; a confirm that would pass it is refused. |
 
 ## Commands
 
@@ -44,11 +44,11 @@ Checked on the preview and again on the confirm:
   linked their GitHub account to an active person whose role on this project is Member or higher;
 - the pull request is open and **not from a fork** -- the agent runs the pull request's code, which
   must never happen with the base repository's credentials;
-- Bulwark has a finished scan of the commit the pull request is at;
+- Sekurova has a finished scan of the commit the pull request is at;
 - on confirm: the pull request has no new commits since the preview, the organization's budget left
   covers the cap, and it is under its concurrency limit.
 
-Anything else gets a one-line reply saying why. A comment on a pull request Bulwark never scanned
+Anything else gets a one-line reply saying why. A comment on a pull request Sekurova never scanned
 gets no reply.
 
 ## What it does not do

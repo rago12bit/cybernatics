@@ -65,8 +65,8 @@ export function proxy(request: NextRequest) {
   // this header -- forcing it on by default for "production" would break exactly the self-hosted
   // path README.md documents. The demo build (a real Fly.io deployment, always HTTPS) sets it
   // unconditionally; anyone else terminating real TLS in front of their own deployment opts in
-  // explicitly with BULWARK_FORCE_HTTPS=1.
-  if (demoOnly || process.env.BULWARK_FORCE_HTTPS === "1") {
+  // explicitly with SEKUROVA_FORCE_HTTPS=1.
+  if (demoOnly || process.env.SEKUROVA_FORCE_HTTPS === "1") {
     response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
   }
   return response;

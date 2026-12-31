@@ -3,7 +3,7 @@ not using it (plan §22.4, Week 49 task 2) -- the other half of the scope-enforc
 alongside the proxy itself.
 
 Same sidecar-container mechanism as `core.fixagent.egress` (Week 46 task 3): nftables rules loaded
-into the runner's own network namespace via `bulwark/egress-sidecar:1`, since rules are a property
+into the runner's own network namespace via `sekurova/egress-sidecar:1`, since rules are a property
 of the namespace, not of any one container's filesystem -- the runner's image (ZAP's, Nuclei's, ...)
 is caller-supplied and need not have `nft` installed itself.
 
@@ -30,7 +30,7 @@ def build_dast_egress_nft_ruleset(proxy_host: str, proxy_port: int) -> str:
     the runner's own OS-level resolution never succeeding for direct connections to be meaningfully
     blocked at all)."""
     return (
-        "table inet bulwark_dast_egress {\n"
+        "table inet sekurova_dast_egress {\n"
         "  chain output {\n"
         "    type filter hook output priority 0; policy drop;\n"
         '    oif "lo" accept\n'
@@ -58,7 +58,7 @@ def apply_dast_egress_policy(
         "-i",
         f"--network=container:{container_name}",
         "--cap-add=NET_ADMIN",
-        "--label=bulwark.managed=1",
+        "--label=sekurova.managed=1",
         EGRESS_SIDECAR_IMAGE,
         "-f",
         "-",

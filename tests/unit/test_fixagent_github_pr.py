@@ -41,17 +41,17 @@ HAPPY_PATH = [
 def test_create_pull_request_happy_path_makes_the_documented_sequence_of_calls() -> None:
     t = SequencedTransport(HAPPY_PATH)
     result = create_pull_request(
-        "acme/widgets", "bulwark/fix-1", "app/users.py", "new content",
-        title="Bulwark: fix SQL injection", body="explanation", token="tok-1", transport=t,
+        "acme/widgets", "sekurova/fix-1", "app/users.py", "new content",
+        title="Sekurova: fix SQL injection", body="explanation", token="tok-1", transport=t,
     )  # fmt: skip
     assert result.html_url == "https://github.com/acme/widgets/pull/42"
-    assert result.number == 42 and result.branch == "bulwark/fix-1"
+    assert result.number == 42 and result.branch == "sekurova/fix-1"
     methods_and_paths = [(m, u.split("api.github.com")[1]) for m, u, _, _ in t.calls]
     assert methods_and_paths == [
         ("GET", "/repos/acme/widgets"),
         ("GET", "/repos/acme/widgets/git/ref/heads/main"),
         ("POST", "/repos/acme/widgets/git/refs"),
-        ("GET", "/repos/acme/widgets/contents/app/users.py?ref=bulwark/fix-1"),
+        ("GET", "/repos/acme/widgets/contents/app/users.py?ref=sekurova/fix-1"),
         ("PUT", "/repos/acme/widgets/contents/app/users.py"),
         ("POST", "/repos/acme/widgets/pulls"),
     ]

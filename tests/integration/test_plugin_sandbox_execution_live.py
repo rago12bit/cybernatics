@@ -1,16 +1,16 @@
 """Real Docker, running a third-party package's own ToolAdapter through the exact sandboxed path a
 built-in scanner uses -- not mocks (Week 51 task 1, plan §23). Needs
-`pip install -e examples/bulwark-plugin-demo` (done once by this project's dev setup and by
-.github/workflows/ci.yml's own install step) so `bulwark_plugin_demo` is a genuinely separate,
-independently-installed package, not code imported from Bulwark's own tree.
+`pip install -e examples/sekurova-plugin-demo` (done once by this project's dev setup and by
+.github/workflows/ci.yml's own install step) so `sekurova_plugin_demo` is a genuinely separate,
+independently-installed package, not code imported from Sekurova's own tree.
 
 Two real things proven here:
 1. `DemoAdapter`, discovered via a real entry point, runs through `core.scan.execute_tool` ->
-   `core.runner.run_tool` -> a real `docker run` of `bulwark/bandit:1.7.10` under the same strict
+   `core.runner.run_tool` -> a real `docker run` of `sekurova/bandit:1.7.10` under the same strict
    sandbox flags (`--network=none --read-only --cap-drop=ALL --user=10001:10001`, etc.) every
    built-in scanner runs under, and produces real findings from a real file this test writes.
 2. `core.plugins.registry.resolve_adapters` genuinely refuses to resolve this exact plugin, because
-   `bulwark/bandit:1.7.10` (unlike the identity its manifest *declares*, a real signed public image
+   `sekurova/bandit:1.7.10` (unlike the identity its manifest *declares*, a real signed public image
    used only to prove the signing code path works) carries no Sigstore signature of its own -- the
    fail-closed behavior tests/unit/test_plugin_registry.py exercises with a mock, here exercised
    against the real image and the real cosign binary.
@@ -45,7 +45,7 @@ def _docker_available() -> bool:
 
 def _demo_plugin_installed() -> bool:
     try:
-        import bulwark_plugin_demo  # noqa: F401
+        import sekurova_plugin_demo  # noqa: F401
 
         return True
     except ImportError:
@@ -55,7 +55,7 @@ def _demo_plugin_installed() -> bool:
 def _bandit_image_present() -> bool:
     try:
         out = subprocess.run(
-            ["docker", "image", "inspect", "bulwark/bandit:1.7.10"],
+            ["docker", "image", "inspect", "sekurova/bandit:1.7.10"],
             capture_output=True, timeout=10,
         )  # fmt: skip
         return out.returncode == 0
@@ -65,13 +65,13 @@ def _bandit_image_present() -> bool:
 
 pytestmark = pytest.mark.skipif(
     not (_docker_available() and _demo_plugin_installed() and _bandit_image_present()),
-    reason="docker, the demo plugin package, or the bulwark/bandit image is not available -- see "
-    "examples/bulwark-plugin-demo/README.md and docker/bandit",
+    reason="docker, the demo plugin package, or the sekurova/bandit image is not available -- see "
+    "examples/sekurova-plugin-demo/README.md and docker/bandit",
 )
 
 
 def test_a_third_party_packages_adapter_runs_through_the_real_sandbox(tmp_path: Path) -> None:
-    from bulwark_plugin_demo.adapter import DemoAdapter
+    from sekurova_plugin_demo.adapter import DemoAdapter
 
     src = tmp_path / "src"
     src.mkdir()
@@ -92,9 +92,9 @@ def test_a_third_party_packages_adapter_runs_through_the_real_sandbox(tmp_path: 
 def test_resolve_adapters_refuses_the_demo_plugins_actual_unsigned_image(
     sessions: sessionmaker[Session],
 ) -> None:
-    from bulwark_plugin_demo.plugin import manifest
+    from sekurova_plugin_demo.plugin import manifest
 
-    assert manifest.adapter.spec.image == "bulwark/bandit:1.7.10"  # never Sigstore-signed
+    assert manifest.adapter.spec.image == "sekurova/bandit:1.7.10"  # never Sigstore-signed
     with sessions() as s:
         s.add(Organization(id=DEFAULT_ORG_ID, name="default"))
         s.commit()

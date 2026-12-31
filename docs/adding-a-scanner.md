@@ -59,7 +59,7 @@ UI's rendering. That is the part of the abstraction that held.
    (a judgment call in the severity matrix, not Checkov's opinion).
 5. **The target is not always a source tree.** Dockle lints a built image, which is not in a repository. The
    abstraction assumed a directory. It now supports one archive named `bulwark-image.tar` (`RepoContext.
-   has_image_archive`) and the `bulwark scan-image REF` command saves a **local** image with `docker save` and scans
+   has_image_archive`) and the `sekurova scan-image REF` command saves a **local** image with `docker save` and scans
    it. This is a workaround, not a redesign: a scanner whose input is a registry image or a running system still does
    not fit.
 6. **Image cost.** The Grype image is 3.7 GB because the vulnerability database is baked in (the sandbox has no

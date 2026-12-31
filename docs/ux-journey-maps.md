@@ -12,7 +12,7 @@ study (docs/ux-study-protocol.md) — trimmed to what's actually walkable today.
 starts automatically, verdict appears. Under 2 minutes, no documentation needed.
 
 **Today:** landing page → "Open app" → a screen asking to **paste an API token** from the server's
-`.env` file (confirmed live: `/app` shows "SIGN IN / Connect to your Bulwark server / Paste the API
+`.env` file (confirmed live: `/app` shows "SIGN IN / Connect to your Sekurova server / Paste the API
 token..."), not GitHub sign-in. Once past that, submitting a scan (URL or archive upload) does work
 and does produce a verdict-style report (severity summary, dedup rate, top-10-by-risk).
 

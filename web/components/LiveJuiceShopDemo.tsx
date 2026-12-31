@@ -14,7 +14,7 @@ import "./site/site-pages.css";
 // A real scan of one release of the public OWASP Juice Shop, recorded by
 // scripts/record-juiceshop.py: its source by the default scanners, and its running container by a
 // passive DAST campaign's tools. Every finding, every tool's duration, and the severity counts are
-// what Bulwark actually reported; nothing here is written or tuned by hand.
+// what Sekurova actually reported; nothing here is written or tuned by hand.
 const finalScan = codeScan;
 
 // Reveal tools in the order they really finished (fastest first), proportional to their real

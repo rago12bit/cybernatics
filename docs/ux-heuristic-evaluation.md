@@ -87,7 +87,7 @@ to docs/ux-journey-maps.md instead of duplicated here.
 
 ## 10. Help and documentation
 
-- The "About Bulwark" page and inline explanatory copy ("Ranked by severity and how likely each one
+- The "About Sekurova" page and inline explanatory copy ("Ranked by severity and how likely each one
   is to be exploited... a heuristic for ordering work, not a guarantee") reduce the need for
   separate docs for the core flows.
 - No in-app shortcuts/keyboard-map documentation yet (ties back to #6) — scheduled work, not a new

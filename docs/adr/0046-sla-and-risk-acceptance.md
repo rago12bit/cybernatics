@@ -30,7 +30,7 @@ the plan's alternative basis, wait for the priority engine (Week 63).
 **Risk acceptance.** A `risk_acceptances` row covers one or more Issues of one project (migration
 0034): decision (accept, mitigate, transfer, avoid), justification and controls (required), proof
 (links, and files stored like manual-finding evidence: sniffed, encrypted, downloaded by signed
-link), an expiry no later than the policy maximum (90 days, `BULWARK_RISK_ACCEPTANCE_MAX_DAYS`, the
+link), an expiry no later than the policy maximum (90 days, `SEKUROVA_RISK_ACCEPTANCE_MAX_DAYS`, the
 same as the policy gate's rule), and whether the SLA restarts on expiry. `core.acceptance.service`
 enforces, whatever a screen does:
 
@@ -53,7 +53,7 @@ date lost, and marked as never approved by a second person.
 
 ## Consequences
 
-- **"Someone else" is a different API token, not a different human.** Bulwark has no user accounts
+- **"Someone else" is a different API token, not a different human.** Sekurova has no user accounts
   yet; one person holding two tokens can approve their own request. The screens say so, and SSO and
   SCIM (Week 75) are what close it. The approver list is the org's live personal tokens that can
   write, other than the asker's.

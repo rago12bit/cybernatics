@@ -86,7 +86,7 @@ def test_container_janitor_kills_only_old_labelled_containers(
     def fake_docker(*args: str) -> subprocess.CompletedProcess[str]:
         calls.append(args)
         if args[0] == "ps":
-            assert "label=bulwark.managed=1" in args  # never touches containers we did not start
+            assert "label=sekurova.managed=1" in args  # never touches containers we did not start
             return subprocess.CompletedProcess(args, 0, "old1\nyoung\nweird\n", "")
         if args[0] == "inspect":
             return subprocess.CompletedProcess(args, 0, created[args[-1]], "")
@@ -126,7 +126,7 @@ def test_maintenance_task_is_scheduled_and_runs(
     from core.persistence import db
 
     sched = tasks.celery_app.conf.beat_schedule["housekeeping"]
-    assert sched["task"] == "bulwark.maintenance" and sched["schedule"] == 300.0
+    assert sched["task"] == "sekurova.maintenance" and sched["schedule"] == 300.0
     monkeypatch.setattr(db, "_factory", sessions)
     monkeypatch.setattr(
         maintenance, "_docker", lambda *a: subprocess.CompletedProcess(a, 0, "", "")

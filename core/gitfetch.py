@@ -97,7 +97,7 @@ def _friendly_clone_error(stderr: str) -> str:
         return "Couldn't find this repository. Check the URL is correct."
     if any(s in low for s in auth_failure):
         return (
-            "Couldn't clone this repository. Bulwark can only scan public repositories right "
+            "Couldn't clone this repository. Sekurova can only scan public repositories right "
             "now -- make sure this one is public."
         )
     if "could not resolve host" in low:
@@ -164,7 +164,7 @@ def clone_repo(
         "-c", "core.hooksPath=/dev/null",
         "-c", "credential.helper=",
     ]  # fmt: skip
-    with tempfile.TemporaryDirectory(prefix="bulwark-git-home-") as home:
+    with tempfile.TemporaryDirectory(prefix="sekurova-git-home-") as home:
         env = {
             "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
             "HOME": home,

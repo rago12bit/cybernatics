@@ -168,12 +168,12 @@ describe("export", () => {
   });
   it("payload is self-describing; filename is filesystem-safe", () => {
     const p = exportPayload(scan, [], { ...defaultQuery(), tool: "trivy" });
-    expect(p.generated_by).toBe("Bulwark");
+    expect(p.generated_by).toBe("Sekurova");
     expect(p.filters.tool).toBe("trivy");
     expect(p.scan.dedup_rate).toBe(0.4);
-    expect(exportFilename(scan)).toBe("bulwark-github.com-OWASP-NodeGoat-findings.json");
+    expect(exportFilename(scan)).toBe("sekurova-github.com-OWASP-NodeGoat-findings.json");
     expect(exportFilename({ ...scan, source_label: "../../etc/passwd" })).not.toContain("/");
-    expect(exportFilename({ ...scan, source_label: "???" })).toBe("bulwark-scan-findings.json");
+    expect(exportFilename({ ...scan, source_label: "???" })).toBe("sekurova-scan-findings.json");
   });
 });
 

@@ -1,4 +1,4 @@
-# Talk outline: "Bulwark: what I learned building a security scanner correlation platform"
+# Talk outline: "Sekurova: what I learned building a security scanner correlation platform"
 
 For a college tech club or a local OWASP chapter meeting (plan §33, Week 52 task 4). ~20-25 minutes
 plus Q&A. Giving the talk is yours; this is the outline and speaker notes, in the same honest voice as

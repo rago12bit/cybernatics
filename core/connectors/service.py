@@ -69,7 +69,7 @@ KINDS: dict[str, Kind] = {
             "pull",
             False,
             ("repo", "installation_id"),
-            "The Bulwark GitHub App, installed on the repository, with Code scanning alerts: read.",
+            "The Sekurova GitHub App, installed on the repository, with Code scanning alerts read.",
         ),
         Kind(
             "github_dependabot",
@@ -77,7 +77,7 @@ KINDS: dict[str, Kind] = {
             "pull",
             False,
             ("repo", "installation_id"),
-            "The Bulwark GitHub App, installed on the repository, with Dependabot alerts: read.",
+            "The Sekurova GitHub App, installed on the repository, with Dependabot alerts: read.",
         ),
         Kind(
             "gitlab",
@@ -173,7 +173,7 @@ def validate_config(
         elif c.get("product_name") and c.get("engagement_name"):
             out["product_name"] = str(c["product_name"])[:200]
             out["engagement_name"] = str(c["engagement_name"])[:200]
-            out["product_type_name"] = str(c.get("product_type_name") or "Bulwark")[:200]
+            out["product_type_name"] = str(c.get("product_type_name") or "Sekurova")[:200]
         else:
             raise ConnectorConfigError(
                 "engagement_id", "give an engagement id, or a product and engagement name to create"

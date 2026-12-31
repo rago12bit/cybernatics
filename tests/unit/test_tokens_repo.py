@@ -13,7 +13,7 @@ from core.tokens import hash_token
 def test_create_and_look_up_a_token_by_hash(sessions: sessionmaker[Session]) -> None:
     with sessions() as s:
         row, raw = repo.create_api_token(s, org_id="org-a", name="ci", scopes=["scans:read"])
-        assert raw.startswith("bulwark_")
+        assert raw.startswith("sekurova_")
         found = repo.get_api_token_by_hash(s, hash_token(raw))
         assert found is not None and found.id == row.id and found.org_id == "org-a"
         assert repo.get_api_token_by_hash(s, "0" * 64) is None

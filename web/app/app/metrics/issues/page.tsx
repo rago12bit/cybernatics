@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { MetricIssuesScreen } from "@/components/dashboard/MetricIssuesScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "Issues behind a number · Bulwark" };
+export const metadata: Metadata = { title: "Issues behind a number · Sekurova" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;

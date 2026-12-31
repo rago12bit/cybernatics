@@ -264,8 +264,8 @@ def test_limiter_enforces_per_minute_and_per_day_with_a_sliding_window() -> None
 
 
 def test_limiter_reads_its_limits_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("BULWARK_LLM_MAX_PER_MINUTE", "1")
-    monkeypatch.setenv("BULWARK_LLM_MAX_PER_DAY", "5")
+    monkeypatch.setenv("SEKUROVA_LLM_MAX_PER_MINUTE", "1")
+    monkeypatch.setenv("SEKUROVA_LLM_MAX_PER_DAY", "5")
     lim = UsageLimiter.from_env()
     lim.acquire()
     with pytest.raises(LimitExceeded):

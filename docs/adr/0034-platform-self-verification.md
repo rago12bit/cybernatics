@@ -4,7 +4,7 @@ Status: Implemented (2026-10-01), Week 48 (plan §22.3).
 
 ## Context
 
-Bulwark scans other projects for security issues. Week 48 is the project turning that same scrutiny
+Sekurova scans other projects for security issues. Week 48 is the project turning that same scrutiny
 on itself: fuzzing its own parsers, running its own DAST tooling against its own web app, auditing
 itself against OWASP ASVS, and scanning its own dependencies the same way it scans others'.
 
@@ -46,8 +46,8 @@ distinct control area, each citing real file:line evidence gathered by actually 
 (not inferred from docstrings or assumed from architecture). Three real, previously-undiscovered
 gaps were found and fixed as part of writing it, not left as findings for someone else to act on
 later: HSTS was only ever set for the public demo build (fixed with an explicit
-`BULWARK_FORCE_HTTPS` opt-in, not forced on for every production build, which would break the
-documented plain-HTTP self-hosted path); Bulwark had no vulnerability scanning of its own
+`SEKUROVA_FORCE_HTTPS` opt-in, not forced on for every production build, which would break the
+documented plain-HTTP self-hosted path); Sekurova had no vulnerability scanning of its own
 dependencies despite shipping that exact capability as a product feature (fixed: a new
 `dependency-audit` CI job plus Dependabot); and SECURITY.md's claim of archive "depth limits" was
 not actually implemented in `core/ingest.py` (fixed for real, not just corrected in the doc). Two
@@ -60,9 +60,9 @@ multi-tenant deployment, but real, tracked gaps either way.
 
 GitHub Actions across `ci.yml` and `fuzz.yml` are now SHA-pinned (not floating major-version tags)
 and carry explicit least-privilege `permissions: contents: read` blocks, matching the precedent
-`.github/workflows/bulwark.yml` already set. `.github/workflows/scorecard.yml` runs OpenSSF
+`.github/workflows/sekurova.yml` already set. `.github/workflows/scorecard.yml` runs OpenSSF
 Scorecard weekly and publishes results publicly (the README badge). `.github/workflows/release.yml`
-builds `bulwark/app`, generates SLSA Build Level 3 provenance via
+builds `sekurova/app`, generates SLSA Build Level 3 provenance via
 `slsa-framework/slsa-github-generator`'s own reusable container workflow, and signs the image
 keylessly with cosign (GitHub's own OIDC identity for the run, no stored private key) -- but this
 workflow has never actually run: triggering it means pushing a real container image to a real
@@ -77,7 +77,7 @@ published, audited releases, not an arbitrary commit.
 
 - No real Atheris run has ever executed, on any platform, for this project. The nightly CI job has
   never fired.
-- `release.yml` has never run. SLSA provenance and a signed image for a real Bulwark release do not
+- `release.yml` has never run. SLSA provenance and a signed image for a real Sekurova release do not
   yet exist.
 - `scorecard.yml` has never run. The README's Scorecard badge will show nothing resolvable until it
   does.

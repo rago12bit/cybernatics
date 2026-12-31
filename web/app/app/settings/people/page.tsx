@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { PeopleScreen } from "@/components/identity/PeopleScreen";
 import { TokenGate } from "@/components/TokenGate";
 
-export const metadata: Metadata = { title: "People and access · Bulwark" };
+export const metadata: Metadata = { title: "People and access · Sekurova" };
 
 export default function Page() {
   return (

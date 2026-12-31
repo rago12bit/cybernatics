@@ -42,7 +42,7 @@ from tests.unit.test_tickets import Recorder, configure, creds
 from tests.unit.test_tickets import rec as rec  # noqa: F401  (the fixture)
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "osv"
-OTHER = {**AUTH, "X-Bulwark-Org": OTHER_ORG}
+OTHER = {**AUTH, "X-Sekurova-Org": OTHER_ORG}
 LOG4J = "pkg:maven/org.apache.logging.log4j/log4j-core"
 
 

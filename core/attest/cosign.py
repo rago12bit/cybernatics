@@ -1,7 +1,7 @@
 """Sign and verify scan artifacts with cosign, run in a locked-down container (no network, read-only).
 
 Key-based only: you hold a cosign key pair (`cosign generate-key-pair`), its password goes in COSIGN_PASSWORD
-in your environment (never on a command line), and Bulwark never stores or logs either. There is NO
+in your environment (never on a command line), and Sekurova never stores or logs either. There is NO
 transparency-log upload: a signature proves who held the key, not when it was made. Keyless (OIDC) signing
 needs network and an identity provider and is not implemented here.
 """
@@ -70,7 +70,7 @@ def _run(args: list[str], key: Path, key_name: str, work: Path) -> str:
 
 
 def _workdir() -> Path:
-    d = Path(tempfile.mkdtemp(prefix="bulwark-cosign-", dir=scratch_dir()))
+    d = Path(tempfile.mkdtemp(prefix="sekurova-cosign-", dir=scratch_dir()))
     d.chmod(0o755)
     return d
 

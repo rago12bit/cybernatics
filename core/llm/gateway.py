@@ -6,12 +6,12 @@ the one place that decides which of them a given task should use, so privacy mod
 choice live in one spot instead of being re-decided at every call site (the API endpoint, the CLI).
 
 Three tasks have a real caller: `fix` (`core.llm.service.suggest`, used from `POST
-/scans/{id}/suggestion` and `bulwark llm suggest`), `triage` (`core.triage_assistant.service.assess`,
+/scans/{id}/suggestion` and `sekurova llm suggest`), `triage` (`core.triage_assistant.service.assess`,
 Week 43, plan §21.3), and `hypotheses` (`core.hypotheses.service.assess_candidate`, Week 43, plan
 §21.4). A copilot task lands in Week 44 and will register its own route the same way -- `Task` and
 the per-task override below are genuinely keyed by task name, not hardcoded to `fix`.
 
-Privacy mode (`BULWARK_LLM_PRIVACY_MODE=1`) forces every task onto the local backend and refuses --
+Privacy mode (`SEKUROVA_LLM_PRIVACY_MODE=1`) forces every task onto the local backend and refuses --
 loudly, never a silent fallback to hosted -- when no local model is configured. A silent fallback
 would quietly defeat the one guarantee privacy mode exists to make ("the code never leaves the
 machine").
@@ -56,8 +56,8 @@ class GatewayConfig:
     def from_env() -> GatewayConfig:
         env = os.environ
         return GatewayConfig(
-            default_backend=Backend(env.get("BULWARK_LLM_BACKEND", "hosted")),
-            privacy_mode=env.get("BULWARK_LLM_PRIVACY_MODE") == "1",
+            default_backend=Backend(env.get("SEKUROVA_LLM_BACKEND", "hosted")),
+            privacy_mode=env.get("SEKUROVA_LLM_PRIVACY_MODE") == "1",
         )
 
     def status(self) -> dict[str, object]:
@@ -65,8 +65,8 @@ class GatewayConfig:
 
 
 def _route(task: Task, cfg: GatewayConfig) -> Backend:
-    """The per-task override env var, e.g. `BULWARK_LLM_ROUTE_FIX=local`; else the gateway's default."""
-    override = os.environ.get(f"BULWARK_LLM_ROUTE_{task.value.upper()}")
+    """The per-task override env var, e.g. `SEKUROVA_LLM_ROUTE_FIX=local`; else the gateway's default."""
+    override = os.environ.get(f"SEKUROVA_LLM_ROUTE_{task.value.upper()}")
     return Backend(override) if override else cfg.default_backend
 
 
@@ -86,8 +86,8 @@ def make_gateway_client(
         client = make_ollama_client(local_cfg or OllamaConfig.from_env())
         if client is None and gateway_cfg.privacy_mode:
             raise PrivacyModeViolation(
-                "privacy mode is on (BULWARK_LLM_PRIVACY_MODE=1) but no local model is configured: "
-                "set BULWARK_LLM_LOCAL_ENABLED=1 (and optionally BULWARK_LLM_LOCAL_MODEL/_URL), or "
+                "privacy mode is on (SEKUROVA_LLM_PRIVACY_MODE=1) but no local model is configured: "
+                "set SEKUROVA_LLM_LOCAL_ENABLED=1 (and optionally SEKUROVA_LLM_LOCAL_MODEL/_URL), or "
                 "turn privacy mode off"
             )
         return client

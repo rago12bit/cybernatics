@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { groupByFile, resolveInside, SEVERITY_LEVEL, toSpecs } from "../src/mapping";
-import type { BulwarkFinding } from "../src/types";
+import type { SekurovaFinding } from "../src/types";
 
-const f = (over: Partial<BulwarkFinding> = {}): BulwarkFinding => ({
+const f = (over: Partial<SekurovaFinding> = {}): SekurovaFinding => ({
   id: "1", title: "T", path: "src/a.py", startLine: 3, endLine: 4, severity: "HIGH", category: "sast",
   riskScore: 70, rule: "B1", cwe: [], tools: ["bandit"], ...over,
 });

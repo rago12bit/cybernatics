@@ -49,11 +49,11 @@ dirty. What is dirty is refreshed:
 
 - straight away, after a full scan completes (`core.pipeline`) and after an import is applied
   (`core.imports.jobs`). This is "refreshed on ingest";
-- every 120 s on the worker (`bulwark.refresh_metrics`) for everything else, such as triage,
+- every 120 s on the worker (`sekurova.refresh_metrics`) for everything else, such as triage,
   priority changes and SLA policy edits;
-- for every project of every organization once an hour (`bulwark.refresh_metrics_all`). An
+- for every project of every organization once an hour (`sekurova.refresh_metrics_all`). An
   acceptance that expires changes what is open without changing any row;
-- on demand with `bulwark metrics refresh [--org]`.
+- on demand with `sekurova metrics refresh [--org]`.
 
 A project is rebuilt from all of its Issues in one pass. That takes 50 ms for a project of 1,250
 Issues, and it is simpler to reason about than incremental deltas. Each response carries
@@ -157,5 +157,5 @@ verification.
   table when its policy is removed.
 - Reproduce the benchmark with:
   `python scripts/bench-metrics.py --projects 200 --issues 1250 --out results.json`, with
-  `BULWARK_BENCH_OWNER_URL` and `BULWARK_BENCH_APP_URL` pointing at a Postgres database at the
+  `SEKUROVA_BENCH_OWNER_URL` and `SEKUROVA_BENCH_APP_URL` pointing at a Postgres database at the
   current migration.

@@ -66,7 +66,7 @@ const STEPS: Step[] = [
     node: ["03 · one finding", `${STORY.agreement} scanners · ${fp}`],
     body: (
       <p>
-        Same file, the same weakness, lines within three of each other, and code that matches: one defect. Bulwark keeps one
+        Same file, the same weakness, lines within three of each other, and code that matches: one defect. Sekurova keeps one
         finding that names both scanners, and gives it a fingerprint that stays the same when the code around it moves.
       </p>
     ),

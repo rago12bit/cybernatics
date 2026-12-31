@@ -370,7 +370,7 @@ def take_attempt(
     elif request_id:
         row = s.scalar(select(LoginAttempt).where(LoginAttempt.request_id == request_id))
     if row is None:
-        raise SsoError("invalid", "This sign-in is not one Bulwark started.")
+        raise SsoError("invalid", "This sign-in is not one Sekurova started.")
     if row.used_at is not None:
         raise SsoError("invalid", "This sign-in was already used.")
     if _utc(row.expires_at) <= _now():

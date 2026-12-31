@@ -2,7 +2,7 @@
 Row-Level Security (Week 54 task 4, ADR-0040): the whole apply / reimport / revert flow under RLS,
 another org being unable to touch a Test, and two simultaneous uploads of one file.
 
-Needs `BULWARK_RLS_TEST_DATABASE_URL` pointed at a Postgres migrated to head.
+Needs `SEKUROVA_RLS_TEST_DATABASE_URL` pointed at a Postgres migrated to head.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from tests.unit.test_reimport import file_of
 
 
 def _url() -> str | None:
-    return os.environ.get("BULWARK_RLS_TEST_DATABASE_URL")
+    return os.environ.get("SEKUROVA_RLS_TEST_DATABASE_URL")
 
 
 def _ready() -> bool:
@@ -42,7 +42,7 @@ def _ready() -> bool:
         return False
 
 
-pytestmark = pytest.mark.skipif(not _ready(), reason="BULWARK_RLS_TEST_DATABASE_URL not reachable")
+pytestmark = pytest.mark.skipif(not _ready(), reason="SEKUROVA_RLS_TEST_DATABASE_URL not reachable")
 
 
 @pytest.fixture

@@ -51,7 +51,7 @@ SHA = "a" * 40
 NEWER = "b" * 40
 
 
-# ---- a pull request Bulwark scanned, and the people around it ----------------------------------
+# ---- a pull request Sekurova scanned, and the people around it ----------------------------------
 
 
 def finding(fid: str, sev: Severity = Severity.HIGH, category: Category = Category.SAST) -> Finding:
@@ -166,9 +166,9 @@ class FakeGitHub:
 
 @pytest.fixture
 def world(sessions: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch) -> World:
-    monkeypatch.setenv("BULWARK_FIX_TOKENS_PER_FINDING", "50000")
-    monkeypatch.setenv("BULWARK_LLM_MAX_TOKENS_PER_ORG_MONTH", "1000000")
-    monkeypatch.setenv("BULWARK_FIXAGENT_MAX_CONCURRENT_PER_ORG", "3")
+    monkeypatch.setenv("SEKUROVA_FIX_TOKENS_PER_FINDING", "50000")
+    monkeypatch.setenv("SEKUROVA_LLM_MAX_TOKENS_PER_ORG_MONTH", "1000000")
+    monkeypatch.setenv("SEKUROVA_FIXAGENT_MAX_CONCURRENT_PER_ORG", "3")
     return World(sessions)
 
 
@@ -254,7 +254,7 @@ def test_a_new_preview_replaces_the_old_one(world: World) -> None:
 @pytest.mark.parametrize(
     ("login", "association", "words"),
     [
-        ("vic-gh", "MEMBER", "Member role"),  # a viewer in Bulwark
+        ("vic-gh", "MEMBER", "Member role"),  # a viewer in Sekurova
         ("stranger", "MEMBER", "not linked"),
         ("ana-gh", "CONTRIBUTOR", "owner, member or collaborator"),
         ("ana-gh", "NONE", "owner, member or collaborator"),
@@ -325,7 +325,7 @@ def test_the_budget_is_checked_again_on_confirm(world: World) -> None:
 
 
 def test_the_concurrency_limit_holds(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("BULWARK_FIXAGENT_MAX_CONCURRENT_PER_ORG", "1")
+    monkeypatch.setenv("SEKUROVA_FIXAGENT_MAX_CONCURRENT_PER_ORG", "1")
     world.comment("/fix")
     assert world.comment(f"/fix confirm {world.gh.code()}") == "refused"
     assert "at most 1" in world.gh.last
@@ -343,7 +343,7 @@ def test_temporal_down_spends_nothing_and_says_so(world: World) -> None:
         assert {r.status for r in s.scalars(select(VerifiedFixRun))} == {"failed"}
 
 
-def test_a_pull_request_bulwark_never_scanned_gets_no_answer(world: World) -> None:
+def test_a_pull_request_sekurova_never_scanned_gets_no_answer(world: World) -> None:
     with world.sessions() as s:
         event = pr_fix.parse_comment_event(comment_payload("/fix"))
         assert event is not None
@@ -375,7 +375,7 @@ def test_another_organizations_person_with_that_login_is_not_linked(world: World
     ],
 )
 def test_what_is_not_a_fix_comment(payload_kw: dict[str, Any], body: str) -> None:
-    login = "bulwark[bot]" if payload_kw.get("type") == "Bot" else "ana-gh"
+    login = "sekurova[bot]" if payload_kw.get("type") == "Bot" else "ana-gh"
     assert pr_fix.parse_comment_event(comment_payload(body, login, **payload_kw)) is None
     assert pr_fix.parse_comment_event(comment_payload("/fix", "renovate[bot]")) is None
     assert pr_fix.parse_comment_event({"action": "created", "issue": []}) is None
@@ -431,7 +431,7 @@ def test_the_webhook_answers_a_signed_comment(
     assert world.gh.comments == []
     r = post(comment_payload("/fix"))
     assert r.status_code == 200 and r.json() == {"status": "previewed"}
-    assert "Bulwark /fix: preview" in world.gh.last
+    assert "Sekurova /fix: preview" in world.gh.last
     unknown = {**comment_payload("/fix"), "installation": {"id": 999}}
     assert post(unknown).json() == {"status": "ignored"}  # never creates an organization
     with world.sessions() as s:
@@ -506,9 +506,9 @@ def agent(sessions: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch) -> A
 
         return run
 
-    monkeypatch.setenv("BULWARK_LLM_ENABLED", "1")
-    monkeypatch.setenv("BULWARK_LLM_API_KEY", "test-key-not-real")
-    monkeypatch.setenv("BULWARK_LLM_MAX_TOKENS_PER_ORG_MONTH", "1000000")
+    monkeypatch.setenv("SEKUROVA_LLM_ENABLED", "1")
+    monkeypatch.setenv("SEKUROVA_LLM_API_KEY", "test-key-not-real")
+    monkeypatch.setenv("SEKUROVA_LLM_MAX_TOKENS_PER_ORG_MONTH", "1000000")
     monkeypatch.setattr("core.persistence.db.get_session_factory", lambda: sessions)
     monkeypatch.setattr("core.gitfetch.clone_repo", clone)
     monkeypatch.setattr("core.llm.client.AnthropicClient", FakeClient)
@@ -605,7 +605,7 @@ def test_the_cap_stops_the_attempt_before_the_next_model_call(agent: Any) -> Non
 def test_no_attempt_once_the_monthly_budget_is_used(
     agent: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("BULWARK_LLM_MAX_TOKENS_PER_ORG_MONTH", "100")
+    monkeypatch.setenv("SEKUROVA_LLM_MAX_TOKENS_PER_ORG_MONTH", "100")
     with agent.sessions() as s:
         s.add(LlmUsage(org_id=agent.org, period=current_period(), tokens=100))
         s.commit()

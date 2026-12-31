@@ -1,17 +1,17 @@
 // 500 concurrent users browsing results (plan §23, Week 50): read-heavy traffic against the real
-// Bulwark API -- listing scans, opening a scan's detail, and paging its findings -- the same
-// endpoints the web app's own scan list and report screens call. BULWARK_SCAN_ID should be a real,
+// Sekurova API -- listing scans, opening a scan's detail, and paging its findings -- the same
+// endpoints the web app's own scan list and report screens call. SEKUROVA_SCAN_ID should be a real,
 // already-completed scan's id (`curl -H "Authorization: Bearer $TOKEN" $BASE_URL/scans | jq -r
 // '.[0].id'` picks one); every request in this script is real, against real Postgres-backed data,
 // not a fixture.
-// Run it against an API started with BULWARK_RATE_LIMIT_PER_MINUTE=0: one token flat out is far over
+// Run it against an API started with SEKUROVA_RATE_LIMIT_PER_MINUTE=0: one token flat out is far over
 // the API's request-rate limit (600 a minute per token, docs/identity.md#rate-limits).
 import http from "k6/http";
 import { check } from "k6";
 
-const BASE_URL = __ENV.BULWARK_API_URL || "http://127.0.0.1:8000";
-const TOKEN = __ENV.BULWARK_API_TOKEN;
-const SCAN_ID = __ENV.BULWARK_SCAN_ID;
+const BASE_URL = __ENV.SEKUROVA_API_URL || "http://127.0.0.1:8000";
+const TOKEN = __ENV.SEKUROVA_API_TOKEN;
+const SCAN_ID = __ENV.SEKUROVA_SCAN_ID;
 
 export const options = {
   scenarios: {

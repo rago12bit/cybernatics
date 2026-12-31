@@ -1,4 +1,4 @@
-"""Create and update Jira tickets from Bulwark Issues (Week 51 task 2, plan §23).
+"""Create and update Jira tickets from Sekurova Issues (Week 51 task 2, plan §23).
 
 Authenticates with HTTP Basic Auth using an Atlassian account email + API token -- Jira Cloud's own
 documented auth scheme for the REST API, no OAuth app registration required, matching the plain-
@@ -8,7 +8,7 @@ Deliberately does not attempt to drive Jira's workflow-transition API to close/r
 transition ids are per-project-configurable workflow state, with no universal "closed" id this code
 could assume -- attempting it would mean either a brittle guess or a second settings field asking
 the operator to name their own project's exact transition id for a feature most workflows differ on
-anyway. Instead, a status change adds a comment recording what Bulwark observed ("marked fixed by
+anyway. Instead, a status change adds a comment recording what Sekurova observed ("marked fixed by
 scan <id>" / "reintroduced"); the operator's own workflow (or a person) still owns the ticket's
 actual status. This is a disclosed scope cut, not an oversight -- see this module's own tests and
 docs/v2-week51-verification.md.
@@ -40,7 +40,7 @@ def _headers(email: str, api_token: str) -> dict[str, str]:
         "Authorization": f"Basic {basic}",
         "Accept": "application/json",
         "Content-Type": "application/json",
-        "User-Agent": "bulwark-integrations",
+        "User-Agent": "sekurova-integrations",
     }
 
 
@@ -151,7 +151,7 @@ def update_ticket(
     remove_labels: list[str],
     transport: Transport = http_transport,
 ) -> None:
-    """Only the fields Bulwark owns: the summary, and its own labels added or removed one by one
+    """Only the fields Sekurova owns: the summary, and its own labels added or removed one by one
     (Jira's `update` verbs), so labels someone added by hand stay."""
     base = base_url.rstrip("/")
     ops = [{"add": x} for x in add_labels] + [{"remove": x} for x in remove_labels]

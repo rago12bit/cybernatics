@@ -1,14 +1,14 @@
 """Software bill of materials (CycloneDX 1.6) from Syft, run in the same sandbox as every scanner.
 
 Syft lists what the project contains; it does not judge it. The SBOM is a separate artifact from the findings,
-and `bulwark attest` can sign it. It is generated from the sanitized workspace, so installed dependency
+and `sekurova attest` can sign it. It is generated from the sanitized workspace, so installed dependency
 directories (node_modules, virtualenvs) are not in it: lockfiles and manifests are.
 
 `summarize()` also reshapes each component into a `SbomPackage` (plan §20.5: license compliance,
 typosquat detection, and Scorecard all read package identity, license and purl from here) and
 derives direct-versus-transitive dependency sets from CycloneDX's own `dependencies[].dependsOn`
 graph -- real only when the lockfile format Syft read already recorded the tree (validated against
-a real `bulwark/syft:1.52.0` run over an npm project with a committed `package-lock.json`: Syft
+a real `sekurova/syft:1.52.0` run over an npm project with a committed `package-lock.json`: Syft
 does emit a full `ref -> dependsOn` graph there, keyed by bom-ref, which is a component's `purl`
 plus a `?package-id=...` qualifier, not the bare purl -- hence the bom-ref-to-purl translation
 below). A manifest with no lockfile has no such tree, so both sets are simply empty for it: absent
@@ -26,7 +26,7 @@ from core.adapters.base import RepoContext, ToolAdapter, ToolSpec
 from core.models import Finding, Package
 from core.runner import run_tool
 
-SYFT_IMAGE = "bulwark/syft:1.52.0"
+SYFT_IMAGE = "sekurova/syft:1.52.0"
 SPEC_VERSION = "1.6"
 MAX_SBOM_BYTES = 200 * 1024 * 1024
 

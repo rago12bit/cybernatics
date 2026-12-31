@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Bulwark API",
+    "title": "Sekurova API",
     "description": "Unified security scanning: submit a scan, watch progress, read findings.",
     "version": "0.1.0"
   },
@@ -1908,7 +1908,7 @@
     "/plugins": {
       "get": {
         "summary": "List Plugins Endpoint",
-        "description": "Every plugin discovered via the `bulwark.scanner_adapters` entry point (Week 51 task 1,\nplan \u00a723), whether or not this organization has allowlisted it yet. `allowed` is this org's\nallowlist row right now -- `core.plugins.signing` still re-verifies the image's Sigstore\nsignature at the moment a scan actually uses it, so `allowed=True` is not itself a guarantee\nthe plugin will run successfully.",
+        "description": "Every plugin discovered via the `sekurova.scanner_adapters` entry point (Week 51 task 1,\nplan \u00a723), whether or not this organization has allowlisted it yet. `allowed` is this org's\nallowlist row right now -- `core.plugins.signing` still re-verifies the image's Sigstore\nsignature at the moment a scan actually uses it, so `allowed=True` is not itself a guarantee\nthe plugin will run successfully.",
         "operationId": "list_plugins_endpoint_plugins_get",
         "responses": {
           "200": {
@@ -15865,7 +15865,7 @@
           "severity": {
             "type": "string",
             "title": "Severity",
-            "description": "Bulwark's severity; a 0.0 score is INFO."
+            "description": "Sekurova's severity; a 0.0 score is INFO."
           }
         },
         "type": "object",
@@ -21026,7 +21026,7 @@
               }
             ],
             "title": "Suggested Patch",
-            "description": "A unified diff as TEXT. Bulwark never applies it."
+            "description": "A unified diff as TEXT. Sekurova never applies it."
           },
           "confidence": {
             "type": "string",
@@ -24077,7 +24077,7 @@
           "statement"
         ],
         "title": "VexUse",
-        "description": "What Bulwark can show about whether the project executes the vulnerable code (plan \u00a746.3),\nand the VEX statement about this use, if any."
+        "description": "What Sekurova can show about whether the project executes the vulnerable code (plan \u00a746.3),\nand the VEX statement about this use, if any."
       },
       "ViewIn": {
         "properties": {

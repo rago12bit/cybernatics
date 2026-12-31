@@ -6,13 +6,13 @@ docs/v2-week30-verification.md for exactly what was and wasn't proven live.
 
 ## Context
 
-Bulwark already has a GitHub *Action* (`core/ci/*`, `docs/github-action.md`): a repo owner adds a
-workflow file, CI runs `bulwark scan`, and `core/ci/github.py` posts a PR comment using the token
+Sekurova already has a GitHub *Action* (`core/ci/*`, `docs/github-action.md`): a repo owner adds a
+workflow file, CI runs `sekurova scan`, and `core/ci/github.py` posts a PR comment using the token
 Actions hands that one workflow run. That requires the repo owner to write and maintain a workflow
 file, and only runs when their CI actually executes it.
 
 A GitHub *App* is a different, complementary mechanism: install it once on an org or repo, and
-GitHub pushes webhook events (a PR opened, synchronized, ...) to a server Bulwark controls, with no
+GitHub pushes webhook events (a PR opened, synchronized, ...) to a server Sekurova controls, with no
 workflow file for the user to write at all. This is what the plan's Week 30 asks for.
 
 ## Decision

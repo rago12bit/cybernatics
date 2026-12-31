@@ -1,7 +1,7 @@
 """Week 65 under REAL Row-Level Security (migration 0037): rules and their runs belong to one
 organization. A rule fires from the outbox on Postgres -- through the advisory lock that keeps two
 dispatchers apart -- and another org's session sees none of its rows, cannot open the rule by id,
-and its own dispatcher finds nothing to do. Needs `BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head,
+and its own dispatcher finds nothing to do. Needs `SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head,
 as `bulwark_worker`)."""
 
 from __future__ import annotations

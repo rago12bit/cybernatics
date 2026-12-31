@@ -2,17 +2,17 @@
 built-in adapters" literally means the same code, not a lookalike reimplementation. These four
 checks are extracted unchanged from tests/unit/test_adapters.py's own parametrized harness --
 tests/unit/test_adapters.py now imports and calls these same functions for every built-in adapter,
-so there is exactly one implementation of "what a conforming ToolAdapter must do," shared by Bulwark
-itself and by every third-party plugin.
+so there is exactly one implementation of "what a conforming ToolAdapter must do," shared by
+Sekurova itself and by every third-party plugin.
 
-A plugin author installs `bulwark` (this package already ships it; no separate distribution), then
+A plugin author installs `sekurova` (this package already ships it; no separate distribution), then
 writes one pytest test:
 
     from pathlib import Path
     from core.plugins.conformance import run_conformance_kit
     from my_plugin.adapter import MyAdapter
 
-    def test_bulwark_conformance() -> None:
+    def test_sekurova_conformance() -> None:
         run_conformance_kit(MyAdapter(), Path(__file__).parent / "golden")
 
 `golden_dir` must contain `raw.json` (one real sample of the tool's raw output) and `expected.json`

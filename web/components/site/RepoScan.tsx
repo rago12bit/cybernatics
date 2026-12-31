@@ -9,7 +9,7 @@ import { DEMO_ONLY } from "@/lib/site";
 import { TOOLS } from "@/lib/types";
 
 // The repository typed before signing in, so it is still there on the way back. Per tab only.
-const PENDING_KEY = "bulwark.pendingRepo";
+const PENDING_KEY = "sekurova.pendingRepo";
 const remember = (v: string) => { try { sessionStorage.setItem(PENDING_KEY, v); } catch { /* storage off: retype it */ } };
 const recall = () => { try { const v = sessionStorage.getItem(PENDING_KEY); sessionStorage.removeItem(PENDING_KEY); return v; } catch { return null; } };
 
@@ -83,7 +83,7 @@ export function RepoScan() {
           <span className="eyebrow">Scan your code</span>
           <h2 id={`${id}-h`}>Scan a GitHub repository</h2>
           <p className="lede">
-            Give it any public repository. Bulwark clones the default branch into a sandbox, runs the five default
+            Give it any public repository. Sekurova clones the default branch into a sandbox, runs the five default
             scanners with no network, and merges what they find into one report.
           </p>
           <ol className="repo-steps">
@@ -113,7 +113,7 @@ export function RepoScan() {
             {hint ?? (ok ? `Will scan ${ok.url}` : "For example OWASP/NodeGoat, or paste https://github.com/OWASP/NodeGoat.")}
           </p>
           {DEMO_ONLY && (
-            <p className="small muted">This sample site has no scanner behind it. Run Bulwark on your own machine and this box scans for real.</p>
+            <p className="small muted">This sample site has no scanner behind it. Run Sekurova on your own machine and this box scans for real.</p>
           )}
           {error && <p className="error small" role="alert">{error}</p>}
           <div className="repo-actions">
@@ -122,7 +122,7 @@ export function RepoScan() {
           </div>
           <p id={`${id}-why`} className="small muted repo-why">
             {!ok ? (hint ? "Fix the repository above to scan it." : "Type a repository above to scan it.")
-              : DEMO_ONLY ? "Scanning needs Bulwark running on your own machine."
+              : DEMO_ONLY ? "Scanning needs Sekurova running on your own machine."
               : signedIn ? "Starts with the five default scanners."
               : "You sign in first. The scan starts as soon as you are back here."}
           </p>

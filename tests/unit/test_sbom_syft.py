@@ -1,5 +1,5 @@
 """core/sbom/syft.py: parsing a real CycloneDX document into SbomPackages and a direct/transitive
-dependency graph (plan §20.5). The fixture below is not invented -- it is `bulwark/syft:1.52.0`'s
+dependency graph (plan §20.5). The fixture below is not invented -- it is `sekurova/syft:1.52.0`'s
 own real output (trimmed) from scanning a two-level npm project (`once` depends on `wrappy`),
 captured while validating this feature, so the shapes (bom-ref vs purl, `syft:location:0:path`
 properties, the `dependencies[].dependsOn` graph) are exactly what Syft actually emits."""

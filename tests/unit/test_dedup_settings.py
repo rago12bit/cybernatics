@@ -117,7 +117,7 @@ def test_the_default_still_treats_a_changed_snippet_as_a_different_defect(
 
 def test_a_chosen_key_switches_off_the_path_free_fallback(sessions: sessionmaker[Session]) -> None:
     """By default a function moved to another file is the same Issue (the fallback key ignores the
-    path). A project that chose `path` as part of its key told Bulwark otherwise."""
+    path). A project that chose `path` as part of its key told Sekurova otherwise."""
     with sessions() as s:
         asset_id, t = setup(s, "SAST")
         moved = [code(path="b.py")]

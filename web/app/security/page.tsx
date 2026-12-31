@@ -4,8 +4,8 @@ import { refusedTotal, provenance } from "@/lib/recording";
 import { CONTACT_URL, REPO_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Security · Bulwark",
-  description: "How Bulwark contains the untrusted code and reports it handles, who can see what, and what is not proven yet.",
+  title: "Security · Sekurova",
+  description: "How Sekurova contains the untrusted code and reports it handles, who can see what, and what is not proven yet.",
 };
 
 // Every claim names the file that enforces it (tests/site-pages.test.tsx checks the paths exist).
@@ -50,7 +50,7 @@ export default function Security() {
             stop an agent from acting on what it reads, so keep the agent&apos;s own permissions narrow.
           </Fact>
           <Fact label="/fix on pull requests" status="ok" src="core/fixagent/pr_command.py · core/fixagent/pr_fix.py">
-            Only an owner, member or collaborator of the repository whom an admin has linked to a Member in Bulwark. Never for
+            Only an owner, member or collaborator of the repository whom an admin has linked to a Member in Sekurova. Never for
             a pull request from a fork. A preview shows the most it may spend before anything runs; the confirm is checked
             again, including that the pull request has not moved. Patches are posted for a person to apply.
           </Fact>

@@ -315,7 +315,7 @@ def _block(b: dict[str, Any], ctx: dict[str, Any]) -> str:
             rows.append([c.get("id"), c.get("title"), evidence or "—"])
         return (f"<h2>{e(fw.get('name') or 'Compliance')}</h2>"
                 f'<p class="meta">{e(fw.get("source") or "")} {e(fw.get("version") or "")}</p>'
-                + table(["Control", "Requirement", "Evidence Bulwark holds"], rows)
+                + table(["Control", "Requirement", "Evidence Sekurova holds"], rows)
                 + f'<p class="disclaimer">{e(data.get("disclaimer") or compliance.DISCLAIMER)}</p>')  # fmt: skip
     if kind == "engagement":
         g = data.get("engagement")
@@ -331,7 +331,7 @@ def _block(b: dict[str, Any], ctx: dict[str, Any]) -> str:
     used = sorted({x["config"]["metric"] for x in ctx["blocks"] if x["type"] == "metric"})
     defs = "".join(f"<h3>{e(BY_ID[m].name)}</h3><p>{e(BY_ID[m].definition)}</p>" for m in used)
     return ("<h2>Appendix</h2>" + (f"<h3>How each number is defined</h3>{defs}" if defs else "")
-            + "<h3>Checking this report</h3><p>Bulwark records the SHA-256 of this PDF when it is "
+            + "<h3>Checking this report</h3><p>Sekurova records the SHA-256 of this PDF when it is "
             "generated, and signs it with the deployment's cosign key when one is set up. To check a "
             "copy: compute its SHA-256 and compare it with the one shown where the report was shared, "
             "or run <code>cosign verify-blob --key cosign.pub --bundle report.pdf.sig "

@@ -1,7 +1,7 @@
 # Policy-as-code (plan §20.4)
 
 A severity threshold (`--fail-on high`) can't express "no secrets, ever" or "an accepted risk
-expires after 90 days" — rules that aren't about severity at all. A policy can. Bulwark embeds
+expires after 90 days" — rules that aren't about severity at all. A policy can. Sekurova embeds
 [Open Policy Agent](https://www.openpolicyagent.org/) and evaluates a Rego policy's
 `data.gate.pull_request.deny` rule against every scan, alongside (not instead of) the severity
 threshold.
@@ -18,17 +18,17 @@ opa version
 ```
 
 (Apple Silicon: replace `amd64` with `arm64`.) Without `opa` on `PATH`, `--policy` isn't usable and
-`core.policy`'s own tests are skipped automatically — nothing else in Bulwark needs it.
+`core.policy`'s own tests are skipped automatically — nothing else in Sekurova needs it.
 
 ## Using a policy
 
 ```bash
-bulwark ci compare --head head.json --base base.json --fail-on high --policy gate.rego
+sekurova ci compare --head head.json --base base.json --fail-on high --policy gate.rego
 ```
 
 The check fails if the severity threshold is breached **or** the policy denies anything — either
 one can fail it, neither can override the other. In the GitHub Action, set `policy-file` to a path
-in your repository (e.g. `.bulwark/gate.rego`); OPA is only downloaded when this is set.
+in your repository (e.g. `.sekurova/gate.rego`); OPA is only downloaded when this is set.
 
 ## Writing a policy
 
@@ -70,12 +70,12 @@ Test your policy the same way the starter library is tested:
 opa test path/to/your/policy/
 ```
 
-`bulwark ci compare` also runs `opa check` on your policy before evaluating it — a syntactically
+`sekurova ci compare` also runs `opa check` on your policy before evaluating it — a syntactically
 invalid policy exits 2 (a real error), never a silent pass.
 
 ## Supply-chain risk (plan §20.5)
 
-Malicious-package detection needs no extra step: `bulwark scan`'s own osv-scanner already checks
+Malicious-package detection needs no extra step: `sekurova scan`'s own osv-scanner already checks
 every dependency against OSV, whose database includes OSSF's malicious-packages reports (`MAL-`
 ids) alongside ordinary CVEs. Such a finding is always `CRITICAL` severity and `malicious: true` in
 policy input, regardless of what (if any) severity label the record itself carries.
@@ -83,8 +83,8 @@ policy input, regardless of what (if any) severity label the record itself carri
 License policy needs one extra step, since license data lives in an SBOM, not a scan:
 
 ```bash
-bulwark sbom . --output sbom.cdx.json
-bulwark ci compare --head head.json --policy gate.rego --sbom sbom.cdx.json
+sekurova sbom . --output sbom.cdx.json
+sekurova ci compare --head head.json --policy gate.rego --sbom sbom.cdx.json
 ```
 
 `--sbom` joins each finding's package onto the SBOM's own declared license (matched by ecosystem,
@@ -97,7 +97,7 @@ neither is about deny/allow policy — they run over an SBOM directly and produc
 not policy denials:
 
 ```bash
-bulwark supply-chain analyze --sbom sbom.cdx.json --output supply-chain.json
+sekurova supply-chain analyze --sbom sbom.cdx.json --output supply-chain.json
 ```
 
 This flags a package name that looks like a typo of a well-known package in the same ecosystem (a
@@ -115,13 +115,13 @@ api.securityscorecards.dev, cached for a week. Pass `--no-scorecard` to skip the
 - **No policy editor UI.** Write the `.rego` file by hand, in your own editor, and commit it — the
   plan's own Monaco-based live-evaluation editor (§28.6) is deferred (ADR-0023).
 - **No org-level saved policy.** A policy lives in your repository as a file today, not in
-  Bulwark's own database.
+  Sekurova's own database.
 - **OPA runs unsandboxed**, deliberately: it evaluates data this platform already computed (a
   scan's own findings), never the scanned repository's own content, so there's nothing here for the
   sandboxed scanner runner to protect against.
 - **The Dependencies screen needs a hosted scan, not just the CLI.** Opt a hosted scan into `"syft"`
   (the web UI's own scan-creation form has a checkbox for it) to populate `/app/projects/{id}/
-  dependencies`; the standalone `bulwark supply-chain analyze` report is still there for the
+  dependencies`; the standalone `sekurova supply-chain analyze` report is still there for the
   CLI/Action path, which has no persisted screen to render into (ADR-0025).
 - **Direct-versus-transitive needs a lockfile.** Syft's own `dependencies` graph is only as complete
   as the manifest format it read: a committed lockfile (`package-lock.json`, `poetry.lock`,

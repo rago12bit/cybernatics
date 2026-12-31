@@ -3,7 +3,7 @@ core/llm/prompts/fix/promptfoo_provider.py: routes eval prompts through the real
 (`core.llm.gateway`, `Task.MAPPER`), not a reimplementation.
 
 See the fix provider's own docstring for why backend choice lives entirely in this provider's YAML
-`config:` block rather than ambient `BULWARK_LLM_*` env vars (promptfoo's Python provider is a
+`config:` block rather than ambient `SEKUROVA_LLM_*` env vars (promptfoo's Python provider is a
 persistent worker process; a var exported after it starts does not reliably reach it), and why the
 Ollama-side timeout is `request_timeout_s`, never `timeout` (promptfoo's own reserved key).
 """
@@ -46,7 +46,7 @@ def call_api(prompt: str, options: dict[str, Any], context: dict[str, Any]) -> d
         return {
             "error": (
                 "no model routed: for backend 'local' pull an Ollama model and set it in this "
-                "provider's config; for 'hosted' set config.api_key or export BULWARK_LLM_API_KEY"
+                "provider's config; for 'hosted' set config.api_key or export SEKUROVA_LLM_API_KEY"
             )
         }
     try:

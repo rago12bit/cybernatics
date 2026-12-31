@@ -8,7 +8,7 @@ import { state } from "./vscode-stub";
 const ctx = { subscriptions: [] as unknown[] };
 
 function cli(json: string): string {
-  const p = path.join(mkdtempSync(path.join(tmpdir(), "extcli-")), "bulwark");
+  const p = path.join(mkdtempSync(path.join(tmpdir(), "extcli-")), "sekurova");
   writeFileSync(p, `#!/bin/sh\nfor a; do out="$a"; done\nprintf '%s' '${json}' > "$out"\n`);
   chmodSync(p, 0o755);
   return p;
@@ -24,15 +24,15 @@ beforeEach(() => {
 
 describe("extension", () => {
   it("registers its commands", () => {
-    expect([...state.commands.keys()].sort()).toEqual(["bulwark.clearFindings", "bulwark.openReference", "bulwark.scanChangedSinceBase", "bulwark.scanWorkspace", "bulwark.showOutput"]);
+    expect([...state.commands.keys()].sort()).toEqual(["sekurova.clearFindings", "sekurova.openReference", "sekurova.scanChangedSinceBase", "sekurova.scanWorkspace", "sekurova.showOutput"]);
   });
 
   it("turns findings into diagnostics with source, code, severity and range", async () => {
     state.config = { cliPath: cli(`{"findings":[${finding("app/db.py", "HIGH")},${finding("../../etc/x", "LOW")}],"tool_status":{"semgrep":{"status":"ok"}}}`) };
-    await state.commands.get("bulwark.scanWorkspace")!();
+    await state.commands.get("sekurova.scanWorkspace")!();
     const d = state.diagnostics.get("/proj/app/db.py")!;
     expect(d).toHaveLength(1);
-    expect(d[0]).toMatchObject({ message: "Bad thing (risk 80) [semgrep]", severity: 0, source: "Bulwark", code: "CWE-89" });
+    expect(d[0]).toMatchObject({ message: "Bad thing (risk 80) [semgrep]", severity: 0, source: "Sekurova", code: "CWE-89" });
     expect(d[0]!.range).toMatchObject({ sl: 2, el: 3 });
     expect(state.diagnostics.size).toBe(1); // the path-escaping finding was not opened
     expect(state.messages.at(-1)!.text).toMatch(/1 finding.*outside the folder/);
@@ -40,28 +40,28 @@ describe("extension", () => {
 
   it("replaces previous results on a rescan and clears on request", async () => {
     state.config = { cliPath: cli(`{"findings":[${finding("a.py", "MEDIUM")}]}`) };
-    await state.commands.get("bulwark.scanWorkspace")!();
+    await state.commands.get("sekurova.scanWorkspace")!();
     state.config = { cliPath: cli(`{"findings":[${finding("b.py", "MEDIUM")}]}`) };
-    await state.commands.get("bulwark.scanWorkspace")!();
+    await state.commands.get("sekurova.scanWorkspace")!();
     expect([...state.diagnostics.keys()]).toEqual(["/proj/b.py"]);
-    await state.commands.get("bulwark.clearFindings")!();
+    await state.commands.get("sekurova.clearFindings")!();
     expect(state.diagnostics.size).toBe(0);
   });
 
   it("refuses to run in an untrusted workspace or without a folder", async () => {
     state.trusted = false;
-    await state.commands.get("bulwark.scanWorkspace")!();
+    await state.commands.get("sekurova.scanWorkspace")!();
     expect(state.messages.at(-1)!.text).toMatch(/untrusted/);
     state.trusted = true; state.folders = [];
-    await state.commands.get("bulwark.scanWorkspace")!();
+    await state.commands.get("sekurova.scanWorkspace")!();
     expect(state.messages.at(-1)!.text).toMatch(/Open a folder/);
   });
 
   it("shows a readable error when the CLI is missing and keeps old results", async () => {
     state.config = { cliPath: cli(`{"findings":[${finding("a.py", "LOW")}]}`) };
-    await state.commands.get("bulwark.scanWorkspace")!();
-    state.config = { cliPath: "/nonexistent/bulwark" };
-    await state.commands.get("bulwark.scanWorkspace")!();
+    await state.commands.get("sekurova.scanWorkspace")!();
+    state.config = { cliPath: "/nonexistent/sekurova" };
+    await state.commands.get("sekurova.scanWorkspace")!();
     expect(state.messages.at(-1)).toMatchObject({ kind: "error" });
     expect(state.diagnostics.size).toBe(1);
   });

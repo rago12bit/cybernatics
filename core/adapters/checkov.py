@@ -12,7 +12,7 @@ class CheckovAdapter(JsonAdapter):
     # Checkov chooses its own file name inside --output-file-path, hence output_name.
     spec = ToolSpec(
         "checkov",
-        "bulwark/checkov:3.3.19",
+        "sekurova/checkov:3.3.19",
         frozenset({"iac"}),
         frozenset(),
         600,

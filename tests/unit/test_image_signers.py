@@ -32,7 +32,7 @@ SIGNERS = verify.load_signers()
 def test_the_finder_sees_every_place_an_image_is_named() -> None:
     files = {f for refs in PINS.values() for f in refs}
     for expected in ("docker-compose.yml", ".github/workflows/ci.yml", "core/reports/pdf.py",
-                     "helm/bulwark/values.yaml", "helm/bulwark/templates/_helpers.tpl", "docker/trivy/Dockerfile"):  # fmt: skip
+                     "helm/sekurova/values.yaml", "helm/sekurova/templates/_helpers.tpl", "docker/trivy/Dockerfile"):  # fmt: skip
         assert expected in files, expected
     # a reference split over two Python string literals is still one reference
     assert any(r.startswith("mcr.microsoft.com/playwright:") for r in PINS)

@@ -183,5 +183,5 @@ def test_requires_the_scans_write_scope(env) -> None:  # type: ignore[no-untyped
 def test_org_scoped_issue_is_not_visible_to_another_org(env) -> None:  # type: ignore[no-untyped-def]
     client, sessions, _ = env
     asset_id, issue_id = _seed(sessions)
-    r = client.post(_url(asset_id, issue_id), headers={**AUTH, "X-Bulwark-Org": "org-b"})
+    r = client.post(_url(asset_id, issue_id), headers={**AUTH, "X-Sekurova-Org": "org-b"})
     assert r.status_code == 404

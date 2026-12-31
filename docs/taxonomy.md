@@ -1,7 +1,7 @@
 # CWE and OWASP Top 10 mapping
 
 Every finding carries `taxonomy.cwe` (weakness ids) and `taxonomy.owasp_top_10_2021` (categories such as
-`A03:2021`). Scanners fill these unevenly, so Bulwark completes them from one table after correlation
+`A03:2021`). Scanners fill these unevenly, so Sekurova completes them from one table after correlation
 (`core/taxonomy`, applied in `core/scan.py`).
 
 ## Source and licence

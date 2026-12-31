@@ -32,7 +32,7 @@ log = logging.getLogger(__name__)
 class OsvScannerAdapter(ToolAdapter):
     spec = ToolSpec(
         name="osv-scanner",
-        image="bulwark/osv-scanner:2.6.0",
+        image="sekurova/osv-scanner:2.6.0",
         categories=frozenset({"sca"}),
         languages=frozenset(),
         timeout_seconds=600,
@@ -70,7 +70,7 @@ class OsvScannerAdapter(ToolAdapter):
 
     def result_findings(self, res: Any) -> list[Finding]:
         """The Findings in one `results[]` entry (one lockfile). Shared with the uploaded-report
-        parser (`core.imports.parsers.osv`), so a report Bulwark ran and one a person uploads are
+        parser (`core.imports.parsers.osv`), so a report Sekurova ran and one a person uploads are
         read by the same code. A malformed entry yields nothing rather than raising."""
         try:
             path = str(res["source"]["path"]).removeprefix(TARGET_PREFIX)

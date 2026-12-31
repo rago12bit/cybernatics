@@ -1,7 +1,7 @@
 """SLA policies under REAL Row-Level Security (migration 0033, Week 61): another org cannot read a
 project's policy, and its SLA sweep never announces -- or even sees -- another org's Issues. The
 deadline arithmetic runs in Postgres here too (the issues-table filter), not only in SQLite. Needs
-`BULWARK_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
+`SEKUROVA_RLS_TEST_DATABASE_URL` (Postgres at head, as `bulwark_worker`)."""
 
 from __future__ import annotations
 
