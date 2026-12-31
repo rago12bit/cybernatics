@@ -151,27 +151,32 @@ def test_a_redacted_finding_in_a_renamed_file_counts_as_new() -> None:
         assert c.new == [after]
 
 
-def test_renames_are_read_from_real_git_output(tmp_path: Path) -> None:
-    def git(*args: str) -> bytes:
-        config = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=no"]
-        cmd = ["git", *config, *args]
-        return subprocess.run(cmd, cwd=tmp_path, check=True, capture_output=True).stdout
-
-    git("init", "-q")
+def test_renames_are_read_from_real_git_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for who in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{who}_NAME", "t")
+        monkeypatch.setenv(f"GIT_{who}_EMAIL", "t@example.com")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")  # no signing, whoever runs this
+    monkeypatch.chdir(tmp_path)
     odd = "old/sp ace\n\u00e9.py"
     (tmp_path / "old").mkdir()
     for name in ("old/a.py", odd, "old/gone.py"):
         (tmp_path / name).write_text("".join(f"{name!r} line {i}\n" for i in range(20)))
-    git("add", "-A")
-    git("commit", "-qm", "base")
+    subprocess.run(["git", "init", "-q"], check=True)
+    subprocess.run(["git", "add", "-A"], check=True)
+    subprocess.run(["git", "commit", "-qm", "base"], check=True)
     (tmp_path / "old").rename(tmp_path / "new")
     (tmp_path / "new/gone.py").write_text("something else entirely\n")
-    git("add", "-A")
-    git("commit", "-qm", "move")
-    out = tmp_path / "renames"
-    out.write_bytes(
-        git("diff", "--name-status", "--diff-filter=R", "-M40%", "-z", "HEAD~1", "HEAD")
+    subprocess.run(["git", "add", "-A"], check=True)
+    subprocess.run(["git", "commit", "-qm", "move"], check=True)
+    diff = subprocess.run(
+        ["git", "diff", "--name-status", "--diff-filter=R", "-M40%", "-z", "HEAD~1", "HEAD"],
+        check=True,
+        capture_output=True,
     )
+    out = tmp_path / "renames"
+    out.write_bytes(diff.stdout)
     assert load_renames(out) == {"new/a.py": "old/a.py", odd.replace("old/", "new/"): odd}
 
     base = write(tmp_path / "base.json", scan_of(real("old/a.py")))
