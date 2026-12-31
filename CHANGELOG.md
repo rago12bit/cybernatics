@@ -28,6 +28,8 @@ with what to do when upgrading: [docs/release-notes-v3.2.0.md](docs/release-note
   es-toolkit 1.53.1 (from 1.52.0, code injection through template options; also via Mermaid) and semver
   7.8.6 (from 7.8.5, a slow regular expression) follow. Pillow 13.0.0 has an advisory with no fixed
   release (CVE-2026-137940, a crash in `ImageMath`, which Bulwark does not use): CI's audit skips that one.
+  The build and test tools of the web app and the VS Code extension, which do not ship, move past critical
+  and high advisories too (Vite 8.4.6, Storybook 10.6.11, ws, undici, parse5, `@azure/msal-node`).
 - **A role on one project no longer reaches another project's Issues.** The routes under
   `/assets/{project}/issues/{issue}` (triage, bulk triage, history, the triage assistant, verified
   fixes) checked the caller's role on the project in the address, then looked the Issue up by
