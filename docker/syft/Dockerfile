@@ -3,9 +3,9 @@
 # Built from Anchore's release, not their image (THREAT-MODEL T10): the image is unsigned, but the
 # release's checksum file is signed with cosign by Anchore's release workflow. The build checks that
 # signature against that exact workflow, then the archive against the checksum, and fails otherwise.
-FROM ghcr.io/sigstore/cosign/cosign:v3.1.3@sha256:9e5c2f2edc34351160407ca3416c61855bdf9403c3c5936e0f0be7fc261611b8 AS cosign
+FROM ghcr.io/sigstore/cosign/cosign:v3.1.7@sha256:14c59b6bf8c81a92558aef3628978860e0ca4997797cff8d1bb363d61266134d AS cosign
 
-FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc AS verify
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS verify
 COPY --from=cosign /ko-app/cosign /usr/local/bin/cosign
 ARG SYFT_VERSION=1.52.0
 ARG TARGETARCH
@@ -21,7 +21,7 @@ RUN apk add --no-cache curl \
  && grep "  $tarball\$" "$sums" | sha256sum -c - \
  && tar -xzf "$tarball" syft && install -m 0755 syft /syft
 
-FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 COPY --from=verify /syft /syft
 # Dev dependencies are included so the SBOM matches the scope Trivy and OSV-Scanner scan (see ADR-004 notes).
 ENV HOME=/tmp \

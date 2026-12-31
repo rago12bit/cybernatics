@@ -12,9 +12,9 @@
 # to Sell the Software", where "Sell" is defined to include offering it as a hosted service) --
 # the exact same restriction this image exists to get away from. Rules live in
 # docker/opengrep/rules/, authored for this project (see docker/opengrep/rules/LICENSE).
-FROM ghcr.io/sigstore/cosign/cosign:v3.1.3@sha256:9e5c2f2edc34351160407ca3416c61855bdf9403c3c5936e0f0be7fc261611b8 AS cosign
+FROM ghcr.io/sigstore/cosign/cosign:v3.1.7@sha256:14c59b6bf8c81a92558aef3628978860e0ca4997797cff8d1bb363d61266134d AS cosign
 
-FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 ARG OPENGREP_VERSION=1.30.0
 # Who signs opengrep's release binaries (the certificate on each one's .sig), THREAT-MODEL T10.
 ARG SIGNER=https://github.com/opengrep/opengrep/.github/workflows/rolling-release.yml@refs/heads/main
